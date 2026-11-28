@@ -208,6 +208,10 @@ function applyLocalizedExtras(){
   for(const option of select.options) option.textContent=ui(...themes[option.value].slice(1));
   select.title=label+' · '+ui(...themes[theme].slice(1));
   $('.footer-data').textContent=ui('Data ja avoimuus','Data och öppenhet','Data and transparency');$('.footer-repository').textContent=ui('Lähdekoodi GitHubissa ↗','Källkod på GitHub ↗','Source code on GitHub ↗');$('.footer-about').textContent=ui('Tietoa palvelusta ja menetelmistä','Om tjänsten och metoderna','About this service and methods');
+  const records = $('.footer-records');
+  records.textContent = ui('Tietosivut ja lähteet', 'Lagförslag och källor', 'Legislative stories and sources');
+  records.setAttribute('href', ui('/tietoa.html', '/sv/lagforslag.html', '/en/bills.html'));
+  records.hreflang = lang;
   updateFooterTimestamp();
 }
 function applyTheme(){

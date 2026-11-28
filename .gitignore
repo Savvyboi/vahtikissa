@@ -16,3 +16,15 @@ data/campaign-finance.json.*.tmp
 
 data/ai-sources/*.tmp
 data/ai-request-budget.json.tmp
+
+/aanestykset.html
+/aanestykset/
+/edustajat/
+/en/bills.html
+/en/bills/
+/esitykset/
+/kansanedustajat.html
+/lakiasiat.html
+/sv/lagforslag.html
+/sv/lagforslag/
+/tietoa.html
