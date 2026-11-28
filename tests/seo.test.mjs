@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { SITE_NAME, SITE_URL, siteMetadata } from '../seo.js';
+import { loadRecordPages } from '../scripts/build-record-pages.mjs';
 
 const source = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -71,12 +72,53 @@ test('initial HTML has a substantive homepage, synchronized social tags and stru
 test('sitemap lists real canonical pages and crawler discovery does not block site assets', async () => {
   const [sitemap, robots] = await Promise.all([source('sitemap.xml'), source('robots.txt')]);
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-  assert.deepEqual(urls, [SITE_URL]);
-  assert.ok(urls.every(url => !new URL(url).hash && !new URL(url).search));
+  assert.equal(urls[0], SITE_URL);
+  assert.ok(urls.every(url => !new URL(url).hash && !new URL(url).search && url.startsWith(SITE_URL)));
   assert.match(sitemap, /http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9/);
   assert.match(robots, /User-agent:\s*\*/i);
   assert.match(robots, /Sitemap:\s*https:\/\/vahtikissa\.fi\/sitemap\.xml/i);
   assert.doesNotMatch(robots, /^Disallow:\s*\/(?:\s*$|(?:assets|data|.*\.js)(?:\/|\s*$))/im);
+});
+
+test('generated sitemap pages have unique metadata and are reachable through HTML links', async () => {
+  const [pages, homepage] = await Promise.all([loadRecordPages(), source('index.html')]);
+  const sitemap = pages.get('sitemap.xml');
+  pages.delete('sitemap.xml');
+  pages.set('', homepage);
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => {
+    assert.equal(new URL(url).origin, new URL(SITE_URL).origin);
+    assert.ok(!new URL(url).hash && !new URL(url).search);
+    return new URL(url).pathname.slice(1);
+  });
+  assert.deepEqual(paths.sort(), [...pages.keys()].sort());
+  const reachable = new Set(['']);
+  const titles = new Set();
+  for (const path of reachable) {
+    const html = pages.get(path);
+    for (const [, target] of html.matchAll(/<a\b[^>]* href="\/([^"#?]*)"/g)) {
+      assert.ok(pages.has(target), 'Missing HTML page: ' + target);
+      reachable.add(target);
+    }
+    assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(([, url]) => url), [SITE_URL + path]);
+    const [, title] = html.match(/<title>([^<]+)<\/title>/);
+    assert.ok(!titles.has(title), 'Duplicate page title: ' + title);
+    titles.add(title);
+    if (!path) continue;
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+    assert.equal(graph.find(node => node['@type'] === 'WebPage').url, SITE_URL + path);
+    assert.equal(graph.find(node => node['@type'] === 'BreadcrumbList').itemListElement.at(-1).item, SITE_URL + path);
+    const alternateLinks = [...html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(([, lang, url]) => [lang, url]);
+    for (const [lang, url] of alternateLinks) {
+      const alternate = pages.get(new URL(url).pathname.slice(1));
+      assert.ok(alternate);
+      assert.ok(alternate.includes(`<html lang="${lang === 'x-default' ? 'fi' : lang}">`));
+      assert.deepEqual([...alternate.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(([, lang, url]) => [lang, url]), alternateLinks);
+    }
+  }
+  assert.equal(reachable.size, pages.size);
+  assert.ok([...reachable].some(path => path.startsWith('edustajat/')));
+  assert.ok([...reachable].some(path => path.startsWith('aanestykset/')));
+  assert.ok([...reachable].some(path => path.startsWith('en/bills/')));
 });
 
 test('cat favicon raster dimensions and ICO frames match browser declarations', async () => {

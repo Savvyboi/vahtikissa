@@ -3,3 +3,26 @@
 .site-introduction .cards{margin-top:1.25rem}
 .site-introduction .section>p{max-width:85ch;color:var(--muted)}
 .site-introduction p a{color:var(--blue)}
+
+.record-page{max-width:55rem;overflow-wrap:anywhere}
+.record-page h1{font-size:clamp(2rem,5vw,3.4rem);margin:1.25rem 0}
+.record-page h2{font-size:clamp(1.45rem,3vw,2rem)}
+.record-page a{color:var(--blue)}
+.record-page p{max-width:72ch}
+.record-page section{margin-block:2rem}
+.record-page li+li{margin-top:.4rem}
+.record-breadcrumb ol,.record-language,.record-links{display:flex;flex-wrap:wrap;gap:.45rem 1.25rem}
+.record-breadcrumb ol{margin:0;padding:0;list-style:none}
+.record-breadcrumb li+li{margin-top:0}
+.record-breadcrumb li+li::before{content:"/";margin-inline-end:.8rem}
+.record-language{margin-top:.75rem}
+.record-language [aria-current="page"]{font-weight:700}
+.record-links{border-top:1px solid var(--line);margin-top:2rem;padding-top:1rem}
+.record-meta,.record-period{color:var(--muted)}
+.record-portrait{border-radius:var(--radius);object-fit:cover}
+.record-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem}
+.record-facts div{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:.7rem .9rem}
+.record-facts dt{font-weight:700}
+.record-facts dd{margin:0}
+.record-directory ul{columns:18rem 2}
+.record-directory li{break-inside:avoid}

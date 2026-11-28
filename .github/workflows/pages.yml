@@ -39,6 +39,7 @@ jobs:
       - run: npm run check
       - run: npm run build:data
       - run: npm run validate:networks
+      - run: npm run build:search
       - name: Refresh campaign finance data with published snapshots as fallback
         env:
           PUBLISHED_FINANCE_URL: https://vahtikissa.fi/data/campaign-finance.json

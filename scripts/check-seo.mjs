@@ -15,7 +15,7 @@ let browser;
 
 try {
   let started = false;
-  for (let attempt = 0; attempt < 50; attempt++) {
+  for (let attempt = 0; attempt < 300 && (!server || server.exitCode === null); attempt++) {
     try { if ((await fetch(url)).ok) { started = true; break; } } catch {}
     await new Promise(resolve => setTimeout(resolve, 100));
   }
@@ -52,6 +52,28 @@ try {
       assert.ok((await response.body()).length > 50);
       if (icon.type === 'image/svg+xml') assert.match(response.headers()['content-type'], /image\/svg\+xml/);
     }
+
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.getByRole('link', { name: 'kansanedustajia', exact: true }).click();
+    await page.locator('main a[href^="/edustajat/"]').first().click();
+    assert.ok(await page.getByRole('heading', { name: 'Toiminta seuranta-aineistossa' }).isVisible());
+    assert.ok(await page.getByRole('link', { name: 'Eduskunnan kansanedustajatiedot' }).isVisible());
+    await page.locator('.record-links').getByRole('link', { name: 'Lakiasiat' }).click();
+    await page.locator('main a[href^="/esitykset/"]').first().click();
+    assert.ok(await page.getByRole('heading', { name: 'Lähteet', exact: true }).isVisible());
+    await page.locator('.record-links').getByRole('link', { name: 'Äänestykset' }).click();
+    await page.locator('main a[href^="/aanestykset/"]').first().click();
+    assert.ok(await page.getByRole('heading', { name: 'Mistä äänestettiin?' }).isVisible());
+    assert.ok(await page.getByRole('heading', { name: 'Äänestystulos' }).isVisible());
+    await page.goto(new URL('/lakiasiat.html', url).href);
+    await page.getByRole('link', { name: 'English', exact: true }).click();
+    await page.locator('main a[href^="/en/bills/"]').first().click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    assert.ok(await page.getByRole('heading', { name: 'Sources', exact: true }).isVisible());
+    await page.getByRole('link', { name: 'Svenska', exact: true }).click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'sv');
+    assert.equal(await page.locator('h1').count(), 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'Reference pages fit mobile viewports');
   } finally { await staticContext.close(); }
 
   const context = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
@@ -118,7 +140,7 @@ try {
     await metadata('#/votes');
     assert.deepEqual(errors, [], 'Metadata integration does not cause browser errors');
   } finally { await context.close(); }
-  console.log('Static homepage content, structured data, favicon delivery, localized route/detail metadata and canonical URL checks passed.');
+  console.log('Static homepage and record pages, structured data, favicon delivery, localized route/detail metadata and canonical URL checks passed.');
 } finally {
   await browser?.close();
   server?.kill();

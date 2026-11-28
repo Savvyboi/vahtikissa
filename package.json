@@ -25,6 +25,7 @@
     "sync:contacts": "node scripts/sync-member-contacts.mjs",
     "test:loading-language": "node scripts/check-loading-language.mjs",
     "test:seo": "node scripts/check-seo.mjs",
+    "build:search": "node scripts/build-record-pages.mjs",
     "build:favicons": "node scripts/create-favicons.mjs",
     "test:release": "node scripts/check-release.mjs",
     "build:data": "node scripts/build-parliament-data.mjs && node scripts/build-network-analytics.mjs && node scripts/build-transparency-graph.mjs",
