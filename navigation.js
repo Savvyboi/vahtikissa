@@ -16,6 +16,7 @@ const navigationSwedishEnglish = {
   parties: ['Riksdagsgrupper och jämförelser', 'Parliamentary groups and comparisons'],
   programmes: ['Valprogram och politiska mål', 'Election platforms and policies'],
   elections: ['Resultat och valkretsar', 'Results and electoral districts'],
+  election2027: ['Opinionsmätningar och simulator', 'Opinion polls and simulator'],
   'campaign-finance': ['Kampanjer och stödgivare', 'Campaigns and donors'],
   power: ['Pengar och inflytande', 'Money and influence'],
   powerHint: ['Budget, bindningar och nätverk', 'Budget, disclosures and networks'],

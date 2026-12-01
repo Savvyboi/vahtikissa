@@ -175,3 +175,15 @@ test('cat favicon raster dimensions and ICO frames match browser declarations', 
   }
   assert.deepEqual(dimensions.sort((a, b) => a - b), [16, 32, 48]);
 });
+
+test('polls and simulator have their own localized metadata alongside the 2023 archive', () => {
+  for (const language of ['fi', 'sv', 'en']) {
+    const archive = siteMetadata(language, { page: 'elections' });
+    const polls = siteMetadata(language, { page: 'elections', id: 'polls' }, 'Polls');
+    const simulator = siteMetadata(language, { page: 'elections', id: 'simulator' }, 'Simulator');
+    assert.match(archive.title, /2023/);
+    assert.match(polls.title, /2027/);
+    assert.match(simulator.title, /2027/);
+    assert.notEqual(polls.description, simulator.description);
+  }
+});

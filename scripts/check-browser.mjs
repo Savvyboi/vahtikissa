@@ -9,9 +9,10 @@ import { checkUI } from './browser-ui-checks.mjs';
 import { checkPageRegressions, checkProgrammeAndFinanceRecovery } from './browser-page-checks.mjs';
 import { checkMobileLayouts } from './browser-mobile-checks.mjs';
 import { checkStartupRecovery, checkSeamlessNavigation, followPrimaryNavigation } from './browser-navigation-checks.mjs';
-import { checkNewPages } from './check-new-pages.mjs';
+import { checkElection2027, checkNewPages } from './check-new-pages.mjs';
 import { checkResearch } from './check-research.mjs';
 import { siteMetadata } from '../seo.js';
+import { routeFromHash } from '../app-utils.js';
 
 const require = createRequire(import.meta.url);
 const data = JSON.parse(await readFile(new URL('../data/parliament.json',import.meta.url),'utf8'));
@@ -42,8 +43,8 @@ try {
     await page.locator('main[aria-busy="false"] h1').waitFor();
     await openFilterPanels(page);
     assert.equal(await page.locator('.share-tools, [data-share]').count(),0);
-    const language=await page.locator('html').getAttribute('lang'),[pageName,...id]=route.split('/');
-    assert.equal(await page.title(),siteMetadata(language,{page:pageName,id:id.join('/')||null},await page.locator('main h1').innerText()).title,'The document title identifies the current view and localized brand');
+    const language=await page.locator('html').getAttribute('lang');
+    assert.equal(await page.title(),siteMetadata(language,routeFromHash(`#/${route}`),await page.locator('main h1').innerText()).title,'The document title identifies the current view and localized brand');
   }
   async function audit(label) {
     // Start each independent accessibility audit at the page top.
@@ -119,6 +120,7 @@ try {
   assert.equal(await page.locator('.gift-card').count(),Math.min(100,influence.gifts.filter(gift=>String(gift.year)===year).length));
   assert.equal(await page.locator(`[data-collection="influence"] [data-facet="year"] [data-selection="include"][value="${year}"]`).evaluate(element=>element===document.activeElement),true);
 
+  await checkElection2027(page,navigate);
   await checkNewPages(page,navigate);
   await navigate('budget');await page.locator('.budget-map-key a').first().click();
   assert.notEqual(await page.locator('main').getAttribute('data-route'),'#/budget');
@@ -130,7 +132,7 @@ try {
   await checkUI(page,navigate,data);
   await checkMobileLayouts(page,navigate);
   await page.setViewportSize({width:320,height:740});
-  for(const route of ['overview','votes','members','sessions','speeches','legislation','stories','budget','programmes','elections','influence']) {await navigate(route);await audit(`fi / 320px / ${route}`);}
+  for(const route of ['overview','votes','members','sessions','speeches','legislation','stories','budget','programmes','elections','elections/polls','elections/simulator','influence']) {await navigate(route);await audit(`fi / 320px / ${route}`);}
   await page.locator('.menu-button').click();await audit('fi / 320px / open menu');await page.keyboard.press('Escape');
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('.language-select').selectOption('en');

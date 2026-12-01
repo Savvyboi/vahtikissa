@@ -20,6 +20,7 @@ The visual and information hierarchy is inspired by the public-facing `mijnkamer
 - State budget explorer for 2020 onward, with clickable treemaps, bar charts, ministry/chapter/moment drill-down, original/current budgets, actuals and year comparisons
 - Parliamentary party programmes from Pohtiva’s 2023 election collection, with document type/language search, verified current representation and original source links
 - Official 2023 parliamentary election results by party, district and elected candidate
+- 2027 parliamentary election poll trends and a district seat simulator with shareable scenarios
 - Searchable MP financial interests, outside income declarations, gift disclosures and lobbying contacts
 - Grouped navigation with descriptions for all fourteen primary views, a persistent desktop sidebar, a compact drawer, and Finnish, Swedish and English labels
 - Keyboard-accessible global search with a visible shortcut (`Ctrl/Cmd + K`)
@@ -215,3 +216,7 @@ The previous 14 voting, speech, institutional and declared-lobbying analyses
 remain available through **Äänestykset & puheet** and existing `feature` links.
 Their existing publication gates remain in place; see [methods and gates](docs/network-analytics.md).
 Run `npm run build:data` to prepare both sets of immutable static payloads.
+
+**Vaalit 2027 / Valet 2027 / 2027 election** opens the opinion poll tracker. Update `data/election-polls.json` by checking each release against its publisher and pollster report. Preserve the published shares, fieldwork dates, and source URLs. `node --test tests/election-polls.test.mjs` checks the snapshot format. The site reads the checked-in snapshot directly.
+
+The seat simulator starts from a selected poll or the 2023 mainland result. It uses 2023 district vote patterns and turnout weights to fit the chosen national shares, then runs D’Hondt with the [official 2027 district seat counts](https://www.finlex.fi/en/legislation/collection/2026/968). It assumes standalone party lists. The pooled “Other” share is a residual and Åland contributes its own seat. A shared scenario URL records the inputs and model version.
