@@ -26,3 +26,16 @@
 .record-facts dd{margin:0}
 .record-directory ul{columns:18rem 2}
 .record-directory li{break-inside:avoid}
+.record-table{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--white)}
+.record-table table{min-width:0}
+.record-table:has(thead th:nth-child(6)) table{min-width:40rem}
+.record-table caption{text-align:left;padding:.75rem;font-weight:700}
+.record-table tbody th{background:transparent;color:inherit;font-size:inherit;letter-spacing:normal;text-transform:none;text-align:left}
+.record-table th,.record-table td{padding:.5rem .75rem}
+.record-table:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.vote-share{gap:.5rem .75rem;margin:.75rem 0}
+.vote-share p{margin:0;font-size:.85rem}
+.vote-share input{width:min(100%,36rem);background:var(--white);color:var(--ink);border:1px solid var(--line);padding:.5rem}
+@media(max-width:600px){
+  .record-table th,.record-table td{padding:.4rem;font-size:.8rem}
+}

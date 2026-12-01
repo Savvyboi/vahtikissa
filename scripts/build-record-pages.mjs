@@ -1,12 +1,14 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { escapeHTML as e } from '../app-utils.js';
+import { escapeHTML as e, hydrateBallots } from '../app-utils.js';
+import { budgetTotals } from '../budget-utils.js';
 import { stories, structure } from '../bill-stories/structure.js';
 import { frames as fi } from '../bill-stories/content-fi.js';
 import { frames as sv } from '../bill-stories/content-sv.js';
 import { frames as en } from '../bill-stories/content-en.js';
 import { SITE_URL, siteMetadata } from '../seo.js';
+import { freshnessFile, readSearchFreshness, searchFreshness } from './search-freshness.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const storyFrames = { fi, sv, en };
@@ -15,6 +17,14 @@ const repository = 'https://github.com/Savvyboi/vahtikissa';
 const memberDirectory = { path: '/kansanedustajat.html', label: 'Kansanedustajat' };
 const voteDirectory = { path: '/aanestykset.html', label: 'Äänestykset' };
 const methods = { path: '/tietoa.html', label: 'Lähteet ja menetelmät' };
+const budgetPage = { path: '/budjetti.html', label: 'Valtion budjetti' };
+const electionsPage = { path: '/vaalit-2023.html', label: 'Eduskuntavaalit 2023' };
+const pilotBills = {
+  'HE 174/2026 vp': 'Vuoden 2027 tuloverotus',
+  'HE 94/2025 vp': 'Perintö- ja lahjaveron muutokset',
+  'HE 116/2025 vp': 'Toimeentulotuen muutokset',
+  'HE 160/2024 vp': 'Opiskelijoiden asumisen tuen muutokset'
+};
 const billDirectories = {
   fi: { path: '/lakiasiat.html', label: 'Lakiasiat', prefix: '/esitykset' },
   sv: { path: '/sv/lagforslag.html', label: 'Lagförslag', prefix: '/sv/lagforslag' },
@@ -28,6 +38,8 @@ const memberStatuses = {
   Entinen: 'Entinen kansanedustaja'
 };
 const number = new Intl.NumberFormat('fi-FI');
+const decimal = new Intl.NumberFormat('fi-FI', { maximumFractionDigits: 1 });
+const choices = { yes: 'Jaa', no: 'Ei', abstain: 'Tyhjää', absent: 'Poissa', other: 'Muu merkintä' };
 
 const absolute = path => new URL(path, SITE_URL).href;
 const link = (url, label) => `<a href="${e(url)}">${e(label)}</a>`;
@@ -36,6 +48,15 @@ const list = items => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul
 const section = (heading, content) => `<section><h2>${e(heading)}</h2>${content}</section>`;
 const facts = rows => `<dl class="record-facts">${rows.map(([label, value]) =>
   `<div><dt>${e(label)}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
+
+function recordTable(caption, headers, rows) {
+  const header = headers.map(label => `<th scope="col">${e(label)}</th>`).join('');
+  const body = rows.map(([first, ...others]) => `<tr><th scope="row">${first}</th>
+    ${others.map(value => `<td>${e(value)}</td>`).join('')}</tr>`).join('');
+  return `<div class="record-table" role="region" aria-label="${e(caption)}" tabindex="0">
+    <table><caption>${e(caption)}</caption><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table>
+  </div>`;
+}
 
 function https(value) {
   const url = URL.parse(value || '');
@@ -98,7 +119,7 @@ function pageHTML({ path, title, description, body, lang = 'fi', parent, variant
   const switcher = variants ? `<nav aria-label="${['Kieli', 'Språk', 'Language'][localeIndex]}" class="record-language">
     ${languages.map((language, index) => `<a href="${variants[language]}" hreflang="${language}" lang="${language}"${lang === language ? ' aria-current="page"' : ''}>${languageNames[index]}</a>`).join(' ')}
   </nav>` : '';
-  const navigation = (lang === 'fi' ? [memberDirectory, billDirectories.fi, voteDirectory, methods] : [billDirectories[lang]])
+  const navigation = (lang === 'fi' ? [memberDirectory, billDirectories.fi, voteDirectory, budgetPage, electionsPage, methods] : [billDirectories[lang]])
     .filter(item => item.path !== path);
   const social = [
     ['title', pageTitle], ['description', description], ['image', image], ['image:alt', meta.imageAlt]
@@ -199,9 +220,14 @@ function billPaths(id) {
   return Object.fromEntries(languages.map(lang => [lang, `${billDirectories[lang].prefix}/he-${match[2]}-${match[1]}.html`]));
 }
 
-function votePages(add, bills, votes) {
+function votePages(add, bills, { votes, ballots, members }, memberPaths) {
+  const selected = votes.filter(vote => bills.has(vote.document));
+  const byVote = new Map(selected.map(vote => [vote.id, []]));
+  for (const ballot of ballots) {
+    byVote.get(Array.isArray(ballot) ? ballot[0] : ballot.voteId)?.push(ballot);
+  }
   const entries = [];
-  for (const vote of votes) {
+  for (const vote of selected) {
     const bill = bills.get(vote.document);
     const source = https(vote.resultUrl);
     const date = dateParts(vote.date);
@@ -209,19 +235,28 @@ function votePages(add, bills, votes) {
     if (![vote.yes, vote.no, vote.abstain, vote.absent].every(value => Number.isInteger(value) && value >= 0)) continue;
     const path = `/aanestykset/${vote.id}.html`;
     const [year, session, sequence] = vote.id.split('-');
-    const title = `${bill.id} – äänestys ${date.label} (${session}/${year}, nro ${sequence})`;
+    const title = `${bill.topic} – äänestys ${date.label} (${bill.id}, ${session}/${year}, nro ${sequence})`;
     const summary = `Äänestystulos ${vote.yes} jaa, ${vote.no} ei, ${vote.abstain} tyhjää ja ${vote.absent} poissa.`;
     const sources = [{ url: source, label: 'Eduskunnan virallinen äänestystieto' }];
     const minutes = https(vote.minutesUrl);
     if (minutes) sources.push({ url: minutes, label: 'Täysistunnon pöytäkirja' });
-    add({ path, title, description: snippet(`${title}. ${summary} ${vote.question}`),
-      parent: voteDirectory, sources,
+    const rows = hydrateBallots(byVote.get(vote.id), members).sort((a, b) =>
+      a.lastName.localeCompare(b.lastName, 'fi') || a.firstName.localeCompare(b.firstName, 'fi')
+    ).map(({ mpId, firstName, lastName, party, choice }) => {
+      const name = [firstName, lastName].filter(Boolean).join(' ') || `Edustaja ${mpId}`;
+      const profile = `/edustajat/${mpId}.html`;
+      return [memberPaths.has(profile) ? link(profile, name) : e(name),
+        party ? party.toUpperCase() : '—', choices[choice] || choices.other];
+    });
+    add({ path, title, description: snippet(`${bill.topic}. ${summary} ${vote.question}`),
+      parent: voteDirectory, sources, trackChanges: true,
       body: `<p class="lead">${e(vote.title || bill.title)}</p>
         <p>${link(billPaths(bill.id).fi, bill.title)} · ${time(date)} · ${e(vote.id)}</p>
         ${section('Mistä äänestettiin?', `<p>${e(vote.question)}</p>`)}
         ${section('Äänestystulos', `<p>${e(summary)}</p><p>JAA ja EI viittaavat yllä kuvattuihin äänestysvaihtoehtoihin.</p>`)}
-        ${section('Lähteet', sourceLinks(sources) + `<p>${link(app('votes', vote.id), 'Katso kansanedustajien äänet')}</p>`)}` });
-    entries.push({ path, id: bill.id, title, question: vote.question, summary });
+        ${rows.length ? section('Miten kansanedustajat äänestivät?', recordTable('Kansanedustajien äänet', ['Kansanedustaja', 'Ryhmä', 'Ääni'], rows)) : ''}
+        ${section('Lähteet', sourceLinks(sources) + `<p>${link(app('votes', vote.id), 'Avaa interaktiivinen äänestysnäkymä')}</p>`)}` });
+    entries.push({ path, voteId: vote.id, id: bill.id, title, question: vote.question, summary });
   }
   const intro = 'Valittuihin lakiasioihin liittyvien eduskunnan äänestysten päivämäärät, äänestysvaihtoehdot ja tulokset virallisine lähteineen.';
   add({ path: voteDirectory.path, title: 'Eduskunnan äänestystulokset', description: intro,
@@ -230,20 +265,29 @@ function votePages(add, bills, votes) {
   return entries;
 }
 
-function billPages(add, parliament) {
+function billPages(add, parliament, memberPaths) {
   const parliamentBills = new Map(parliament.legislation.map(bill => [bill.id, bill]));
-  const bills = new Map(stories.map(story => [story.proposal, parliamentBills.get(story.proposal)
-    || { id: story.proposal, title: storyFrames.fi[`${story.id}-${story.frames[0]}`].title }]));
-  const votes = votePages(add, bills, parliament.votes);
+  const bills = new Map(stories.map(story => [story.proposal, {
+    id: story.proposal, title: storyFrames.fi[`${story.id}-${story.frames[0]}`].title,
+    ...parliamentBills.get(story.proposal), topic: story.names[0]
+  }]));
+  const pilot = Object.entries(pilotBills).flatMap(([id, topic]) => {
+    const bill = parliamentBills.get(id);
+    return bill && !bills.has(id) && https(bill.url) ? [{ ...bill, topic }] : [];
+  });
+  for (const bill of pilot) bills.set(bill.id, bill);
+  const votes = votePages(add, bills, parliament, memberPaths);
   const directory = { fi: [], sv: [], en: [] };
+  const relatedVotes = id => {
+    const related = votes.filter(vote => vote.id === id);
+    return related.length ? section('Asiaan liittyvät äänestykset',
+      list(related.map(vote => `${link(vote.path, vote.title)} · ${e(vote.question)}. ${e(vote.summary)}`))) : '';
+  };
   for (const story of stories) {
     const id = story.proposal;
     const bill = bills.get(id);
     const paths = billPaths(id);
     const official = https(bill.url || story.docket) || `https://www.eduskunta.fi/asiat-ja-aanestykset/valtiopaivaasiat/${encodeURIComponent(id)}`;
-    const related = votes.filter(vote => vote.id === id);
-    const relatedVotes = related.length ? section('Asiaan liittyvät äänestykset',
-      list(related.map(vote => `${link(vote.path, vote.title)} · ${e(vote.question)}. ${e(vote.summary)}`))) : '';
     for (const [index, lang] of languages.entries()) {
       const frameIds = story.frames.map(frame => `${story.id}-${frame}`);
       const path = paths[lang];
@@ -275,10 +319,28 @@ function billPages(add, parliament) {
         body: `<article><p class="record-meta">${e(docket)}${intro.tag !== intro.step ? ' · ' + e(intro.tag) : ''}</p>
           ${sections}
           ${section(['Lähteet', 'Källor', 'Sources'][index], sourceLinks(citations))}
-          ${lang === 'fi' ? relatedVotes : ''}
+          ${lang === 'fi' ? relatedVotes(id) : ''}
           <p>${link(`/#/stories/${story.id}/${story.frames[0]}`, ['Avaa interaktiivinen lakijuttu', 'Öppna den interaktiva artikeln', 'Open the interactive story'][index])}</p></article>` });
       directory[lang].push(`${link(path, title)} · ${e(docket)}`);
     }
+  }
+  const extra = [];
+  for (const bill of pilot) {
+    const path = billPaths(bill.id).fi;
+    const title = `${bill.topic} – ${bill.id}`;
+    const latest = dateParts(bill.latestDate);
+    const [, proposal, year] = /^HE (\d+)\/(\d{4}) vp$/u.exec(bill.id);
+    const sources = [{ url: bill.url, label: 'Asian käsittely · Eduskunta' },
+      { url: `https://www.finlex.fi/fi/hallituksen-esitykset/${year}/${proposal}`, label: 'Hallituksen esitys · Finlex' }];
+    add({ path, title, parent: billDirectories.fi, description: snippet(bill.title), sources, trackChanges: true,
+      body: `<p class="lead">${e(bill.title)}</p>
+        ${facts([['Asiakirjatunnus', e(bill.id)],
+          ...(bill.decision ? [['Ratkaisu Eduskunnan aineistossa', e(bill.decision)]] : []),
+          ...(latest ? [['Viimeisin merkintä aineistossa', time(latest)]] : [])])}
+        ${relatedVotes(bill.id)}
+        ${section('Lähteet', sourceLinks(sources))}
+        <p>${link(app('legislation', bill.id), 'Avaa interaktiivinen käsittelynäkymä')}</p>` });
+    extra.push(link(path, title));
   }
   const intros = [
     'Lue valituista hallituksen esityksistä, niiden käsittelystä ja vaikutuksista. Jokaisella sivulla on linkit virallisiin asiakirjoihin.',
@@ -289,8 +351,10 @@ function billPages(add, parliament) {
   for (const [index, lang] of languages.entries()) {
     add({ path: variants[lang], title: billDirectories[lang].label, lang, variants, description: intros[index],
       body: `<p class="lead">${intros[index]}</p>${list(directory[lang])}
+        ${lang === 'fi' && extra.length ? section('Lisää lakiasioita ja äänestyksiä', list(extra)) : ''}
         <p>${link(app('legislation'), ['Hae kaikkia valtiopäiväasioita', 'Sök bland riksdagsärenden', 'Search parliamentary matters'][index])}</p>` });
   }
+  return votes;
 }
 
 function methodsPage(add) {
@@ -310,31 +374,96 @@ function methodsPage(add) {
         + `<p>${link(app('about'), 'Tarkemmat laskentamenetelmät')} · ${link(repository, 'Lähdekoodi')} · ${link(repository + '/issues', 'Ilmoita virheestä')}</p>`)}` });
 }
 
-export function recordPages(parliament, profiles, publicPaths) {
+function civicPages(add, budget, elections) {
+  const treasury = [{
+    url: 'https://avoindata.tutkihallintoa.fi/api-details#api=valtiontalous',
+    label: 'Valtiokonttori · valtion talousarvion ja toteuman avoin data'
+  }];
+  const years = [...budget.years].sort((a, b) => b.year - a.year);
+  const latest = years[0];
+  const million = value => number.format(Math.round(value / 1e6));
+  const budgetRows = years.map(year => {
+    const planned = budgetTotals(year, 'budget');
+    const actual = budgetTotals(year, 'actual');
+    return [e(year.year), million(planned.expense), million(actual.expense),
+      million(planned.revenue), million(actual.revenue), `1–${year.latestMonth}/${year.year}`];
+  });
+  const latestBudget = decimal.format(budgetTotals(latest, 'budget').expense / 1e9);
+  const budgetIntro = `Valtion talousarvion menot vuodelle ${latest.year} olivat aineiston mukaan ${latestBudget} miljardia euroa. Vertaa talousarviota ja toteumaa vuodesta ${years.at(-1).year} alkaen.`;
+  add({ ...budgetPage, title: 'Suomen valtion budjetti', description: budgetIntro, sources: treasury, trackChanges: true,
+    body: `<p class="lead">${e(budgetIntro)}</p>
+      ${section('Talousarvio ja toteuma vuosittain',
+        '<p>Talousarvio sisältää lisätalousarviot. Toteumat kattavat vain taulukossa ilmoitetut kuukaudet. Tulot esitetään ilman nettolainanottoa.</p>'
+        + recordTable('Valtion talousarvion ja toteuman luvut, miljoonaa euroa',
+          ['Vuosi', 'Menot, talousarvio', 'Menot, toteuma', 'Tulot, talousarvio', 'Tulot, toteuma', 'Toteuman kattavuus'], budgetRows))}
+      ${section('Lähteet', sourceLinks(treasury))}
+      <p>${link(app('budget'), 'Tutki budjettia hallinnonaloittain')}</p>` });
+
+  const statistics = [{
+    url: 'https://pxdata.stat.fi/PxWeb/pxweb/fi/StatFin/StatFin__evaa/',
+    label: 'Tilastokeskus · eduskuntavaalien virallinen tilasto'
+  }];
+  const parties = [...elections.parties].sort((a, b) => b.seats - a.seats || b.votes - a.votes);
+  const partyNames = {
+    KOK: 'Kansallinen Kokoomus (KOK)', PS: 'Perussuomalaiset (PS)', SDP: 'Suomen Sosialidemokraattinen Puolue (SDP)',
+    KESK: 'Suomen Keskusta (KESK)', VIHR: 'Vihreä liitto (VIHR)', VAS: 'Vasemmistoliitto (VAS)',
+    RKP: 'Ruotsalainen kansanpuolue (RKP)', KD: 'Suomen Kristillisdemokraatit (KD)', LIIK: 'Liike Nyt (LIIK)'
+  };
+  const partyName = party => partyNames[party.name.fi] || party.name.fi;
+  const winner = parties[0];
+  const { turnout, voters, seats } = elections.summary;
+  const electionIntro = `Vuoden 2023 eduskuntavaaleissa eniten paikkoja sai ${partyName(winner)}, ${number.format(winner.seats)} paikkaa. Äänestysprosentti oli ${decimal.format(turnout)} %.`;
+  add({ ...electionsPage, title: 'Eduskuntavaalien 2023 tulokset', description: electionIntro, sources: statistics, trackChanges: true,
+    body: `<p class="lead">${e(electionIntro)}</p>
+      ${facts([['Äänestäneet', number.format(voters)], ['Paikat yhteensä', number.format(seats)]])}
+      ${section('Valtakunnallinen tulos',
+        recordTable('Puolueiden äänet ja paikat vuoden 2023 eduskuntavaaleissa',
+          ['Puolue tai ryhmä', 'Ääniä', 'Osuus äänistä', 'Paikkoja'],
+          parties.map(party => [e(partyName(party)), number.format(party.votes),
+            `${decimal.format(party.share)} %`, number.format(party.seats)])))}
+      ${section('Lähteet', sourceLinks(statistics))}
+      <p>${link(app('elections'), 'Katso vaalipiirien tulokset ja valitut kansanedustajat')}</p>` });
+}
+
+export function recordPages(parliament, profiles, publicPaths, { budget, elections, previous, now = new Date() }) {
   const pages = new Map();
-  const add = page => pages.set(page.path.slice(1), pageHTML(page));
+  const tracked = new Map();
+  const add = page => {
+    const file = page.path.slice(1);
+    pages.set(file, pageHTML(page));
+    if (page.trackChanges) tracked.set(file, JSON.stringify([page.title, page.description, page.body]));
+  };
   memberPages(add, parliament, profiles, publicPaths);
-  billPages(add, parliament);
+  const memberPaths = new Set([...pages.keys()].filter(file => file.startsWith('edustajat/')).map(file => '/' + file));
+  const votes = billPages(add, parliament, memberPaths);
   methodsPage(add);
-  const locations = [SITE_URL, ...[...pages.keys()].sort().map(absolute)];
+  civicPages(add, budget, elections);
+  const state = searchFreshness(tracked, previous, now);
+  const locations = ['', ...[...pages.keys()].sort()];
   pages.set('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
     + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + locations.map(url => `  <url><loc>${e(url)}</loc></url>`).join('\n') + '\n</urlset>\n');
+    + locations.map(file => {
+      const lastmod = state.entries[file]?.lastmod;
+      return `  <url><loc>${e(absolute(file))}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`;
+    }).join('\n') + '\n</urlset>\n');
+  pages.set(freshnessFile, JSON.stringify(state));
+  pages.set('data/search-votes.json', JSON.stringify(votes.map(({ voteId }) => voteId).sort()));
   return pages;
 }
 
-export async function loadRecordPages() {
+export async function loadRecordPages({ published = false, now } = {}) {
   const read = async name => JSON.parse(await readFile(resolve(project, 'data', name + '.json'), 'utf8'));
-  const [parliament, profiles, portraits] = await Promise.all([
-    read('parliament'), read('member-profiles'), readdir(resolve(project, 'assets/members'))
+  const [parliament, profiles, portraits, budget, elections, previous] = await Promise.all([
+    read('parliament'), read('member-profiles'), readdir(resolve(project, 'assets/members')),
+    read('budget'), read('elections-2023'), readSearchFreshness(resolve(project, freshnessFile), { published })
   ]);
-  return recordPages(parliament, profiles, new Set(portraits.map(name => 'assets/members/' + name)));
+  return recordPages(parliament, profiles, new Set(portraits.map(name => 'assets/members/' + name)), { budget, elections, previous, now });
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  const pages = await loadRecordPages();
+  const pages = await loadRecordPages({ published: process.argv.includes('--published') });
   const directories = new Set([...pages.keys()].map(file => dirname(resolve(project, file))));
   await Promise.all([...directories].map(directory => mkdir(directory, { recursive: true })));
   await Promise.all([...pages].map(([file, body]) => writeFile(resolve(project, file), body)));
-  console.log(`Generated ${pages.size - 1} search pages and sitemap.xml`);
+  console.log(`Generated ${[...pages.keys()].filter(file => file.endsWith('.html')).length} search pages and sitemap.xml`);
 }

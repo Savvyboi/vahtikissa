@@ -38,6 +38,10 @@ The homepage delivers a readable Finnish introduction and source links in its HT
 
 `npm run build:search` generates `sitemap.xml` and linked HTML directories for tracked MPs, legislative stories, and related roll-call votes. Record pages work without JavaScript and include canonical URLs, social metadata, structured data, and links to original records. Legislative stories use the same copy as the interactive reader, with reciprocal Finnish, Swedish and English `hreflang` links. The interactive hash routes share the homepage canonical.
 
+The vote pages include named roll calls and links to MP profiles. The Finnish budget and election pages provide readable tables and links to the interactive tools. The legislative directory includes a small pilot for income tax, inheritance and gift tax, social assistance, and student housing support. Use Search Console queries and impressions to choose future additions.
+
+For vote, pilot bill, budget, and election pages, `lastmod` tracks substantive changes to the page content. Production builds compare against the previous public fingerprints and preserve dates for unchanged pages. If the previous dates are unavailable, the build publishes the sitemap without reporting unverified dates.
+
 `robots.txt` allows crawling and points to the production sitemap. Submit `https://vahtikissa.fi/sitemap.xml` in Google Search Console and Bing Webmaster Tools, then use URL Inspection on a representative MP, vote and translated story. Bing Webmaster Tools reports citations from its AI search experiences. [Bing AI Performance](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/).
 
 The square cat favicons are derived from `assets/cat-logo.svg`, with SVG, PNG, multi-size ICO and Apple touch icon variants. Regenerate after changing the logo with `npm run build:favicons`. This uses the development Playwright dependency; set `BROWSER_CHANNEL=msedge` or `chrome` if using an installed browser instead of Playwright's bundled Chromium. The site deploys the generated files directly and needs no browser at deployment time.

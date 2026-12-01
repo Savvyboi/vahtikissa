@@ -589,11 +589,15 @@ function render(position){
       if(current())module.mountFinanceProfile(root,{route:r,lang,members:data.members,current,titleFor});
     }).catch(()=>{});
   };
+  const mountVoteReference = () => {
+    if (r.page !== 'votes' || !r.id || !data.votes.some(vote => vote.id === r.id)) return;
+    import('./vote-share.js').then(module => module.mountVoteShare(root, { voteId: r.id, lang, current })).catch(() => {});
+  };
   if(readingView==='simple'){
     const pending=viewModule.renderSimple(root,{data,lang,route:r,loadSpeechTexts,speechTexts,titleFor});
     homeStories?.mountHomeStoryTray(root,lang);
     if(previousView!==undefined&&previousView!==routeKey)root.focus({preventScroll:true});
-    const finish=()=>{if(current()){decorateAI(root,{route:r,data,lang,rerender:render});followingControls?.decorateMemberFollowing(root,{route:r,data,lang});decorateRelationshipsEntry(r);mountFinance();updateRouteContext(r)}};
+    const finish=()=>{if(current()){decorateAI(root,{route:r,data,lang,rerender:render});followingControls?.decorateMemberFollowing(root,{route:r,data,lang});decorateRelationshipsEntry(r);mountFinance();mountVoteReference();updateRouteContext(r)}};
     if(pending?.then)return await pending.finally(finish);
     finish();return;
   }
@@ -613,6 +617,7 @@ function render(position){
   followingControls?.decorateMemberFollowing(root,{route:r,data,lang});
   decorateRelationshipsEntry(r);
   mountFinance();
+  mountVoteReference();
   updateRouteContext(r);
   } catch(error) { if(current()){root.dataset.route=routeKey;loadError(error)} }
   },position);
