@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { SITE_NAME, SITE_URL, siteMetadata } from '../seo.js';
 import { loadRecordPages } from '../scripts/build-record-pages.mjs';
+import { freshnessFile, searchFreshness } from '../scripts/search-freshness.mjs';
 
 const source = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -83,7 +84,11 @@ test('sitemap lists real canonical pages and crawler discovery does not block si
 test('generated sitemap pages have unique metadata and are reachable through HTML links', async () => {
   const [pages, homepage] = await Promise.all([loadRecordPages(), source('index.html')]);
   const sitemap = pages.get('sitemap.xml');
+  const votes = JSON.parse(pages.get('data/search-votes.json'));
+  const { entries } = JSON.parse(pages.get(freshnessFile));
   pages.delete('sitemap.xml');
+  pages.delete('data/search-votes.json');
+  pages.delete(freshnessFile);
   pages.set('', homepage);
   const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => {
     assert.equal(new URL(url).origin, new URL(SITE_URL).origin);
@@ -119,6 +124,26 @@ test('generated sitemap pages have unique metadata and are reachable through HTM
   assert.ok([...reachable].some(path => path.startsWith('edustajat/')));
   assert.ok([...reachable].some(path => path.startsWith('aanestykset/')));
   assert.ok([...reachable].some(path => path.startsWith('en/bills/')));
+  assert.deepEqual(votes.map(id => `aanestykset/${id}.html`), paths.filter(path => path.startsWith('aanestykset/')));
+  for (const path of ['budjetti.html', 'vaalit-2023.html', 'aanestykset/2025-130-9.html']) {
+    assert.ok(entries[path]?.hash, path + ' content is tracked for sitemap dates');
+    assert.match(pages.get(path), /<table><caption>/u);
+  }
+  assert.match(pages.get('aanestykset/2025-130-9.html'), /<a href="\/edustajat\/1504\.html">Pauli Aalto-Setälä<\/a>/u);
+  assert.match(pages.get('aanestykset/2025-130-9.html'), /<title>Rahapelit .*HE 16\/2025 vp/u);
+  assert.ok(pages.has('esitykset/he-2026-174.html'));
+});
+
+test('sitemap dates advance only for changed page content', () => {
+  const first = searchFreshness(new Map([['vote.html', 'same'], ['budget.html', 'old']]), {}, new Date('2026-11-28'));
+  const pages = new Map([['vote.html', 'same'], ['budget.html', 'new'], ['election.html', 'first']]);
+  const next = searchFreshness(pages, first.entries, new Date('2026-11-29'));
+  assert.equal(next.entries['vote.html'].lastmod, '2026-11-28');
+  assert.equal(next.entries['budget.html'].lastmod, '2026-11-29');
+  assert.equal(next.entries['election.html'].lastmod, '2026-11-29');
+  const unknown = searchFreshness(pages, null, new Date('2026-11-30'));
+  assert.equal(unknown.entries['vote.html'].lastmod, undefined);
+  assert.equal(searchFreshness(pages, unknown.entries, new Date('2026-12-01')).entries['vote.html'].lastmod, undefined);
 });
 
 test('cat favicon raster dimensions and ICO frames match browser declarations', async () => {

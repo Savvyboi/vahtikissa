@@ -65,6 +65,15 @@ try {
     await page.locator('main a[href^="/aanestykset/"]').first().click();
     assert.ok(await page.getByRole('heading', { name: 'Mistä äänestettiin?' }).isVisible());
     assert.ok(await page.getByRole('heading', { name: 'Äänestystulos' }).isVisible());
+    const rollCall = page.getByRole('table', { name: 'Kansanedustajien äänet' });
+    assert.ok(await rollCall.isVisible());
+    assert.ok(await rollCall.locator('tbody a[href^="/edustajat/"]').count() > 0);
+    for (const [path, name] of [['/budjetti.html', 'Suomen valtion budjetti'], ['/vaalit-2023.html', 'Eduskuntavaalien 2023 tulokset']]) {
+      await page.goto(new URL(path, url).href);
+      assert.ok(await page.getByRole('heading', { level: 1, name }).isVisible());
+      assert.ok(await page.getByRole('table').isVisible());
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, path + ' fits mobile viewports');
+    }
     await page.goto(new URL('/lakiasiat.html', url).href);
     await page.getByRole('link', { name: 'English', exact: true }).click();
     await page.locator('main a[href^="/en/bills/"]').first().click();
@@ -76,7 +85,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'Reference pages fit mobile viewports');
   } finally { await staticContext.close(); }
 
-  const context = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+  const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] });
   try {
     const page = await context.newPage(), errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -138,6 +147,13 @@ try {
     assert.ok((await page.title()).includes((await page.locator('main h1').textContent()).trim()));
     await page.goto(`${url}/?view=full#/votes`);
     await metadata('#/votes');
+    for (const mode of ['full', 'simple']) {
+      await page.goto(`${url}/?view=${mode}#/votes/2025-130-9`);
+      const share = page.locator('.vote-share');
+      await share.getByRole('button', { name: 'Kopioi linkki' }).click();
+      await share.getByText('Linkki kopioitu.').waitFor();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), SITE_URL + 'aanestykset/2025-130-9.html');
+    }
     assert.deepEqual(errors, [], 'Metadata integration does not cause browser errors');
   } finally { await context.close(); }
   console.log('Static homepage and record pages, structured data, favicon delivery, localized route/detail metadata and canonical URL checks passed.');

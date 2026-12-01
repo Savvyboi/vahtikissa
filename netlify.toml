@@ -1,6 +1,6 @@
 [build]
   publish = "."
-  command = "npm run check && npm run build:data && npm run build:search && npm run sync:finance"
+  command = "npm run check && npm run build:data && npm run build:search -- --published && npm run sync:finance"
 
 [build.processing.html]
   pretty_urls = false
