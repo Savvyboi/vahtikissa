@@ -2,13 +2,13 @@ export const MODEL_VERSION = 'fi-parliament-1';
 
 export const MODEL_PARTIES = [
   { code: '03', name: { fi: 'Kokoomus', sv: 'Samlingspartiet', en: 'National Coalition Party' }, color: '#245b87' },
-  { code: '02', name: { fi: 'Perussuomalaiset', sv: 'Sannfinländarna', en: 'Finns Party' }, color: '#40577a' },
+  { code: '02', name: { fi: 'Perussuomalaiset', sv: 'Sannfinländarna', en: 'Finns Party' }, color: '#bd880a' },
   { code: '01', name: { fi: 'SDP', sv: 'SDP', en: 'Social Democratic Party' }, color: '#9a3948' },
   { code: '04', name: { fi: 'Keskusta', sv: 'Centern', en: 'Centre Party' }, color: '#2f6b52' },
-  { code: '05', name: { fi: 'Vihreät', sv: 'Gröna förbundet', en: 'Green League' }, color: '#4b7044' },
-  { code: '06', name: { fi: 'Vasemmistoliitto', sv: 'Vänsterförbundet', en: 'Left Alliance' }, color: '#9a4055' },
-  { code: '07', name: { fi: 'RKP', sv: 'SFP', en: 'Swedish People’s Party' }, color: '#95601e' },
-  { code: '08', name: { fi: 'Kristillisdemokraatit', sv: 'Kristdemokraterna', en: 'Christian Democrats' }, color: '#5a5684' },
+  { code: '05', name: { fi: 'Vihreät', sv: 'Gröna förbundet', en: 'Green League' }, color: '#6a8416' },
+  { code: '06', name: { fi: 'Vasemmistoliitto', sv: 'Vänsterförbundet', en: 'Left Alliance' }, color: '#a44a79' },
+  { code: '07', name: { fi: 'RKP', sv: 'SFP', en: 'Swedish People’s Party' }, color: '#a75d2e' },
+  { code: '08', name: { fi: 'Kristillisdemokraatit', sv: 'Kristdemokraterna', en: 'Christian Democrats' }, color: '#654a9e' },
   { code: '09', name: { fi: 'Liike Nyt', sv: 'Rörelse Nu', en: 'Movement Now' }, color: '#356c70' },
   { code: 'other', name: { fi: 'Muut', sv: 'Övriga', en: 'Other' }, color: '#6f747b' }
 ];
