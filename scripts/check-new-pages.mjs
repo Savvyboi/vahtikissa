@@ -27,41 +27,70 @@ export async function checkElection2027(page, navigate) {
   assert.ok(await record.locator(`a[href="${polls[1].sourceUrl}"]`).count());
   await record.locator('a.e27-primary').click();
   const startingPoint = page.locator('[data-e27-baseline]');
-  await startingPoint.waitFor();
+  await startingPoint.waitFor({ state: 'attached' });
   await checkTabs('#/elections/simulator');
   assert.equal(await startingPoint.inputValue(), polls[1].id);
   const map = page.locator('.e-map');
+  const views = name => page.locator(`[data-e27-view="${name}"]`);
   assert.equal(await map.locator('[data-e-map-district]').count(), 13);
   assert.equal(await map.locator('[data-e-map-dots] circle').count(), 200);
+  const mapTotals = await map.locator('.e-map-marker-total').allTextContents();
+  assert.equal(mapTotals.length, 13);
+  assert.equal(mapTotals.reduce((sum, seats) => sum + Number(seats), 0), 200);
+  const markerOverlap = await map.locator('.e-map-marker-back').evaluateAll(markers => {
+    const boxes = markers.map(marker => marker.getBoundingClientRect());
+    return boxes.some((a, index) => boxes.slice(index + 1).some(b =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > .5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > .5));
+  });
+  assert.equal(markerOverlap, false, 'District seat totals remain readable without overlapping markers');
+  const changeLayer = page.locator('[data-e-map-mode="change"]');
+  await changeLayer.click();
+  assert.equal(await changeLayer.getAttribute('aria-pressed'), 'true');
   const aland = map.locator('[data-e-map-district="050000"]');
   await aland.focus();
   await page.keyboard.press('Enter');
   assert.equal(await aland.getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('[data-e27-district]').inputValue(), '050000');
-  await map.locator('[data-e-map-mode="change"]').click();
-  assert.equal(await map.locator('[data-e-map-mode="change"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await views('district').getAttribute('aria-pressed'), 'true');
+  assert.ok(await page.locator('[data-e27-cutoff]').isVisible());
+  if (await views('map').isVisible()) {
+    assert.equal(await map.isVisible(), false);
+    await views('map').click();
+    assert.ok(await map.isVisible());
+  }
 
   const result = page.locator('[data-e27-result]');
+  await views('seats').click();
   const before = await result.innerText();
+  await views('adjust').click();
   const share = page.locator('[data-e27-share="01"]');
   const values = () => page.locator('[data-e27-share]').evaluateAll(inputs => inputs.map(input => input.value));
   assert.ok((await values()).every(value => /^\d+(?:[,.]\d{1,2})?$/.test(value)));
   await share.fill('31,555');
   await share.press('Enter');
-  assert.equal(await result.innerText(), before);
   assert.match(await page.locator('[data-e27-input-status]').innerText(), /kaksi desimaalia/);
+  await views('seats').click();
+  assert.equal(await result.innerText(), before);
+  await views('adjust').click();
   await share.fill('31,5');
   await share.press('Enter');
+  await views('seats').click();
   assert.notEqual(await result.innerText(), before);
+  await views('district').click();
   const selectedDistrict = page.locator('[data-e27-district]');
   await selectedDistrict.selectOption('130000');
   assert.equal(await page.locator('[data-e27-sensitivity], [data-e27-sensitivity-result]').count(), 0);
   const cutoff = page.locator('[data-e27-cutoff]');
+  await cutoff.locator('summary').click();
   const officialCutoff = await cutoff.innerText();
   const comparison = page.locator('[data-e27-comparison]');
+  await views('adjust').click();
   await comparison.selectOption(polls[2].id);
+  await views('district').click();
   assert.notEqual(await cutoff.innerText(), officialCutoff);
+  assert.ok(await cutoff.locator('details[open]').isVisible());
 
+  await views('share').click();
   const scenarioLink = new URL(await page.locator('[data-e27-link]').inputValue(), page.url());
   const [, query] = scenarioLink.hash.split('?');
   const params = new URLSearchParams(query);
@@ -70,8 +99,11 @@ export async function checkElection2027(page, navigate) {
   assert.equal(params.get('district'), '130000');
   assert.equal(params.get('compare'), polls[2].id);
   assert.ok(params.get('compareShares'));
+  await views('seats').click();
   const edited = await result.innerText();
   await navigate(scenarioLink.hash.slice(2));
+  assert.equal(await views('district').getAttribute('aria-pressed'), 'true', 'A shared district opens its results directly');
+  await views('seats').click();
   assert.equal(await result.innerText(), edited, 'Scenario link restores the edited seat allocation');
   assert.equal(await selectedDistrict.inputValue(), '130000');
   assert.equal(await comparison.inputValue(), polls[2].id);
