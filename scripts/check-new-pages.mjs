@@ -30,6 +30,16 @@ export async function checkElection2027(page, navigate) {
   await startingPoint.waitFor();
   await checkTabs('#/elections/simulator');
   assert.equal(await startingPoint.inputValue(), polls[1].id);
+  const map = page.locator('.e-map');
+  assert.equal(await map.locator('[data-e-map-district]').count(), 13);
+  assert.equal(await map.locator('[data-e-map-dots] circle').count(), 200);
+  const aland = map.locator('[data-e-map-district="050000"]');
+  await aland.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await aland.getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('[data-e27-district]').inputValue(), '050000');
+  await map.locator('[data-e-map-mode="change"]').click();
+  assert.equal(await map.locator('[data-e-map-mode="change"]').getAttribute('aria-pressed'), 'true');
 
   const result = page.locator('[data-e27-result]');
   const before = await result.innerText();

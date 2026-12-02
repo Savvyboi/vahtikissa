@@ -89,6 +89,8 @@ export const DEPLOYMENT_FILES = Object.freeze([
   'data/budget.json',
   'data/elections-2023.json',
   'data/election-polls.json',
+  'data/election-district-map.json',
+  'election-district-map.js',
   'election-2027-app.js',
   'election-2027.css',
   'election-navigation.js',

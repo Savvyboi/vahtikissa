@@ -1,5 +1,6 @@
 import { escapeHTML as e, fetchJSONWithTimeout, localized } from './app-utils.js';
 import { election2027Nav } from './election-navigation.js';
+import { mountElectionDistrictMap } from './election-district-map.js';
 import { MODEL_PARTIES, MODEL_VERSION, electionBaseline, rebalanceShares, simulateElection } from './election-simulator.js';
 
 const words = {
@@ -56,6 +57,7 @@ const words = {
   comparison2023: ['Vuoden 2023 äänet vuoden 2027 paikkajaolla', 'Rösterna 2023 med mandatfördelningen 2027', '2023 votes with 2027 seat distribution'],
   seatDifference: ['Ero', 'Skillnad', 'Change'],
   aland: ['Ahvenanmaa', 'Åland', 'Åland'],
+  alandNote: ['Ahvenanmaa valitsee yhden edustajan omassa vaalissaan.', 'Åland väljer en egen ledamot.', 'Åland elects one representative in its own constituency.'],
   districtHeading: ['Kuka saa vaalipiirin viimeisen paikan?', 'Vem får valkretsens sista mandat?', 'Who wins the final seat in each district?'],
   districtSelect: ['Vaalipiiri', 'Valkrets', 'Constituency'],
   lastSeat: ['Viimeinen paikka', 'Sista mandatet', 'Last seat awarded'],
@@ -435,7 +437,7 @@ function scenarioLink(href, base, shares, district, compare, compareShares) {
   return new URL(href('simulator', query), location.href).href;
 }
 
-function mountSimulator(host, election, polls, pollFailure, ui) {
+function mountSimulator(host, election, polls, pollFailure, geometry, ui) {
   const { t, fmt, lang, params, href } = ui;
   const original = electionBaseline(election);
   const baseChoices = new Map(polls.map(poll => [poll.id, normalizePoll(poll.shares)]));
@@ -457,7 +459,9 @@ function mountSimulator(host, election, polls, pollFailure, ui) {
     result = simulateElection(election, shares);
     invalidSaved = true;
   }
-  const initialDistrict = result.districts.some(district => district.code === params.get('district')) ? params.get('district') : result.districts[0].code;
+  const requestedDistrict = params.get('district');
+  const initialDistrict = requestedDistrict === '050000' || result.districts.some(district => district.code === requestedDistrict)
+    ? requestedDistrict : result.districts[0].code;
   const official = officialComparison(election);
   const knownReference = new Map([['2027', { label: t('comparison2023'), shares: original }]]);
   for (const poll of polls) {
@@ -482,6 +486,7 @@ function mountSimulator(host, election, polls, pollFailure, ui) {
   host.innerHTML = `${pollFailure ? `<p class="e27-notice" role="status">${t('pollUnavailable')}</p>` : ''}
     ${missingPoll ? `<p class="e27-notice" role="status">${t('missingPoll')}</p>` : ''}
     ${invalidSaved ? `<p class="e27-notice" role="status">${t('badSaved')}</p>` : ''}
+    <div data-e27-map hidden></div>
     <div class="e27-grid e27-simulator-grid">
       <section class="e27-panel" aria-labelledby="e27-input-heading">
         <h2 id="e27-input-heading">${t('inputTitle')}</h2>
@@ -518,6 +523,7 @@ function mountSimulator(host, election, polls, pollFailure, ui) {
         <h2 id="e27-district-heading">${t('districtHeading')}</h2>
         <label class="e27-select">${t('districtSelect')}<select data-e27-district>
           ${result.districts.map(district => `<option value="${e(district.code)}">${e(districtName(district, lang))} (${fmt.number(district.seats)})</option>`).join('')}
+          <option value="050000">${t('aland')} (1)</option>
         </select></label>
         <div data-e27-cutoff aria-live="polite"></div>
       </section>
@@ -548,6 +554,11 @@ function mountSimulator(host, election, polls, pollFailure, ui) {
   const inputStatus = host.querySelector('[data-e27-input-status]');
   const copyStatus = host.querySelector('[data-e27-copy-status]');
   const comparisonStatus = host.querySelector('[data-e27-comparison-status]');
+  const map = mountElectionDistrictMap(host.querySelector('[data-e27-map]'), geometry, { lang, fmt, districtName, latestPoll: polls[0]?.id, onPreset: setBaseline, onSelect: code => {
+    district.value = code;
+    paintCutoff();
+    paintShareLink();
+  } });
   baseline.value = base;
   comparisonSelect.value = compare;
   district.value = initialDistrict;
@@ -558,10 +569,16 @@ function mountSimulator(host, election, polls, pollFailure, ui) {
   }
 
   function paintCutoff() {
+    map?.update({ result, comparison, selected: district.value, base });
+    const cutoff = host.querySelector('[data-e27-cutoff]');
+    if (district.value === '050000') {
+      cutoff.innerHTML = `<p>${t('alandNote')}</p>`;
+      return;
+    }
     const selected = result.districts.find(entry => entry.code === district.value);
     const reference = comparison.districts.find(entry => entry.code === district.value);
     const referenceLabel = knownReference.get(compare)?.label || t('official');
-    host.querySelector('[data-e27-cutoff]').innerHTML = paintDistrict(selected, reference, referenceLabel, compare === '2023', ui);
+    cutoff.innerHTML = paintDistrict(selected, reference, referenceLabel, compare === '2023', ui);
   }
 
   function paintComparison() {
@@ -588,9 +605,10 @@ function mountSimulator(host, election, polls, pollFailure, ui) {
     paint();
   }
 
-  baseline.addEventListener('change', () => {
+  function setBaseline(value) {
     const previous = base;
-    base = baseline.value;
+    base = value;
+    baseline.value = base;
     try {
       apply(baseChoices.get(base));
     } catch {
@@ -598,7 +616,8 @@ function mountSimulator(host, election, polls, pollFailure, ui) {
       baseline.value = base;
       inputStatus.textContent = t('fitError');
     }
-  });
+  }
+  baseline.addEventListener('change', () => setBaseline(baseline.value));
   comparisonSelect.addEventListener('change', () => {
     const next = comparisonSelect.value;
     comparisonStatus.textContent = '';
@@ -663,7 +682,7 @@ export async function renderElection2027(root, { lang, page, params, href, isCur
   if (!isCurrent()) return;
   const t = translations(lang);
   const ui = { t, fmt: formatting(lang), lang, params, href, isCurrent, root };
-  root.innerHTML = `<div class="${view === 'simple' ? 'easy-page' : 'page'} e27-page">
+  root.innerHTML = `<div class="${view === 'simple' ? 'easy-page' : 'page'} e27-page${page === 'simulator' ? ' e27-map-page' : ''}">
     ${election2027Nav(lang, page)}
     <header class="e27-header"><h1>${t(page)}</h1><p>${t(page === 'polls' ? 'pollsLead' : 'simulatorLead')}</p></header>
     <div data-e27-content aria-busy="true"><p role="status">${t('loading')}</p></div>
@@ -680,12 +699,13 @@ export async function renderElection2027(root, { lang, page, params, href, isCur
         if (!isCurrent()) return;
         mountPolls(host, snapshot, ui);
       } else {
-        const [election, pollSnapshot] = await Promise.all([
+        const [election, pollSnapshot, geometry] = await Promise.all([
           readElection(),
-          readPolls().then(snapshot => ({ polls: snapshot.polls, failed: false }), () => ({ polls: [], failed: true }))
+          readPolls().then(snapshot => ({ polls: snapshot.polls, failed: false }), () => ({ polls: [], failed: true })),
+          fetchJSONWithTimeout('./data/election-district-map.json', { cache: 'no-cache', timeout: 3500 }).catch(() => null)
         ]);
         if (!isCurrent()) return;
-        mountSimulator(host, election, pollSnapshot.polls, pollSnapshot.failed, ui);
+        mountSimulator(host, election, pollSnapshot.polls, pollSnapshot.failed, geometry, ui);
       }
     } catch {
       if (!isCurrent()) return;
