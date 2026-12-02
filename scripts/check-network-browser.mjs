@@ -85,7 +85,9 @@ try{
   const displayedMentions=await speechTable.locator('tbody tr td:nth-child(3)').allTextContents();
   assert.deepEqual(displayedMentions.map(Number),speechRows.slice(0,300).map(r=>r.occurrences),'Displayed rows match the complete sorted export');
   assert.equal(await speechTable.locator('tbody tr').filter({has:page.locator('td:nth-child(3)',{hasText:/^0$/})}).locator('[data-point]').count(),0,'Rows without matching source speeches do not offer a failing evidence action');
-  await page.locator('.relationship-table [data-point]').first().click();await page.locator('[data-point-all]').waitFor();await page.locator('[data-point-all]').click();await page.locator('[data-network-evidence] table').waitFor();
+  // The ascending slice can consist entirely of zero counts as the corpus grows.
+  await speechTable.locator('[data-table-sort="2"]').click();
+  await speechTable.locator('[data-point]').first().click();await page.locator('[data-point-all]').waitFor();await page.locator('[data-point-all]').click();await page.locator('[data-network-evidence] table').waitFor();
   const speech=page.locator('[data-network-evidence] [data-speech]').first();if(await speech.count()){await speech.click();await page.locator('[data-network-evidence] blockquote').waitFor();}
   await closeEvidence();
   await page.locator('details:has([data-custom-speech]) > summary').click();
