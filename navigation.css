@@ -92,3 +92,34 @@ html{scroll-padding-top:0}
 .back-to-top-marker{position:absolute;top:480px;left:0;width:1px;height:1px;pointer-events:none}
 body.menu-open .back-to-top{visibility:hidden}
 @media print{.back-to-top{display:none}}
+
+.e27-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+  margin-bottom: clamp(1.4rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.e27-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .3rem .1rem;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.e27-nav a:hover,
+.e27-nav a[aria-current="page"] {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+@media (max-width: 390px) {
+  .e27-nav { gap: .2rem .65rem; }
+  .e27-nav a { font-size: .85rem; }
+}
+
+.election-2027-entry p { display:flex; flex-wrap:wrap; gap:.45rem 1.15rem; max-width:none; }
+.election-2027-entry a { color:var(--blue); font-weight:700; }

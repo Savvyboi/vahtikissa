@@ -11,6 +11,7 @@ import { bindExportButtons, exportButtons, safeFilename } from './data-tools.js'
 import { collectionState, applyCollection, facetOptions, mountCollectionTools, preserveFocus, collapseQuickFilters } from './collection-tools.js';
 import { foldControls } from './filter-panels.js';
 import { currentScrollPosition, preservePageScroll, pushRoute, savedScrollPosition, setupPrimaryNavigation, trackScrollHistory } from './navigation.js';
+import { election2027Entry, election2027Page, electionHref } from './election-navigation.js';
 
 const $ = selector => document.querySelector(selector);
 const root = $('#content');
@@ -20,12 +21,13 @@ let data;
 const parliamentLoader = createParliamentLoader();
 let routeRenderSequence = 0;
 const isCampaignFinance = route => route.page === 'elections' && /^funding(?:\/|$)/u.test(route.id || '');
-const navigationPage = route => isCampaignFinance(route) ? 'campaign-finance' : route.page;
+const navigationPage = route => election2027Page(route) ? 'election2027' : isCampaignFinance(route) ? 'campaign-finance' : route.page;
 function loadViewModule(route, view) {
   if (route.page === 'stories') return import('./bill-stories/reader.js');
   if (route.page === 'relationships') return import('./relationships-app.js');
   if (route.page === 'following') return import('./following-app.js');
   if (isCampaignFinance(route)) return import('./campaign-finance-app.js');
+  if (election2027Page(route)) return import('./election-2027-app.js');
   if (view === 'simple') return import('./simple-mode.js');
   if (route.page === 'members' && route.id) return import('./member-insights.js');
   if (route.page === 'speeches') return import('./speech-research-app.js').then(module=>{mountResearchControls=module.mountResearchControls;return module;});
@@ -72,6 +74,7 @@ const copy = {
 copy.en = {overview:'Overview',sessions:'Plenary sessions',votes:'Votes',members:'Members of Parliament',parties:'Parties',programmes:'Party platforms',speeches:'Speeches',legislation:'Legislation',budget:'Budget',elections:'2023 elections',influence:'Interests & lobbying',search:'Search',menu:'Menu',loading:'Loading open parliamentary data…',updated:'Updated',day:'Date',matter:'Matter',result:'Result',yes:'yes',no:'no',abstain:'abstained',absent:'absent',showMore:'Show more',showAll:'Show all',readMore:'Read full speech',readLess:'Show less',latestVotes:'Latest votes',parliament:'Parliament',hero:'How does your MP act?',heroLead:'Explore votes, speeches, party positions and legislation since 2 April 2023.',voteRecords:'individual parliamentary votes recorded',participation:'Participation',partyLine:'Party alignment',recordedVotes:'recorded votes',speechTurns:'speeches',vote:'Vote',background:'Background',stage:'Stage',officialMatter:'Parliamentary matter',minutes:'Minutes',officialVote:'Official voting record',openOfficial:'Open parliamentary source ↗',votesByParty:'Votes by party',recentVotes:'Votes',mpSpeeches:'Speeches',mpActivity:'MP activity during the reporting period.',howVoted:'Voted',allVotes:'All recorded plenary votes since April 2023.',allSpeeches:'Speeches by MPs and their related agenda items.',allLaws:'Parliamentary matters linked to votes and amendments.',searchVotes:'Search by topic or document number…',searchSpeeches:'Search a word, phrase, speaker or topic…',searchMembers:'Search by name or party…',searchLaws:'Search by document number or topic…',all:'All',moreYes:'More YES votes',moreNo:'More NO votes',tie:'Tie',whatWasVoted:'What was the vote about?',voterFilter:'Filter MPs by vote',voteMeaning:'YES and NO refer to the alternatives described above.',noData:'No results.',independent:'An independent open data service. This is not an official service of the Finnish Parliament.',about:'About this service',data:'Data'};
 const ui = (fi,sv,en=fi) => lang==='en'?en:lang==='sv'?sv:fi;
 copy.fi.following = 'Seuratut'; copy.sv.following = 'Följer'; copy.en.following = 'Following';
+copy.fi.election2027 = 'Vaalit 2027'; copy.sv.election2027 = 'Valet 2027'; copy.en.election2027 = '2027 election';
 copy.fi['campaign-finance'] = 'Vaalirahoitus'; copy.sv['campaign-finance'] = 'Valfinansiering'; copy.en['campaign-finance'] = 'Campaign finance';
 copy.fi.relationships = 'Verkostot'; copy.sv.relationships = 'Nätverk'; copy.en.relationships = 'Networks';
 copy.fi.stories = 'Lait lyhyesti'; copy.sv.stories = 'Lagar i korthet'; copy.en.stories = 'Bills in brief';
@@ -153,7 +156,7 @@ function updateRouteContext(route,{announce=true}={}){
     root.querySelector('.page-head,.easy-hero')?.insertAdjacentHTML('afterend',
       `<a class="law-stories-link" href="#/stories">${t('stories')} <span aria-hidden="true">→</span></a>`);
   }
-  if(readingView!=='simple'&&lang==='en'&&!root.querySelector('.load-error')&&englishGuides[route.page]&&!root.querySelector('.language-note')){
+  if(readingView!=='simple'&&lang==='en'&&!election2027Page(route)&&!root.querySelector('.load-error')&&englishGuides[route.page]&&!root.querySelector('.language-note')){
     const note=document.createElement('aside');note.className='language-note';note.setAttribute('aria-label','English guide');
     const guide=document.createElement('p');guide.textContent=englishGuides[route.page];note.append(guide);
     const detail=document.createElement('p');detail.textContent='English covers navigation and key guidance. Some detailed controls and source records remain in Finnish or Swedish.';note.append(detail);
@@ -235,7 +238,7 @@ function stats(){const c=data.metadata.counts;return `<div class="stat-strip"><d
 function memberPortrait(m,large=false){return `<img class="member-portrait${large?' member-portrait-large':''}" src="assets/members/${encodeURIComponent(m.id)}.webp" alt="${e(memberName(m))}" width="${large?160:48}" height="${large?235:64}" loading="lazy" decoding="async">`}
 function memberRows(items){return items.map(m=>`<tr><td><div class="member-identity">${memberPortrait(m)}<div><a class="row-link" href="${href('members',m.id)}">${e(memberName(m))}</a><span class="sub"><span class="party-label" data-party="${e(m.party)}">${e(titleFor(m.party))}</span></span></div></div></td><td>${participationMetric(m.stats?.participation??0)}<span class="sub">${m.stats?.votes??0} ${t('recordedVotes')}</span></td><td>${m.stats?.loyalty??0}%</td><td>${m.stats?.speeches??0}</td></tr>`).join('')}
 function programmeEntry(party=''){return `<aside class="programme-entry" aria-label="${ui('Puolueohjelmat · vaalit 2023','Partiprogram · valet 2023','Party platforms · 2023 election')}"><h2><a href="#/programmes${party?'?party='+encodeURIComponent(party):''}">${ui('Mitä puolueet lupaavat?','Vad lovar partierna?','What do the parties promise?')} →</a></h2><p>${ui('Vuoden 2023 eduskuntavaalien ohjelmakokoelma. Mukana on myös vanhempia asiakirjoja: tarkista ohjelman vuosi, kieli ja lähde.','Programsamlingen för riksdagsvalet 2023. Även äldre dokument ingår: kontrollera år, språk och källa.','The 2023 parliamentary election collection includes older documents. Check each document’s year, language and source.')}</p></aside>`}
-function overview(){const latest=data.votes.slice(0,8);return `<div class="page"><section class="hero"><div><div class="eyebrow">${t('parliament')}</div><h1>${t('hero')}</h1><p class="lead">${t('heroLead')}</p></div><div class="hero-side"><strong>${data.metadata.counts.ballots.toLocaleString(lang)}</strong> <span>${t('voteRecords')}</span></div></section>${stats()}${programmeEntry()}<section class="section"><div class="section-head"><h2>${t('latestVotes')}</h2><a href="#/votes">${t('showAll')} →</a></div>${table([t('day'),t('matter'),t('result')],voteRows(latest))}</section></div>`}
+function overview(){const latest=data.votes.slice(0,8);return `<div class="page"><section class="hero"><div><div class="eyebrow">${t('parliament')}</div><h1>${t('hero')}</h1><p class="lead">${t('heroLead')}</p></div><div class="hero-side"><strong>${data.metadata.counts.ballots.toLocaleString(lang)}</strong> <span>${t('voteRecords')}</span></div></section>${stats()}${election2027Entry(lang)}${programmeEntry()}<section class="section"><div class="section-head"><h2>${t('latestVotes')}</h2><a href="#/votes">${t('showAll')} →</a></div>${table([t('day'),t('matter'),t('result')],voteRows(latest))}</section></div>`}
 function voteList(){
   const controls=state.voteFilters, extra=toolState('votes','date','desc'), config=voteTools(data.votes);
   const stages=[...new Map(data.votes.filter(v=>v.stage).map(v=>[v.stage,(lang==='sv'&&v.stageSv)||v.stage])).entries()].sort((a,b)=>a[1].localeCompare(b[1],lang));
@@ -553,6 +556,15 @@ function render(position){
   const previousView=root.dataset.route;
   root.dataset.route=location.hash;
   root.setAttribute('aria-busy','true');
+  const electionPage = election2027Page(r);
+  const params = new URLSearchParams(routeKey.split('?')[1]);
+  if (electionPage) {
+    const pending = viewModule.renderElection2027(root, { lang, view, page: electionPage, params, href: electionHref, isCurrent: current });
+    if (previousView !== undefined && previousView !== routeKey) root.focus({ preventScroll: true });
+    await pending;
+    if (current()) updateRouteContext(r);
+    return;
+  }
   if(r.page==='stories'){
     await viewModule.renderBillStories(root,{
       lang,route:r,current,

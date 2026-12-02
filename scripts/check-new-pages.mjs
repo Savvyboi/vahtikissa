@@ -1,6 +1,72 @@
 import { openFilterPanels } from './browser-filter-checks.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+export async function checkElection2027(page, navigate) {
+  const { polls } = JSON.parse(await readFile(new URL('../data/election-polls.json', import.meta.url), 'utf8'));
+  const tabs = page.locator('main .e27-nav a');
+  async function checkTabs(active) {
+    assert.deepEqual(await tabs.evaluateAll(items => items.map(item => item.getAttribute('href'))),
+      ['#/elections/polls', '#/elections/simulator', '#/elections']);
+    assert.ok((await Promise.all([0, 1, 2].map(index => tabs.nth(index).isVisible()))).every(Boolean));
+    assert.equal(await page.locator('main .e27-nav [aria-current="page"]').getAttribute('href'), active);
+  }
+  const archive = page.locator('#main-navigation a[data-page="elections"]');
+  await navigate('elections');
+  assert.equal(await archive.getAttribute('aria-current'), 'page');
+  await checkTabs('#/elections');
+  const entry = tabs.nth(0);
+  await entry.click();
+  const poll = page.locator('[data-e27-poll]');
+  await poll.waitFor();
+  await checkTabs('#/elections/polls');
+  assert.equal(await poll.inputValue(), polls[0].id);
+  await page.locator('[data-e27-trend] canvas').click({ position: { x: 5, y: 30 } });
+  assert.equal(await poll.inputValue(), polls.at(-1).id, 'Selecting a trend point updates the source card');
+  await poll.selectOption(polls[1].id);
+  const record = page.locator('[data-e27-poll-record]');
+  assert.ok(await record.locator(`a[href="${polls[1].sourceUrl}"]`).count());
+  await record.locator('a.e27-primary').click();
+  const startingPoint = page.locator('[data-e27-baseline]');
+  await startingPoint.waitFor();
+  await checkTabs('#/elections/simulator');
+  assert.equal(await startingPoint.inputValue(), polls[1].id);
+
+  const result = page.locator('[data-e27-result]');
+  const before = await result.innerText();
+  const share = page.locator('[data-e27-share="01"]');
+  const values = () => page.locator('[data-e27-share]').evaluateAll(inputs => inputs.map(input => input.value));
+  assert.ok((await values()).every(value => /^\d+(?:[,.]\d{1,2})?$/.test(value)));
+  await share.fill('31,555');
+  await share.press('Enter');
+  assert.equal(await result.innerText(), before);
+  assert.match(await page.locator('[data-e27-input-status]').innerText(), /kaksi desimaalia/);
+  await share.fill('31,5');
+  await share.press('Enter');
+  assert.notEqual(await result.innerText(), before);
+  const selectedDistrict = page.locator('[data-e27-district]');
+  await selectedDistrict.selectOption('130000');
+  assert.equal(await page.locator('[data-e27-sensitivity], [data-e27-sensitivity-result]').count(), 0);
+  const cutoff = page.locator('[data-e27-cutoff]');
+  const officialCutoff = await cutoff.innerText();
+  const comparison = page.locator('[data-e27-comparison]');
+  await comparison.selectOption(polls[2].id);
+  assert.notEqual(await cutoff.innerText(), officialCutoff);
+
+  const scenarioLink = new URL(await page.locator('[data-e27-link]').inputValue(), page.url());
+  const [, query] = scenarioLink.hash.split('?');
+  const params = new URLSearchParams(query);
+  assert.ok(params.get('model'));
+  assert.equal(params.get('poll'), polls[1].id);
+  assert.equal(params.get('district'), '130000');
+  assert.equal(params.get('compare'), polls[2].id);
+  assert.ok(params.get('compareShares'));
+  const edited = await result.innerText();
+  await navigate(scenarioLink.hash.slice(2));
+  assert.equal(await result.innerText(), edited, 'Scenario link restores the edited seat allocation');
+  assert.equal(await selectedDistrict.inputValue(), '130000');
+  assert.equal(await comparison.inputValue(), polls[2].id);
+}
+
 export async function checkNewPages(page,navigate) {
   const budget=JSON.parse(await readFile(new URL('../data/budget.json',import.meta.url),'utf8'));
   const programmes=JSON.parse(await readFile(new URL('../data/programmes.json',import.meta.url),'utf8'));

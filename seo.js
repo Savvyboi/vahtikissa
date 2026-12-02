@@ -1,3 +1,5 @@
+import { election2027Page } from './election-navigation.js';
+
 export const SITE_URL = 'https://vahtikissa.fi/';
 export const SITE_NAME = 'Vahtikissa';
 
@@ -19,6 +21,8 @@ const copy = {
       stories: ['Lait lyhyesti', 'Lyhyitä lakijuttuja vuokravakuudesta valmiuslakiin. Tutustu esityksiin, päätöksiin ja alkuperäisiin lähteisiin.'],
       budget: ['Suomen valtion budjetti', 'Tutki valtion talousarviota vuodesta 2020 alkaen. Vertaa määrärahoja, toteutuneita menoja ja vuosia hallinnonaloittain.'],
       elections: ['Eduskuntavaalien 2023 tulokset', 'Tutki vuoden 2023 eduskuntavaalien tuloksia puolueittain, vaalipiireittäin ja ehdokkaittain Tilastokeskuksen avoimesta datasta.'],
+      polls: ['Eduskuntavaalit 2027 · Kannatusmittaukset', 'Seuraa puolueiden kannatusta kyselyissä. Tutki mittausten ajankohtaa ja lähteitä sekä kokeile tuloksia paikkasimulaattorissa.'],
+      simulator: ['Eduskuntavaalit 2027 · Paikkasimulaattori', 'Muokkaa puolueiden kannatusta, katso paikkajako vaalipiireittäin ja tutki, miten viimeinen paikka jakautuu.'],
       influence: ['Kansanedustajien sidonnaisuudet, lahjat ja lobbaus', 'Tutki kansanedustajien ilmoitettuja sidonnaisuuksia, lahjoja ja avoimuusrekisteriin ilmoitettuja lobbausyhteydenottoja lähdetietoineen.'],
       about: ['Tietoa Vahtikissasta ja datan lähteistä', 'Tutustu Vahtikissan virallisiin datalähteisiin, laskentamenetelmiin ja tietojen rajoituksiin. Riippumaton eduskunnan avoimen datan palvelu.']
     }
@@ -40,6 +44,8 @@ const copy = {
       stories: ['Lagar i korthet', 'Korta berättelser om lagstiftning, från hyressäkerhet till beredskapslagen. Läs om förslag, beslut och källor.'],
       budget: ['Finlands statsbudget', 'Utforska statsbudgeten från 2020. Jämför anslag, utfall och år enligt förvaltningsområde.'],
       elections: ['Resultat i riksdagsvalet 2023', 'Utforska resultatet i riksdagsvalet 2023 efter parti, valkrets och kandidat med Statistikcentralens öppna data.'],
+      polls: ['Riksdagsvalet 2027 · Opinionsmätningar', 'Följ partiernas väljarstöd, se när och hur mätningarna gjordes och testa resultaten i mandatsimulatorn.'],
+      simulator: ['Riksdagsvalet 2027 · Mandatsimulator', 'Ändra partiernas väljarstöd, se mandatfördelningen i varje valkrets och undersök vem som får det sista mandatet.'],
       influence: ['Ledamöternas bindningar, gåvor och lobbning', 'Utforska ledamöternas redovisade bindningar, gåvor och lobbykontakter som anmälts till öppenhetsregistret, med originalkällor.'],
       about: ['Om Vaktkatt och datakällorna', 'Läs om Vaktkatts officiella datakällor, beräkningsmetoder och begränsningar. En oberoende tjänst för riksdagens öppna data.']
     }
@@ -61,6 +67,8 @@ const copy = {
       stories: ['Bills in brief', 'Short stories about Finnish legislation, from rental deposits to emergency powers. Explore bills, decisions and official sources.'],
       budget: ['Finland’s state budget', 'Explore Finland’s state budget from 2020 onward. Compare appropriations, actual spending and years by administrative branch.'],
       elections: ['Finland’s 2023 parliamentary election results', 'Explore Finland’s 2023 parliamentary election results by party, electoral district and candidate using Statistics Finland’s open data.'],
+      polls: ['Finnish parliamentary election 2027 · Opinion polls', 'Track party support in published polls, see when each survey was conducted, and use its figures in the seat simulator.'],
+      simulator: ['Finnish parliamentary election 2027 · Seat simulator', 'Edit party vote shares, see how seats are allocated in each constituency, and explore who gets the final seat.'],
       influence: ['Finnish MPs’ declared interests, gifts and lobbying', 'Explore MPs’ declared interests, gifts and lobbying contacts reported to Finland’s Transparency Register, with original sources.'],
       about: ['About Vahtikissa and its data sources', 'Read about Vahtikissa’s official data sources, calculations and limitations. An independent dashboard for Finnish Parliament open data.']
     }
@@ -77,8 +85,10 @@ function shorten(value, limit) {
 
 export function siteMetadata(lang = 'fi', route = { page: 'overview' }, heading = '') {
   const text = Object.hasOwn(copy, lang) ? copy[lang] : copy.fi;
-  const page = Object.hasOwn(text.pages, route.page) ? text.pages[route.page] : null;
-  const detail = route.id && shorten(heading, 100);
+  const electionPage = election2027Page(route);
+  const pageKey = electionPage || route.page;
+  const page = Object.hasOwn(text.pages, pageKey) ? text.pages[pageKey] : null;
+  const detail = !electionPage && route.id && shorten(heading, 100);
   return {
     title: detail ? `${detail} | ${text.name}` : page ? `${page[0]} | ${text.name}` : text.title,
     description: detail ? shorten(`${detail}. ${page?.[1] || text.description}`, 180) : page?.[1] || text.description,

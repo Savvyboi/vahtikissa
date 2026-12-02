@@ -5,6 +5,7 @@ import { budgetLevel, budgetClosestPath, budgetTotals, budgetEntries, searchBudg
 import { filterElectionCandidates, programmePartyFromHash } from './civic-utils.js';
 import { influenceSelection, readInfluenceURL, syncInfluenceURL, influenceControls, bindInfluenceControls, influenceConfig, selectInfluence, memberNameLink, influenceTargetLink } from './influence-controls.js';
 import { financeEntry } from './campaign-finance-app.js';
+import { election2027Nav } from './election-navigation.js';
 import { collectionState } from './collection-tools.js';
 import { preserveFocus } from './collection-tools.js';
 
@@ -130,7 +131,7 @@ function renderElections(root, snapshot, { lang, data }, isCurrent) {
   function draw() {
     if (!isCurrent()) return;
     const candidates = filterElectionCandidates(snapshot.candidates || [], state), pagination = pages(candidates, state, lang, L);
-    root.innerHTML = `<div class="easy-page">${hero(L, L('Näin eduskunta valittiin', 'Så valdes riksdagen', 'How Parliament was elected'), L('Eduskuntavaalit 2023', 'Riksdagsvalet 2023', 'The 2023 parliamentary election'), L('Äänestäjät valitsevat eduskuntaan 200 edustajaa. Tässä näet puolueiden tulokset ja vaaleissa valitut ihmiset.', 'Väljarna väljer 200 ledamöter till riksdagen. Här ser du partiernas resultat och vilka personer som valdes.', 'Voters elect 200 people to Parliament. Here are the party results and the people elected.'))}
+    root.innerHTML = `<div class="easy-page">${election2027Nav(lang,'2023')}${hero(L, L('Näin eduskunta valittiin', 'Så valdes riksdagen', 'How Parliament was elected'), L('Eduskuntavaalit 2023', 'Riksdagsvalet 2023', 'The 2023 parliamentary election'), L('Äänestäjät valitsevat eduskuntaan 200 edustajaa. Tässä näet puolueiden tulokset ja vaaleissa valitut ihmiset.', 'Väljarna väljer 200 ledamöter till riksdagen. Här ser du partiernas resultat och vilka personer som valdes.', 'Voters elect 200 people to Parliament. Here are the party results and the people elected.'))}
       <p>${financeEntry(lang)}</p>
       <div class="easy-stats"><article><span>${L('Äänestysprosentti', 'Valdeltagande', 'Turnout')}</span><strong>${number(snapshot.summary.turnout, lang, 1)} %</strong></article><article><span>${L('Äänestäneitä', 'Personer som röstade', 'People who voted')}</span><strong>${number(snapshot.summary.voters, lang)}</strong></article><article><span>${L('Paikkoja eduskunnassa', 'Platser i riksdagen', 'Seats in Parliament')}</span><strong>${number(snapshot.summary.seats, lang)}</strong></article></div>
       <p class="easy-note">${L('Äänestysprosentti on koko maan luku: mukana ovat myös ulkomailla asuvat äänioikeutetut. Vaalitulos kertoo vuoden 2023 tilanteesta. Eduskunnan kokoonpano voi muuttua vaalien jälkeen.', 'Valdeltagandet gäller hela landet och inkluderar röstberättigade som bor utomlands. Resultatet visar valet 2023. Riksdagens sammansättning kan ändras efter valet.', 'Turnout covers all eligible voters, including those living abroad. These are the 2023 election results. The membership of Parliament can change after an election.')}</p>
