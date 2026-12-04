@@ -3,19 +3,17 @@ import { MODEL_PARTIES } from './election-simulator.js';
 
 const ALAND = '050000';
 const parties = MODEL_PARTIES.filter(party => party.code !== 'other');
-// Give the coastal callouts room outside their boundaries, especially Helsinki and Uusimaa.
+// Spread the larger cards into the sea and eastern margin where the boundaries are narrow.
 const markers = {
-  '010000': [245, 622, true], '020000': [145, 684, true], '030000': [66, 576, true],
-  '040000': [53, 508, true], '050000': [2, 624, true], '060000': [204, 550],
-  '070000': [131, 530], '080000': [306, 535, true], '090000': [301, 438],
-  '100000': [119, 439], '110000': [201, 467]
+  '010000': [343, 647, true], '020000': [196, 700, true], '030000': [90, 629, true],
+  '040000': [34, 502, true], '050000': [10, 666, true], '060000': [205, 547],
+  '070000': [117, 528], '080000': [352, 533, true], '090000': [342, 425, true],
+  '100000': [108, 427], '110000': [201, 448], '120000': [258, 326]
 };
 const words = {
   title: ["Vaalipiirit kartalla","Valkretsar på kartan","Constituency map"],
   dotLegend: ['Piste merkitsee paikkaa. Numero kertoo vaalipiirin paikkamäärän.', 'En punkt motsvarar ett mandat. Siffran anger valkretsens mandat.', 'Each dot is a seat. The number gives the district total.'],
   winnerMode: ["Suurin puolue","Största parti","Largest party"],
-  changeMode: ["Paikkamuutokset","Mandatförändringar","Seat changes"],
-  unchanged: ["Paikkajako sama","Oförändrad mandatfördelning","Unchanged seat allocation"],
   seatCount: ['paikkaa', 'mandat', 'seats'],
   alandName: ["Ahvenanmaa","Åland","Åland"],
   sourceLabel: ["Vaalipiirien rajat","Valkretsgränser","Constituency boundaries"],
@@ -34,17 +32,6 @@ function fromGeometry(geometry) {
 function safeSource(value) {
   try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; }
   catch { return ''; }
-}
-
-function seatsChanged(result, reference) {
-  let gained = 0;
-  let lost = 0;
-  for (const { code } of parties) {
-    const change = result.parties[code] - (reference?.parties[code] || 0);
-    gained += Math.max(change, 0);
-    lost += Math.max(-change, 0);
-  }
-  return Math.max(gained, lost);
 }
 
 function seatMarker(district, scale) {
@@ -66,24 +53,21 @@ function seatMarker(district, scale) {
     <text class="e-map-marker-total" text-anchor="middle" dominant-baseline="central" y="${labelY}" font-size="${21 * scale}">${colors.length}</text>${dots}`;
 }
 
-export function mountElectionDistrictMap(host, snapshot, { lang, fmt, districtName, onSelect, controlsHost }) {
+export function mountElectionDistrictMap(host, snapshot, { lang, fmt, districtName, onSelect }) {
   const geometry = fromGeometry(snapshot);
   if (!geometry) return null;
   const languageIndex = lang === 'sv' ? 1 : lang === 'en' ? 2 : 0;
   const text = Object.fromEntries(Object.entries(words).map(([key, values]) => [key, values[languageIndex]]));
-  const { title, dotLegend, winnerMode, changeMode, unchanged, seatCount, alandName, sourceLabel, rulesLabel } = text;
+  const { title, dotLegend, winnerMode, seatCount, alandName, sourceLabel, rulesLabel } = text;
   const [, , width, height] = geometry.viewBox.split(' ').map(Number);
   const scale = height / 657;
   const cardPositions = geometry.districts.map(({ code, label: [x, y] }) => {
     const [cardX, cardY, callout] = markers[code] || [x / scale, y / scale, false];
     return { code, x, y, cardX: cardX * scale, cardY: cardY * scale, callout };
   });
-  const viewBox = [-24 * scale, 0, width + 26 * scale, height + 75 * scale].join(' ');
+  const viewBox = [-24 * scale, 0, width + 36 * scale, height + 116 * scale].join(' ');
   const source = safeSource(geometry.source?.datasetUrl || geometry.source?.url);
   const license = safeSource(geometry.source?.licenseUrl);
-  controlsHost.innerHTML = `<div class="e-map-header">
-    <div class="e-map-modes" role="group" aria-label="${e(title)}"><button type="button" data-e-map-mode="winner" aria-pressed="true">${e(winnerMode)}</button><button type="button" data-e-map-mode="change" aria-pressed="false">${e(changeMode)}</button></div>
-  </div>`;
   host.innerHTML = `<section class="e-map" aria-labelledby="e-map-heading">
     <h2 id="e-map-heading" class="sr-only">${e(title)}</h2>
     <div class="e-map-figure">
@@ -99,16 +83,10 @@ export function mountElectionDistrictMap(host, snapshot, { lang, fmt, districtNa
   </section>`;
   const regions = [...host.querySelectorAll('[data-e-map-district]')];
   const dots = [...host.querySelectorAll('[data-e-map-dots]')];
-  const modeButtons = [...controlsHost.querySelectorAll('[data-e-map-mode]')];
   const legend = host.querySelector('[data-e-map-key]');
-  let mode = 'winner';
-  let current;
 
-  function update(state) {
-    current = state;
-    const { result, comparison, selected } = state;
+  function update({ result, selected }) {
     const districts = new Map(result.districts.map(district => [district.code, district]));
-    const references = new Map(comparison.districts.map(district => [district.code, district]));
     const names = new Map(result.districts.map(district => [district.code, districtName(district, lang)]));
     names.set(ALAND, alandName);
     const leaders = new Set();
@@ -116,12 +94,10 @@ export function mountElectionDistrictMap(host, snapshot, { lang, fmt, districtNa
       const code = region.dataset.eMapDistrict;
       const district = districts.get(code);
       const winner = district && [...parties].sort((a, b) => district.votes[b.code] - district.votes[a.code])[0];
-      const changed = district ? seatsChanged(district, references.get(code)) : 0;
       if (winner) leaders.add(winner.code);
-      const fill = mode === 'winner' ? winner?.color : changed ? '#9a3948' : undefined;
-      const tooltip = mode === 'winner' ? winner && localized(winner.name, lang) : changed ? `${changeMode} ${fmt.number(changed)}` : unchanged;
+      const tooltip = winner && localized(winner.name, lang);
       const label = `${names.get(code)} · ${fmt.number(district?.seats ?? 1)} ${seatCount}${tooltip ? ` · ${tooltip}` : ''}`;
-      region.style.setProperty('--e-map-fill', fill || '#788c94');
+      region.style.setProperty('--e-map-fill', winner?.color || '#788c94');
       region.setAttribute('aria-label', label);
       region.setAttribute('aria-pressed', String(code === selected));
       region.querySelector('title').textContent = label;
@@ -130,19 +106,14 @@ export function mountElectionDistrictMap(host, snapshot, { lang, fmt, districtNa
       const code = group.dataset.eMapDots;
       const district = districts.get(code);
       const label = `${names.get(code)} · ${fmt.number(district?.seats ?? 1)} ${seatCount}`;
-      group.innerHTML = `<title>${e(label)}</title>${seatMarker(district, scale)}`;
+      group.innerHTML = `<title>${e(label)}</title>${seatMarker(district, 1.5 * scale)}`;
       group.classList.toggle('e-map-marker-selected', code === selected);
     });
-    legend.innerHTML = mode === 'winner'
-      ? parties.filter(party => leaders.has(party.code)).map(party => `<span><i class="e-map-swatch" style="--e-map-party:${e(party.color)}"></i>${e(localized(party.name, lang))}</span>`).join('')
-      : `<span><i class="e-map-swatch" style="--e-map-party:#9a3948"></i>${e(changeMode)}</span><span><i class="e-map-swatch" style="--e-map-party:#788c94"></i>${e(unchanged)}</span>`;
+    legend.innerHTML = `<strong>${e(winnerMode)}</strong>` + parties.filter(party => leaders.has(party.code)).map(party =>
+      `<span><i class="e-map-swatch" style="--e-map-party:${e(party.color)}"></i>${e(localized(party.name, lang))}</span>`
+    ).join('');
   }
 
-  modeButtons.forEach(button => button.addEventListener('click', () => {
-    mode = button.dataset.eMapMode;
-    modeButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    if (current) update(current);
-  }));
   regions.forEach(region => {
     const selectRegion = () => onSelect(region.dataset.eMapDistrict);
     region.addEventListener('click', selectRegion);

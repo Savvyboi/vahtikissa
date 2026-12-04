@@ -2,6 +2,32 @@
   "methodologyUrl": "https://yle.fi/a/74-20178647",
   "polls": [
     {
+      "id": "yle-2026-12-03",
+      "pollster": "Taloustutkimus",
+      "publisher": "Yle",
+      "publishedAt": "2026-12-03",
+      "fieldworkStart": "2026-11-04",
+      "fieldworkEnd": "2026-12-01",
+      "sampleSize": 2254,
+      "decidedSampleSize": 1692,
+      "marginOfError": 2,
+      "mode": "Puhelinhaastattelut ja verkkopaneeli",
+      "population": "mainland-finland-18-plus",
+      "sourceUrl": "https://yle.fi/a/74-20260209",
+      "shares": {
+        "01": 21.7,
+        "02": 16.9,
+        "03": 16,
+        "04": 14,
+        "05": 8.2,
+        "06": 12.4,
+        "07": 3.9,
+        "08": 3.1,
+        "09": 2.2,
+        "other": 1.6
+      }
+    },
+    {
       "id": "yle-2026-11-05",
       "pollster": "Taloustutkimus",
       "publisher": "Yle",

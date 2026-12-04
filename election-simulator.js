@@ -117,6 +117,10 @@ function partyTotals(districts) {
   return Object.fromEntries(PARTY_CODES.map(code => [code, districts.reduce((sum, district) => sum + district.votes[code], 0)]));
 }
 
+function voteShares(votes, total) {
+  return Object.fromEntries(PARTY_CODES.map(code => [code, 100 * (votes[code] / total)]));
+}
+
 function voteTotal(districts) {
   const total = districts.reduce((sum, district) => sum + district.totalVotes, 0);
   if (!Number.isSafeInteger(total)) throw new RangeError('The mainland vote total is unsafe.');
@@ -125,9 +129,7 @@ function voteTotal(districts) {
 
 export function electionBaseline(election) {
   const districts = readDistricts(election);
-  const totals = partyTotals(districts);
-  const total = voteTotal(districts);
-  return Object.fromEntries(PARTY_CODES.map(code => [code, 100 * (totals[code] / total)]));
+  return voteShares(partyTotals(districts), voteTotal(districts));
 }
 
 function fitDistrictVotes(districts, shares) {
@@ -199,21 +201,28 @@ function allocateDistrict(district, seatCount) {
     last,
     next,
     cutoffTie: Boolean(last && next && compareQuotients(last, next) === 0),
-    votes: district.votes
+    votes: district.votes,
+    shares: voteShares(district.votes, district.totalVotes)
   };
 }
 
-export function simulateElection(election, shares, { year = 2027 } = {}) {
+export function simulateElection(election, shares, { year = 2027, districtShares = {} } = {}) {
   const seatCounts = SEATS_BY_YEAR[year];
   if (!Object.hasOwn(SEATS_BY_YEAR, year)) throw new RangeError('Select the 2023 or 2027 seat distribution.');
   const percentages = readPercentages(shares);
   const districtVotes = readDistricts(election);
   fitDistrictVotes(districtVotes, percentages);
+  for (const [code, override] of Object.entries(districtShares)) {
+    const district = districtVotes.find(entry => entry.code === code);
+    if (!district) throw new RangeError(`Cannot edit votes in constituency ${code}.`);
+    const localShares = readPercentages(override);
+    district.votes = Object.fromEntries(PARTY_CODES.map(party => [party, district.totalVotes * (localShares[party] / 100)]));
+  }
   const seats = emptyPartyValues();
   const districts = districtVotes.map(district => allocateDistrict(district, seatCounts[district.code]));
   for (const district of districts) {
     for (const code of LIST_CODES) seats[code] += district.parties[code];
   }
   const totalSeats = districts.reduce((sum, district) => sum + district.seats, ALAND_SEATS);
-  return { totalSeats, seats, districts, alandSeats: ALAND_SEATS };
+  return { totalSeats, seats, districts, shares: voteShares(partyTotals(districtVotes), voteTotal(districtVotes)), alandSeats: ALAND_SEATS };
 }

@@ -104,6 +104,29 @@ test('a modeled party with no previous votes can be included in a scenario', () 
   assert.ok(output.districts.every(district => district.votes['09'] > 0));
 });
 
+test('constituency edits change only the selected districts and feed into national shares and seats', () => {
+  const original = simulateElection(election, baseline);
+  const output = simulateElection(election, baseline, { districtShares: { '130000': { '01': 100 }, '010000': { '03': 100 } } });
+  assert.equal(output.totalSeats, 200);
+  assert.equal(total(output.seats), 199);
+  for (const [index, district] of output.districts.entries()) {
+    const previous = original.districts[index];
+    close(total(district.votes), total(previous.votes));
+    if (district.code === '130000') assert.equal(district.parties['01'], 6);
+    else if (district.code === '010000') assert.equal(district.parties['03'], 23);
+    else assert.deepEqual(district, previous);
+  }
+  const mainlandVotes = output.districts.reduce((sum, district) => sum + total(district.votes), 0);
+  for (const { code } of MODEL_PARTIES) {
+    assert.equal(output.seats[code], output.districts.reduce((sum, district) => sum + district.parties[code], 0));
+    close(output.shares[code], 100 * output.districts.reduce((sum, district) => sum + district.votes[code], 0) / mainlandVotes);
+  }
+  assert.notDeepEqual(output.seats, original.seats);
+  for (const districtShares of [{ '050000': { '01': 100 } }, { '130000': { other: 100 } }]) {
+    assert.throws(() => simulateElection(election, baseline, { districtShares }), RangeError);
+  }
+});
+
 test('rebalancing holds the edited percentage and preserves the ratios of the remaining shares', () => {
   const shares = { '01': 20, '02': 30, other: 50 };
   const result = rebalanceShares(shares, '01', 60);
