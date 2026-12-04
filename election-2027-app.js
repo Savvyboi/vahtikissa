@@ -1,5 +1,5 @@
 import { escapeHTML as e, fetchJSONWithTimeout, localized } from './app-utils.js';
-import { election2027Nav } from './election-navigation.js';
+import { election2027Nav, rememberElectionScenario } from './election-navigation.js';
 import { mountElectionDistrictMap } from './election-district-map.js';
 import { MODEL_PARTIES, MODEL_VERSION, electionBaseline, rebalanceShares, simulateElection } from './election-simulator.js';
 
@@ -32,7 +32,7 @@ const words = {
   trendSelect: ['Valitse kysely kuvaajasta tai luettelosta.', 'Välj en mätning i diagrammet eller i listan.', 'Choose a poll from the chart or the list.'],
   methodology: ['Kyselyjen menetelmä', 'Mätningarnas metod', 'Polling methodology'],
   pollDetails: ['Kyselyn tulokset', 'Mätningens resultat', 'Poll results'],
-  simulate: ['Simuloi tällä kyselyllä', 'Simulera med mätningen', 'Simulate this poll'],
+  simulate: ['Simuloi tällä gallupilla', 'Simulera med mätningen', 'Simulate this poll'],
   original: ['Alkuperäinen julkaisu', 'Originalpublikation', 'Original publication'],
   report: ['Tutkimusraportti', 'Undersökningsrapport', 'Survey report'],
   laterReport: ['Tulos myöhemmässä raportissa', 'Resultat i en senare rapport', 'Result in a later report'],
@@ -45,19 +45,19 @@ const words = {
   savedPoll: ['Jaetun skenaarion kysely', 'Det delade scenariots mätning', 'Poll from the shared scenario'],
   missingPoll: ['Linkissä valittua kyselyä ei löytynyt.', 'Mätningen som länken anger kunde inte hittas.', 'The poll selected in the link could not be found.'],
   reset: ['Palauta lähtöluvut', 'Återställ utgångsvärden', 'Reset to starting shares'],
+  resetShort: ['Palauta', 'Återställ', 'Reset'],
   total: ['Yhteensä', 'Totalt', 'Total'],
-  inputNote: ['Kun muutat yhtä prosenttilukua, muut kannatusluvut skaalautuvat suhteessa aiempiin arvoihinsa.', 'När du ändrar ett procenttal skalas övriga andelar i förhållande till sina tidigare värden.', 'When you change one percentage, the remaining shares adjust proportionally.'],
+  inputNote: ['Muut osuudet muuttuvat samassa suhteessa.', 'Övriga andelar justeras proportionellt.', 'The other shares adjust proportionally.'],
   invalidShare: ['Anna luku väliltä 0–100, enintään kaksi desimaalia. Vähintään yhdellä nimetyllä puolueella on oltava kannatusta.', 'Ange ett tal mellan 0 och 100 med högst två decimaler. Minst ett namngivet parti måste ha stöd.', 'Enter a number from 0 to 100 with up to two decimal places. At least one named party must have support.'],
   resultHeading: ['Paikkajako', 'Mandatfördelning', 'Seat allocation'],
-  workspace: ['Vaalisimulaattorin näkymät', 'Valsimulatorns vyer', 'Simulator views'],
-  mapView: ['Kartta', 'Karta', 'Map'],
-  resultsView: ['Paikat', 'Mandat', 'Seats'],
-  adjustView: ['Muokkaa', 'Ändra', 'Adjust'],
-  districtView: ['Vaalipiiri', 'Valkrets', 'District'],
-  shareView: ['Jaa', 'Dela', 'Share'],
-  resultType: ['Skenaario', 'Scenario', 'Scenario'],
+  parliament: ['Eduskunta', 'Riksdagen', 'Parliament'],
+  details: ['Näytä paikkavertailu', 'Visa mandatjämförelsen', 'Show seat comparison'],
+  partyChairs: ['Puolueiden puheenjohtajat', 'Partiledare', 'Party chairs'],
+  portraits: ['Kuvat: Eduskunta', 'Bilder: Riksdagen', 'Portraits: Finnish Parliament'],
+  mapUnavailable: ['Kartta ei ole tällä hetkellä saatavilla.', 'Kartan är för närvarande otillgänglig.', 'The map is currently unavailable.'],
   normalized: ['Kyselyn luvut on skaalattu yhteensä sataan prosenttiin.', 'Mätningens andelar har skalats till sammanlagt hundra procent.', 'The published poll shares are scaled to total 100%.'],
   seats: ['Paikat', 'Mandat', 'Seats'],
+  seatTotal: ['paikkaa', 'mandat', 'seats'],
   comparison: ['Vertailukohde', 'Jämförelse', 'Compare with'],
   comparisonSeats: ['Vertailu', 'Jämförelse', 'Comparison'],
   comparison2023: ['Vuoden 2023 äänet vuoden 2027 paikkajaolla', 'Rösterna 2023 med mandatfördelningen 2027', '2023 votes with 2027 seat distribution'],
@@ -95,8 +95,23 @@ const byCode = Object.fromEntries(MODEL_PARTIES.map(party => [party.code, party]
 const abbreviations = { '01': 'SDP', '02': 'PS', '03': 'KOK', '04': 'KESK', '05': 'VIHR', '06': 'VAS', '07': 'RKP', '08': 'KD', '09': 'LIIKE' };
 const swedishAbbreviations = { '02': 'SAF', '03': 'SAML', '04': 'CENT', '05': 'GRÖNA', '06': 'VF', '07': 'SFP', '09': 'NU' };
 const namedParties = MODEL_PARTIES.filter(party => party.code !== 'other');
+// Names verified against the Presidency and KD sources linked in the scoreboard.
+const partyChairs = {
+  '01': [1147, 'Antti Lindtman'], '02': [1392, 'Riikka Purra'], '03': [947, 'Petteri Orpo'],
+  '04': [772, 'Antti Kaikkonen'], '05': [1411, 'Sofia Virta'], '06': [1485, 'Minja Koskela'],
+  '07': [1306, 'Anders Adlercreutz'], '08': [778, 'Sari Essayah'], '09': [1328, 'Harry Harkimo']
+};
+const parliamentOrder = ['06', '05', '01', '04', '07', '08', '03', '09', '02', 'aland'];
+const parliamentPositions = [24, 29, 33, 36, 38, 40].flatMap((seats, row) =>
+  Array.from({ length: seats }, (_, index) => {
+    const angle = Math.PI * index / (seats - 1);
+    const radius = 57 + row * 17;
+    return { angle, x: (150 - Math.cos(angle) * radius).toFixed(2), y: (147 - Math.sin(angle) * radius).toFixed(2) };
+  })
+).sort((a, b) => a.angle - b.angle);
 let pollsRequest;
 let electionRequest;
+let mapRequest;
 function readPolls() {
   return pollsRequest ??= fetchJSONWithTimeout('./data/election-polls.json', { cache: 'no-cache' })
     .then(({ polls, methodologyUrl }) => {
@@ -114,6 +129,11 @@ function readElection() {
     electionRequest = null;
     throw error;
   });
+}
+
+function readMap() {
+  return mapRequest ??= fetchJSONWithTimeout('./data/election-district-map.json', { cache: 'no-cache', timeout: 3500 })
+    .catch(() => { mapRequest = null; return null; });
 }
 
 function formatting(lang) {
@@ -187,7 +207,7 @@ function pollRecord(poll, ui) {
     <h3>${e(poll.publisher)}</h3>
     <dl class="e27-metadata">${data.map(([label, value]) => `<div><dt>${e(label)}</dt><dd>${e(value || '—')}</dd></div>`).join('')}</dl>
     <div class="e27-actions">
-      <a class="e27-button e27-primary" href="${e(href('simulator', new URLSearchParams({ poll: poll.id })))}">${t('simulate')} <span aria-hidden="true">→</span></a>
+      <a class="e27-button e27-primary" href="${e(href('simulator', new URLSearchParams({ poll: poll.id, view: 'map' })))}">${t('simulate')} <span aria-hidden="true">→</span></a>
       ${original ? `<a href="${e(original)}">${t('original')} <span aria-hidden="true">↗</span></a>` : ''}
       ${report ? `<a href="${e(report)}">${e(reportLabel)} <span aria-hidden="true">↗</span></a>` : ''}
     </div>
@@ -373,14 +393,32 @@ function officialComparison(election) {
   };
 }
 
+function paintParliament(result, shares, ui) {
+  const { t, fmt, lang } = ui;
+  const colors = parliamentOrder.flatMap(code => Array(code === 'aland' ? result.alandSeats : result.seats[code]).fill(byCode[code]?.color || '#517285'));
+  const rows = [...namedParties].sort((a, b) => result.seats[b.code] - result.seats[a.code] || shares[b.code] - shares[a.code]);
+  return `<svg class="e27-chamber" viewBox="0 0 300 154" aria-hidden="true">
+    ${parliamentPositions.map(({ x, y }, i) => `<circle cx="${x}" cy="${y}" r="3.9" fill="${e(colors[i])}"/>`).join('')}
+  </svg>
+  <div class="e27-score-head"><span>${t('party')}</span><span>${t('share')}</span><span>${t('seats')}</span></div>
+  <ul class="e27-score" role="list">
+  ${rows.map(({ code, color }) => {
+    const [id, chair] = partyChairs[code];
+    return `<li data-e27-score="${code}" style="--e27-party:${e(color)}">
+      <span class="e27-score-party"><img src="assets/members/${id}.webp" width="32" height="32" alt="" decoding="async">
+        <span><strong>${e(partyText(code, lang, true))}</strong><small>${e(chair)}</small></span></span>
+      <span>${fmt.percent(shares[code])}</span><strong>${fmt.number(result.seats[code])}</strong>
+    </li>`;
+  }).join('')}
+    <li><span>${t('aland')}</span><span>—</span><strong>${fmt.number(result.alandSeats)}</strong></li>
+    <li><span>${e(partyText('other', lang))}</span><span>${fmt.percent(shares.other)}</span><strong>0</strong></li>
+  </ul>`;
+}
+
 function paintResult(result, comparison, shares, ui) {
   const { t, fmt, lang } = ui;
   const rows = [...namedParties].sort((a, b) => result.seats[b.code] - result.seats[a.code]);
-  return `<div class="e27-seat-strip" aria-hidden="true">
-    ${rows.filter(({ code }) => result.seats[code] > 0).map(({ code, color }) => `<span style="--e27-party:${e(color)};flex-grow:${result.seats[code]}"></span>`).join('')}
-    <span class="e27-aland" style="flex-grow:${result.alandSeats}"></span>
-  </div>
-  <table class="e27-table e27-seat-table" aria-labelledby="e27-result-heading">
+  return `<table class="e27-table e27-seat-table" aria-label="${t('resultHeading')}">
     <thead><tr><th scope="col">${t('party')}</th><th scope="col">${t('share')}</th><th scope="col">${t('seats')}</th><th scope="col">${t('comparisonSeats')}</th><th scope="col">${t('seatDifference')}</th></tr></thead>
     <tbody>${rows.map(({ code }) => {
     const reference = comparison.seats[code] ?? 0;
@@ -434,12 +472,13 @@ function serializedShares(shares) {
   return MODEL_PARTIES.map(({ code }) => shares[code]).join(',');
 }
 
-function scenarioLink(href, base, shares, district, compare, compareShares) {
+function scenarioLink(href, base, shares, district, compare, compareShares, view) {
   const query = new URLSearchParams({
     model: MODEL_VERSION,
     shares: serializedShares(shares),
     district,
-    compare
+    compare,
+    view
   });
   if (base !== '2023') query.set('poll', base);
   if (compare !== '2023' && compareShares) query.set('compareShares', serializedShares(compareShares));
@@ -471,6 +510,8 @@ function mountSimulator(host, election, polls, pollFailure, geometry, ui) {
   const requestedDistrict = params.get('district');
   const hasRequestedDistrict = requestedDistrict === '050000' || result.districts.some(district => district.code === requestedDistrict);
   const initialDistrict = hasRequestedDistrict ? requestedDistrict : result.districts[0].code;
+  const districtView = params.get('view') === 'district' || (!params.has('view') && hasRequestedDistrict);
+  const activeView = districtView ? 'district' : 'map';
   const official = officialComparison(election);
   const knownReference = new Map([['2027', { label: t('comparison2023'), shares: original }]]);
   for (const poll of polls) {
@@ -495,69 +536,73 @@ function mountSimulator(host, election, polls, pollFailure, geometry, ui) {
   host.innerHTML = `${pollFailure ? `<p class="e27-notice" role="status">${t('pollUnavailable')}</p>` : ''}
     ${missingPoll ? `<p class="e27-notice" role="status">${t('missingPoll')}</p>` : ''}
     ${invalidSaved ? `<p class="e27-notice" role="status">${t('badSaved')}</p>` : ''}
-    <div class="e27-workspace" data-e27-workspace>
-      <div class="e27-workspace-bar">
+    <div class="e27-board" data-e27-map-pane data-e27-inspector="results"${districtView ? ' hidden' : ''}>
+      <div class="e27-board-map">
+        <div class="e27-map-tools">
+          <div data-e27-map-tools></div>
+          <button type="button" class="e27-button" data-e27-reset aria-label="${t('reset')}" title="${t('reset')}"><span>${t('reset')}</span><span>${t('resetShort')}</span></button>
+        </div>
+        <div data-e27-map></div>
+      </div>
+      <div class="e27-map-inspector" role="group" aria-label="${t('resultHeading')}">
+        <button type="button" class="e27-button" data-e27-map-panel="input" aria-controls="e27-map-input" aria-pressed="false">${t('inputTitle')}</button>
+        <button type="button" class="e27-button" data-e27-map-panel="results" aria-controls="e27-map-result" aria-pressed="true">${t('parliament')}</button>
+      </div>
+      <section class="e27-panel e27-board-input" id="e27-map-input" aria-labelledby="e27-input-heading">
+        <h2 id="e27-input-heading">${t('inputTitle')}</h2>
         <label class="e27-select">${t('baseline')}<select data-e27-baseline>
           <option value="2023">${t('baseline2023')}</option>
           ${polls.map(poll => `<option value="${e(poll.id)}">${e(pollName(poll, fmt))}</option>`).join('')}
           ${missingPoll && saved && !invalidSaved ? `<option value="${e(requested)}">${t('savedPoll')}</option>` : ''}
         </select></label>
-        <label class="e27-select">${t('comparison')}<select data-e27-comparison>
-          <option value="2023">${t('official')}</option>
-          ${[...knownReference].map(([key, { label }]) => `<option value="${e(key)}">${e(label)}</option>`).join('')}
-        </select></label>
-      </div>
-      <p data-e27-comparison-status class="e27-muted e27-status" role="status"></p>
-      <div class="e27-workspace-views" role="group" aria-label="${t('workspace')}">
-        <button type="button" data-e27-view="map" aria-controls="e27-workspace-map" aria-pressed="false" hidden>${t('mapView')}</button>
-        <button type="button" data-e27-view="seats" aria-controls="e27-workspace-seats" aria-pressed="true">${t('resultsView')}</button>
-        <button type="button" data-e27-view="district" aria-controls="e27-workspace-district" aria-pressed="false">${t('districtView')}</button>
-        <button type="button" data-e27-view="adjust" aria-controls="e27-workspace-adjust" aria-pressed="false">${t('adjustView')}</button>
-        <button type="button" data-e27-view="share" aria-controls="e27-workspace-share" aria-pressed="false">${t('shareView')}</button>
-      </div>
-      <div class="e27-workspace-map-tools" data-e27-map-tools hidden></div>
-      <div class="e27-workspace-layout">
-        <div id="e27-workspace-map" data-e27-map hidden></div>
-        <div class="e27-workspace-side" data-e27-side>
-          <section id="e27-workspace-seats" class="e27-panel e27-result" data-e27-result data-e27-pane="seats" aria-labelledby="e27-result-heading">
-            <div class="e27-result-head"><h2 id="e27-result-heading">${t('resultHeading')}</h2><span class="e27-tag">${t('resultType')}</span></div>
-            <div data-e27-seat-results></div>
-          </section>
-          <section id="e27-workspace-district" class="e27-panel e27-district" data-e27-pane="district" aria-labelledby="e27-district-heading" hidden>
-            <h2 id="e27-district-heading">${t('districtResults')}</h2>
-            <label class="e27-select">${t('districtSelect')}<select data-e27-district>
-              ${result.districts.map(district => `<option value="${e(district.code)}">${e(districtName(district, lang))} (${fmt.number(district.seats)})</option>`).join('')}
-              <option value="050000">${t('aland')} (1)</option>
-            </select></label>
-            <div data-e27-cutoff aria-live="polite"></div>
-          </section>
-          <section id="e27-workspace-adjust" class="e27-panel" data-e27-pane="adjust" aria-labelledby="e27-input-heading" hidden>
-            <h2 id="e27-input-heading">${t('inputTitle')}</h2>
-            <p data-e27-baseline-source class="e27-muted"></p>
-            <p id="e27-input-note" class="e27-muted">${t('inputNote')}</p>
-            <div class="e27-input-list">
-              ${MODEL_PARTIES.map(({ code }) => `<label class="e27-input-row">
-                ${partyLabel(code, lang)}
-                <span class="e27-percent-input"><input type="text" inputmode="decimal" autocomplete="off" maxlength="24" data-e27-share="${code}" aria-describedby="e27-input-note"><span aria-hidden="true">%</span></span>
-              </label>`).join('')}
-            </div>
-            <div class="e27-actions e27-input-actions">
-              <button type="button" class="e27-button" data-e27-reset>${t('reset')}</button>
-              <strong>${t('total')} <span data-e27-total></span></strong>
-            </div>
-            <p data-e27-input-status class="e27-muted e27-status" role="status"></p>
-          </section>
-          <section id="e27-workspace-share" class="e27-panel e27-share" data-e27-pane="share" aria-labelledby="e27-share-heading" hidden>
-            <h2 id="e27-share-heading">${t('shareHeading')}</h2>
-            <div class="e27-share-controls">
-              <input data-e27-link type="text" readonly aria-label="${t('shareHeading')}">
-              <button type="button" class="e27-button e27-primary" data-e27-copy>${t('copy')}</button>
-            </div>
-            <p data-e27-copy-status class="e27-muted e27-status" role="status"></p>
-          </section>
+        <p data-e27-baseline-source class="e27-muted" hidden></p>
+        <p id="e27-input-note" class="e27-muted">${t('inputNote')}</p>
+        <p data-e27-input-status class="e27-muted e27-status" role="status"></p>
+        <div class="e27-input-list">
+          ${MODEL_PARTIES.map(({ code, color }) => `<div class="e27-input-row" style="--e27-party:${e(color)}">
+            <label id="e27-share-label-${code}" for="e27-share-${code}">${partyLabel(code, lang)}</label>
+            <span class="e27-percent-input"><input id="e27-share-${code}" type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-e27-share="${code}" aria-describedby="e27-input-note"><span aria-hidden="true">%</span></span>
+            <input type="range" min="0" max="100" step="0.1" data-e27-slider="${code}" aria-labelledby="e27-share-label-${code}">
+          </div>`).join('')}
         </div>
-      </div>
+      </section>
+      <section class="e27-panel e27-board-result" id="e27-map-result" data-e27-result aria-labelledby="e27-result-heading">
+        <div class="e27-result-head"><h2 id="e27-result-heading">${t('parliament')}</h2><strong data-e27-parliament-total></strong></div>
+        <div data-e27-scoreboard></div>
+        <p class="e27-muted e27-chairs-credit"><a href="https://www.presidentti.fi/en/president-stubb-meets-with-parliamentary-party-chairs-5/">${t('partyChairs')}</a> · <a href="https://www.kd.fi/puoluejohto/">KD</a> · ${t('portraits')}</p>
+        <details class="e27-details">
+          <summary>${t('details')}</summary>
+          <div data-e27-map-comparison></div>
+          <div data-e27-seat-results></div>
+        </details>
+      </section>
     </div>
+    <section class="e27-panel e27-district e27-district-view" data-e27-district-pane aria-labelledby="e27-district-heading"${districtView ? '' : ' hidden'}>
+      <h2 id="e27-district-heading">${t('districtResults')}</h2>
+      <div class="e27-district-filters">
+        <label class="e27-select">${t('districtSelect')}<select data-e27-district>
+          ${result.districts.map(district => `<option value="${e(district.code)}">${e(districtName(district, lang))} (${fmt.number(district.seats)})</option>`).join('')}
+          <option value="050000">${t('aland')} (1)</option>
+        </select></label>
+        <div data-e27-district-comparison></div>
+      </div>
+      <div data-e27-cutoff aria-live="polite"></div>
+    </section>
+    <template data-e27-comparison-content>
+      <label class="e27-select">${t('comparison')}<select data-e27-comparison>
+        <option value="2023">${t('official')}</option>
+        ${[...knownReference].map(([key, { label }]) => `<option value="${e(key)}">${e(label)}</option>`).join('')}
+      </select></label>
+      <p data-e27-comparison-status class="e27-muted e27-status" role="status"></p>
+    </template>
+    <details class="e27-panel e27-details">
+      <summary>${t('shareHeading')}</summary>
+      <div class="e27-share-controls">
+        <input data-e27-link type="text" readonly aria-label="${t('shareHeading')}">
+        <button type="button" class="e27-button e27-primary" data-e27-copy>${t('copy')}</button>
+      </div>
+      <p data-e27-copy-status class="e27-muted e27-status" role="status"></p>
+    </details>
     <details class="e27-panel e27-details">
       <summary>${t('methodHeading')}</summary>
       <div class="e27-method-copy">
@@ -567,73 +612,60 @@ function mountSimulator(host, election, polls, pollFailure, geometry, ui) {
         <p><a href="https://valtioneuvosto.fi/-/1410853/eduskuntavaalit-kustakin-vaalipiirista-valittavien-kansanedustajien-maarat-nyt-selvilla-">${t('rulesLink')} <span aria-hidden="true">↗</span></a> · ${t('modelVersion')} <code>${e(MODEL_VERSION)}</code></p>
       </div>
     </details>`;
+  const comparisonTemplate = host.querySelector('[data-e27-comparison-content]');
+  host.querySelector(`[data-e27-${districtView ? 'district' : 'map'}-comparison]`).append(comparisonTemplate.content);
+  comparisonTemplate.remove();
   const baseline = host.querySelector('[data-e27-baseline]');
   const baselineSource = host.querySelector('[data-e27-baseline-source]');
   const inputs = [...host.querySelectorAll('[data-e27-share]')];
+  const sliders = [...host.querySelectorAll('[data-e27-slider]')];
   const district = host.querySelector('[data-e27-district]');
   const comparisonSelect = host.querySelector('[data-e27-comparison]');
   const resultOutput = host.querySelector('[data-e27-seat-results]');
+  const scoreboard = host.querySelector('[data-e27-scoreboard]');
   const link = host.querySelector('[data-e27-link]');
   const inputStatus = host.querySelector('[data-e27-input-status]');
   const copyStatus = host.querySelector('[data-e27-copy-status]');
   const comparisonStatus = host.querySelector('[data-e27-comparison-status]');
-  const workspace = host.querySelector('[data-e27-workspace]');
-  const side = host.querySelector('[data-e27-side]');
-  const mapSlot = host.querySelector('[data-e27-map]');
-  const mapTools = host.querySelector('[data-e27-map-tools]');
-  const viewButtons = [...host.querySelectorAll('[data-e27-view]')];
-  const panes = [...host.querySelectorAll('[data-e27-pane]')];
-  const narrow = matchMedia('(max-width: 860px)');
-  const map = mountElectionDistrictMap(mapSlot, geometry, { lang, fmt, districtName, latestPoll: polls[0]?.id, onPreset: setBaseline, controlsHost: mapTools, onSelect: code => {
-    district.value = code;
-    showView('district');
-    paintCutoff();
-    paintShareLink();
-    if (narrow.matches) {
-      viewButtons.find(button => button.dataset.e27View === 'district').focus({ preventScroll: true });
-      if (workspace.getBoundingClientRect().top < 0) workspace.scrollIntoView({ block: 'start' });
-    }
-  } });
-  workspace.classList.toggle('e27-has-map', Boolean(map));
-  let activeView = hasRequestedDistrict ? 'district' : narrow.matches && map ? 'map' : 'seats';
-
-  function showView(requestedView) {
-    const mapAvailable = narrow.matches && Boolean(map);
-    activeView = requestedView === 'map' && !mapAvailable ? 'seats' : requestedView;
-    workspace.dataset.e27WorkspaceView = activeView;
-    mapSlot.hidden = !map || (mapAvailable && activeView !== 'map');
-    mapTools.hidden = mapSlot.hidden;
-    side.hidden = activeView === 'map';
-    panes.forEach(pane => { pane.hidden = pane.dataset.e27Pane !== activeView; });
-    viewButtons.forEach(button => {
-      button.hidden = button.dataset.e27View === 'map' && !mapAvailable;
-      button.setAttribute('aria-pressed', String(button.dataset.e27View === activeView));
+  const mapNav = ui.root.querySelector('[data-e27-nav="simulator"]');
+  const districtNav = ui.root.querySelector('[data-e27-nav="district"]');
+  const activeNav = districtView ? districtNav : mapNav;
+  ui.root.querySelector('.e27-nav [aria-current]')?.removeAttribute('aria-current');
+  activeNav.setAttribute('aria-current', 'page');
+  let map;
+  if (!districtView) {
+    const mapSlot = host.querySelector('[data-e27-map]');
+    map = mountElectionDistrictMap(mapSlot, geometry, {
+      lang, fmt, districtName, controlsHost: host.querySelector('[data-e27-map-tools]'),
+      onSelect: code => { location.hash = new URL(linkFor('district', code)).hash; }
     });
+    if (!map) mapSlot.innerHTML = `<p class="e27-notice" role="status">${t('mapUnavailable')}</p>`;
+    const board = host.querySelector('[data-e27-map-pane]');
+    const panels = [...board.querySelectorAll('[data-e27-map-panel]')];
+    panels.forEach(button => button.addEventListener('click', () => {
+      board.dataset.e27Inspector = button.dataset.e27MapPanel;
+      panels.forEach(panel => panel.setAttribute('aria-pressed', String(panel === button)));
+    }));
   }
-
-  if (map) {
-    const resize = () => showView(activeView);
-    narrow.addEventListener('change', resize);
-    const observer = new MutationObserver(() => {
-      if (host.isConnected) return;
-      narrow.removeEventListener('change', resize);
-      observer.disconnect();
-    });
-    observer.observe(ui.root, { childList: true });
-  }
-  viewButtons.forEach(button => button.addEventListener('click', () => showView(button.dataset.e27View)));
-  showView(activeView);
   baseline.value = base;
   comparisonSelect.value = compare;
   district.value = initialDistrict;
 
+  function linkFor(view, code = district.value) {
+    return scenarioLink(href, base, shares, code, compare, knownReference.get(compare)?.shares, view);
+  }
+
   function paintShareLink() {
-    link.value = scenarioLink(href, base, shares, district.value, compare, knownReference.get(compare)?.shares);
+    link.value = linkFor(activeView);
+    const mapHref = new URL(linkFor('map')).hash;
+    const districtHref = new URL(linkFor('district')).hash;
+    mapNav.setAttribute('href', mapHref);
+    districtNav.setAttribute('href', districtHref);
+    rememberElectionScenario(mapHref, districtHref);
     copyStatus.textContent = '';
   }
 
   function paintCutoff() {
-    map?.update({ result, comparison, selected: district.value, base });
     const cutoff = host.querySelector('[data-e27-cutoff]');
     const wasOpen = cutoff.querySelector('details')?.open;
     if (district.value === '050000') {
@@ -648,8 +680,12 @@ function mountSimulator(host, election, polls, pollFailure, geometry, ui) {
   }
 
   function paintComparison() {
-    resultOutput.innerHTML = paintResult(result, comparison, shares, ui);
-    paintCutoff();
+    if (districtView) {
+      paintCutoff();
+    } else {
+      resultOutput.innerHTML = paintResult(result, comparison, shares, ui);
+      map?.update({ result, comparison, selected: hasRequestedDistrict ? district.value : null });
+    }
     paintShareLink();
   }
 
@@ -659,7 +695,14 @@ function mountSimulator(host, election, polls, pollFailure, geometry, ui) {
     baselineSource.hidden = !poll;
     baselineSource.innerHTML = poll ? `${t('normalized')} ${original ? `<a href="${e(original)}">${t('original')} <span aria-hidden="true">↗</span></a>` : ''}` : '';
     inputs.forEach(input => { input.value = fmt.editable(shares[input.dataset.e27Share]); });
-    host.querySelector('[data-e27-total]').textContent = fmt.percent(100);
+    sliders.forEach(slider => {
+      slider.value = shares[slider.dataset.e27Slider];
+      slider.style.setProperty('--e27-share-value', `${slider.value}%`);
+    });
+    if (!districtView) {
+      host.querySelector('[data-e27-parliament-total]').textContent = `${fmt.number(result.totalSeats)} ${t('seatTotal')}`;
+      scoreboard.innerHTML = paintParliament(result, shares, ui);
+    }
     paintComparison();
   }
 
@@ -697,26 +740,33 @@ function mountSimulator(host, election, polls, pollFailure, geometry, ui) {
     }
   });
   host.querySelector('[data-e27-reset]').addEventListener('click', () => apply(baseChoices.get(base)));
+  function setShare(input, rawValue) {
+    const value = rawValue.trim().replace(',', '.');
+    const code = input.dataset.e27Share;
+    const slider = host.querySelector(`[data-e27-slider="${code}"]`);
+    let updated;
+    try {
+      if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(value)) throw new RangeError();
+      updated = rebalanceShares(shares, code, Number(value));
+    } catch {
+      input.value = fmt.editable(shares[code]);
+      slider.value = shares[code];
+      slider.style.setProperty('--e27-share-value', `${slider.value}%`);
+      inputStatus.textContent = t('invalidShare');
+      return;
+    }
+    try {
+      apply(updated);
+    } catch {
+      input.value = fmt.editable(shares[code]);
+      slider.value = shares[code];
+      slider.style.setProperty('--e27-share-value', `${slider.value}%`);
+      inputStatus.textContent = t('fitError');
+    }
+  }
   inputs.forEach(input => {
     const update = () => {
-      const value = input.value.trim().replace(',', '.');
-      const code = input.dataset.e27Share;
-      if (input.value === fmt.editable(shares[code])) return;
-      let updated;
-      try {
-        if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(value)) throw new RangeError();
-        updated = rebalanceShares(shares, code, Number(value));
-      } catch {
-        input.value = fmt.editable(shares[code]);
-        inputStatus.textContent = t('invalidShare');
-        return;
-      }
-      try {
-        apply(updated);
-      } catch {
-        input.value = fmt.editable(shares[code]);
-        inputStatus.textContent = t('fitError');
-      }
+      if (input.value !== fmt.editable(shares[input.dataset.e27Share])) setShare(input, input.value);
     };
     input.addEventListener('change', update);
     input.addEventListener('keydown', event => {
@@ -725,6 +775,14 @@ function mountSimulator(host, election, polls, pollFailure, geometry, ui) {
         update();
       }
     });
+  });
+  sliders.forEach(slider => {
+    const input = host.querySelector(`[data-e27-share="${slider.dataset.e27Slider}"]`);
+    slider.addEventListener('input', () => {
+      input.value = fmt.editable(Number(slider.value));
+      slider.style.setProperty('--e27-share-value', `${slider.value}%`);
+    });
+    slider.addEventListener('change', () => setShare(input, slider.value));
   });
   district.addEventListener('change', () => {
     paintCutoff();
@@ -749,7 +807,7 @@ export async function renderElection2027(root, { lang, page, params, href, isCur
   const t = translations(lang);
   const ui = { t, fmt: formatting(lang), lang, params, href, isCurrent, root };
   root.innerHTML = `<div class="${view === 'simple' ? 'easy-page' : 'page'} e27-page${page === 'simulator' ? ' e27-map-page' : ''}">
-    ${election2027Nav(lang, page)}
+    ${election2027Nav(lang, page === 'simulator' && params.get('view') === 'district' ? 'district' : page)}
     <header class="e27-header"><h1>${t(page)}</h1><p>${t(page === 'polls' ? 'pollsLead' : 'simulatorLead')}</p></header>
     <div data-e27-content aria-busy="true"><p role="status">${t('loading')}</p></div>
   </div>`;
@@ -768,7 +826,7 @@ export async function renderElection2027(root, { lang, page, params, href, isCur
         const [election, pollSnapshot, geometry] = await Promise.all([
           readElection(),
           readPolls().then(snapshot => ({ polls: snapshot.polls, failed: false }), () => ({ polls: [], failed: true })),
-          fetchJSONWithTimeout('./data/election-district-map.json', { cache: 'no-cache', timeout: 3500 }).catch(() => null)
+          params.get('view') === 'district' ? null : readMap()
         ]);
         if (!isCurrent()) return;
         mountSimulator(host, election, pollSnapshot.polls, pollSnapshot.failed, geometry, ui);
