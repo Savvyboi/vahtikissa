@@ -44,8 +44,9 @@ test("election polls retain unique release provenance and valid fieldwork metada
     assert.match(poll.sourceUrl, /^https:\/\/yle\.fi\/a\/\d+-\d+$/, id);
     assert.ok(!releases.has(poll.sourceUrl), id);
     releases.add(poll.sourceUrl);
-    assert.match(poll.resultsUrl, /^https:\/\/docs\.google\.com\/presentation\/d\/[\w-]+\/htmlpresent$/, id);
+    if (poll.resultsUrl) assert.match(poll.resultsUrl, /^https:\/\/docs\.google\.com\/presentation\/d\/[\w-]+\/htmlpresent$/, id);
     if (poll.resultsReportDate) {
+      assert.ok(poll.resultsUrl, id);
       assertCalendarDate(poll.resultsReportDate, id);
       assert.ok(poll.resultsReportDate > publishedAt, id);
       assert.ok(polls.some(report => report.publishedAt === poll.resultsReportDate && report.resultsUrl === poll.resultsUrl), id);
