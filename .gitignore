@@ -13,6 +13,10 @@ data/parliament/
 data/networks/
 data/campaign-finance.json
 data/campaign-finance.json.*.tmp
+data/political-ads.json
+data/political-ads.json.*.tmp
+data/political-ads-source.json
+data/political-ads-source.json.*.tmp
 
 data/ai-sources/*.tmp
 data/ai-request-budget.json.tmp

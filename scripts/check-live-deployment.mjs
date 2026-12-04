@@ -74,6 +74,9 @@ export const DEPLOYMENT_FILES = Object.freeze([
   'campaign-finance-data.js',
   'campaign-finance-list.js',
   'campaign-finance.css',
+  'political-ads-app.js',
+  'political-ads-results.js',
+  'political-ads.css',
   'speech-research-app.js',
   'collection-tools.js',
   'filter-panels.js',
@@ -96,6 +99,7 @@ export const DEPLOYMENT_FILES = Object.freeze([
   'election-navigation.js',
   'election-simulator.js',
   'data/campaign-finance.json',
+  'data/political-ads.json',
   'data/influence.json',
   'data/programmes.json',
   'data/ai-insights.json'

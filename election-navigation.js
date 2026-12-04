@@ -7,11 +7,11 @@ const labels = {
 };
 
 const navigation = {
-  fi: ['Eduskuntavaalit', 'Kartta', 'Gallupit', 'Vaalipiiri', 'Tulokset 2023'],
-  sv: ['Riksdagsval', 'Karta', 'Mätningar', 'Valkrets', 'Valet 2023'],
-  en: ['Parliamentary elections', 'Map', 'Polls', 'Constituency', '2023 results']
+  fi: ['Eduskuntavaalit', 'Kartta', 'Gallupit', 'Vaalipiiri', 'Mainonta', 'Tulokset 2023'],
+  sv: ['Riksdagsval', 'Karta', 'Mätningar', 'Valkrets', 'Reklam', 'Valet 2023'],
+  en: ['Parliamentary elections', 'Map', 'Polls', 'Constituency', 'Ads', '2023 results']
 };
-const views = ['simulator', 'polls', 'district', '2023'];
+const views = ['simulator', 'polls', 'district', 'ads', '2023'];
 let lastScenario;
 
 export function rememberElectionScenario(map, district) {
@@ -19,7 +19,7 @@ export function rememberElectionScenario(map, district) {
 }
 
 export function election2027Page(route) {
-  return route.page === 'elections' && ['polls', 'simulator'].includes(route.id) ? route.id : null;
+  return route.page === 'elections' && ['polls', 'simulator', 'ads'].includes(route.id) ? route.id : null;
 }
 
 export function electionHref(page, params) {

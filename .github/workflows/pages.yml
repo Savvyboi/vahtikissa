@@ -6,6 +6,8 @@ on:
   workflow_run:
     workflows: ["Daily Eduskunta data sync", "Daily budget, election and influence data sync"]
     types: [completed]
+  schedule:
+    - cron: '37 17 * * *'
   workflow_dispatch:
 
 permissions:
@@ -44,6 +46,8 @@ jobs:
         env:
           PUBLISHED_FINANCE_URL: https://vahtikissa.fi/data/campaign-finance.json
         run: npm run sync:finance
+      - name: Refresh political ad notices
+        run: npm run sync:political-ads -- --publish
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         id: upload
