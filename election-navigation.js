@@ -7,31 +7,31 @@ const labels = {
 };
 
 const navigation = {
-  fi: ['Eduskuntavaalit', 'Puoluekannatus', 'Vaalisimulaattori', 'Vuoden 2023 tulokset'],
-  sv: ['Riksdagsval', 'Partistöd', 'Valsimulator', 'Valresultatet 2023'],
-  en: ['Parliamentary elections', 'Opinion polls', 'Election simulator', '2023 election results']
+  fi: ['Eduskuntavaalit', 'Kartta', 'Gallupit', 'Vaalipiiri', 'Tulokset 2023'],
+  sv: ['Riksdagsval', 'Karta', 'Mätningar', 'Valkrets', 'Valet 2023'],
+  en: ['Parliamentary elections', 'Map', 'Polls', 'Constituency', '2023 results']
 };
-const shortNavigation = {
-  fi: ['Gallupit', 'Simulaattori', 'Tulokset 2023'],
-  sv: ['Mätningar', 'Simulator', 'Valet 2023'],
-  en: ['Polls', 'Simulator', '2023 results']
-};
+const views = ['simulator', 'polls', 'district', '2023'];
+let lastScenario;
+
+export function rememberElectionScenario(map, district) {
+  lastScenario = { simulator: map, district };
+}
 
 export function election2027Page(route) {
   return route.page === 'elections' && ['polls', 'simulator'].includes(route.id) ? route.id : null;
 }
 
 export function electionHref(page, params) {
-  const path = page === '2023' ? '#/elections' : `#/elections/${page}`;
-  const query = params?.toString();
+  const path = page === '2023' ? '#/elections' : `#/elections/${page === 'district' ? 'simulator' : page}`;
+  const query = page === 'district' && !params ? 'view=district' : params?.toString();
   return query ? `${path}?${query}` : path;
 }
 
 export function election2027Nav(lang, page) {
   const [label, ...tabs] = navigation[lang] || navigation.fi;
-  const shortTabs = shortNavigation[lang] || shortNavigation.fi;
-  const links = ['polls', 'simulator', '2023'].map((tab, index) =>
-    `<a href="${electionHref(tab)}"${tab === page ? ' aria-current="page"' : ''}><span class="e27-nav-full">${escapeHTML(tabs[index])}</span><span class="e27-nav-short" hidden>${escapeHTML(shortTabs[index])}</span></a>`
+  const links = views.map((tab, index) =>
+    `<a data-e27-nav="${tab}" href="${escapeHTML(lastScenario?.[tab] || electionHref(tab))}"${tab === page ? ' aria-current="page"' : ''}>${escapeHTML(tabs[index])}</a>`
   );
   return `<nav class="e27-nav" aria-label="${escapeHTML(label)}">${links.join('')}</nav>`;
 }

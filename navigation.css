@@ -94,31 +94,38 @@ body.menu-open .back-to-top{visibility:hidden}
 @media print{.back-to-top{display:none}}
 
 .e27-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .35rem 1rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .35rem;
+  max-width: 39rem;
   margin-bottom: clamp(1.4rem, 3vw, 2.5rem);
-  border-bottom: 1px solid var(--line);
 }
 .e27-nav a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
-  padding: .3rem .1rem;
-  border-bottom: 3px solid transparent;
-  color: var(--muted);
+  padding: .3rem .24rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
   font-size: .9rem;
   font-weight: 700;
+  line-height: 1.16;
+  text-align: center;
+  overflow-wrap: anywhere;
   text-decoration: none;
 }
 .e27-nav a:hover,
 .e27-nav a[aria-current="page"] {
   border-color: var(--blue);
+  background: var(--light-blue);
   color: var(--blue);
 }
 @media (max-width: 390px) {
-  .e27-nav { gap: .2rem .65rem; }
-  .e27-nav a { font-size: .85rem; }
+  .e27-nav { gap: .25rem; }
+  .e27-nav a { font-size: .79rem; }
 }
 
 .election-2027-entry p { display:flex; flex-wrap:wrap; gap:.45rem 1.15rem; max-width:none; }
