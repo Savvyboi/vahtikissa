@@ -8,6 +8,7 @@
     "sync": "node scripts/sync-data.mjs",
     "sync:civic": "node scripts/sync-civic-data.mjs",
     "sync:finance": "node scripts/sync-campaign-finance.mjs",
+    "sync:political-ads": "node scripts/sync-political-ads.mjs",
     "sync:civic:all": "node scripts/sync-civic-data.mjs --all",
     "sync:committees": "node scripts/sync-data.mjs --committees-only",
     "sync:portraits": "node scripts/sync-member-portraits.mjs",
@@ -57,6 +58,7 @@
     "cytoscape": "3.34.4",
     "d3-force": "3.0.0",
     "graphology": "0.26.0",
-    "graphology-communities-louvain": "2.0.2"
+    "graphology-communities-louvain": "2.0.2",
+    "unpdf": "2.2.3"
   }
 }

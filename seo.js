@@ -23,6 +23,7 @@ const copy = {
       elections: ['Eduskuntavaalien 2023 tulokset', 'Tutki vuoden 2023 eduskuntavaalien tuloksia puolueittain, vaalipiireittäin ja ehdokkaittain Tilastokeskuksen avoimesta datasta.'],
       polls: ['Eduskuntavaalit 2027 · Kannatusmittaukset', 'Seuraa puolueiden kannatusta kyselyissä. Tutki mittausten ajankohtaa ja lähteitä sekä kokeile tuloksia paikkasimulaattorissa.'],
       simulator: ['Eduskuntavaalit 2027 · Paikkasimulaattori', 'Muokkaa puolueiden kannatusta, katso paikkajako vaalipiireittäin ja tutki, miten viimeinen paikka jakautuu.'],
+      ads: ['Poliittinen mainonta', 'Selaa poliittisen mainonnan avoimuusilmoituksia ja katso, kuka mainontaa rahoittaa.'],
       influence: ['Kansanedustajien sidonnaisuudet, lahjat ja lobbaus', 'Tutki kansanedustajien ilmoitettuja sidonnaisuuksia, lahjoja ja avoimuusrekisteriin ilmoitettuja lobbausyhteydenottoja lähdetietoineen.'],
       about: ['Tietoa Vahtikissasta ja datan lähteistä', 'Tutustu Vahtikissan virallisiin datalähteisiin, laskentamenetelmiin ja tietojen rajoituksiin. Riippumaton eduskunnan avoimen datan palvelu.']
     }
@@ -46,6 +47,7 @@ const copy = {
       elections: ['Resultat i riksdagsvalet 2023', 'Utforska resultatet i riksdagsvalet 2023 efter parti, valkrets och kandidat med Statistikcentralens öppna data.'],
       polls: ['Riksdagsvalet 2027 · Opinionsmätningar', 'Följ partiernas väljarstöd, se när och hur mätningarna gjordes och testa resultaten i mandatsimulatorn.'],
       simulator: ['Riksdagsvalet 2027 · Mandatsimulator', 'Ändra partiernas väljarstöd, se mandatfördelningen i varje valkrets och undersök vem som får det sista mandatet.'],
+      ads: ['Politisk reklam', 'Sök i transparensmeddelanden om politisk reklam och se vem som finansierar reklamen.'],
       influence: ['Ledamöternas bindningar, gåvor och lobbning', 'Utforska ledamöternas redovisade bindningar, gåvor och lobbykontakter som anmälts till öppenhetsregistret, med originalkällor.'],
       about: ['Om Vaktkatt och datakällorna', 'Läs om Vaktkatts officiella datakällor, beräkningsmetoder och begränsningar. En oberoende tjänst för riksdagens öppna data.']
     }
@@ -69,6 +71,7 @@ const copy = {
       elections: ['Finland’s 2023 parliamentary election results', 'Explore Finland’s 2023 parliamentary election results by party, electoral district and candidate using Statistics Finland’s open data.'],
       polls: ['Finnish parliamentary election 2027 · Opinion polls', 'Track party support in published polls, see when each survey was conducted, and use its figures in the seat simulator.'],
       simulator: ['Finnish parliamentary election 2027 · Seat simulator', 'Edit party vote shares, see how seats are allocated in each constituency, and explore who gets the final seat.'],
+      ads: ['Political advertising', 'Browse political advertising transparency notices and see who funds the ads.'],
       influence: ['Finnish MPs’ declared interests, gifts and lobbying', 'Explore MPs’ declared interests, gifts and lobbying contacts reported to Finland’s Transparency Register, with original sources.'],
       about: ['About Vahtikissa and its data sources', 'Read about Vahtikissa’s official data sources, calculations and limitations. An independent dashboard for Finnish Parliament open data.']
     }

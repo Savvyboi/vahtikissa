@@ -11,7 +11,7 @@ import { bindExportButtons, exportButtons, safeFilename } from './data-tools.js'
 import { collectionState, applyCollection, facetOptions, mountCollectionTools, preserveFocus, collapseQuickFilters } from './collection-tools.js';
 import { foldControls } from './filter-panels.js';
 import { currentScrollPosition, preservePageScroll, pushRoute, savedScrollPosition, setupPrimaryNavigation, trackScrollHistory } from './navigation.js';
-import { election2027Entry, election2027Page, electionHref } from './election-navigation.js';
+import { election2027Entry, election2027Nav, election2027Page, electionHref } from './election-navigation.js';
 
 const $ = selector => document.querySelector(selector);
 const root = $('#content');
@@ -27,6 +27,7 @@ function loadViewModule(route, view) {
   if (route.page === 'relationships') return import('./relationships-app.js');
   if (route.page === 'following') return import('./following-app.js');
   if (isCampaignFinance(route)) return import('./campaign-finance-app.js');
+  if (election2027Page(route) === 'ads') return import('./political-ads-app.js');
   if (election2027Page(route)) return import('./election-2027-app.js');
   if (view === 'simple') return import('./simple-mode.js');
   if (route.page === 'members' && route.id) return import('./member-insights.js');
@@ -559,10 +560,16 @@ function render(position){
   const electionPage = election2027Page(r);
   const params = new URLSearchParams(routeKey.split('?')[1]);
   if (electionPage) {
-    const pending = viewModule.renderElection2027(root, { lang, view, page: electionPage, params, href: electionHref, isCurrent: current });
+    const isCurrent = electionPage === 'ads'
+      ? () => sequence === routeRenderSequence && lang === renderLanguage && readingView === view
+        && election2027Page(routeFromHash(location.hash)) === 'ads'
+      : current;
+    const pending = electionPage === 'ads'
+      ? viewModule.renderPoliticalAds(root, { lang, view, params, navigation: election2027Nav(lang, 'ads'), isCurrent })
+      : viewModule.renderElection2027(root, { lang, view, page: electionPage, params, href: electionHref, isCurrent });
     if (previousView !== undefined && previousView !== routeKey) root.focus({ preventScroll: true });
     await pending;
-    if (current()) updateRouteContext(r);
+    if (isCurrent()) updateRouteContext(r);
     return;
   }
   if(r.page==='stories'){
@@ -716,7 +723,16 @@ function setup(){
   root.addEventListener('click',event=>{if(event.target.closest('[data-full-view]')){closeSearch();closeMenu();setReadingView('full');root.focus({preventScroll:true})}});
   $('.language-select').onchange=event=>{lang=event.target.value;preferences.set('vahtikissa-lang',lang);applyChrome();applyViewChrome();applyLocalizedExtras();closeSearch();closeMenu();if(lastLoadError)loadError(lastLoadError);else render()};
   $('.theme-select').onchange=event=>{theme=event.target.value;preferences.set('vahtikissa-theme',theme);applyTheme()};
-  const restoreRoute=()=>{closeMenu();if(root.dataset.route!==location.hash||root.dataset.view!==readingMode(location.search,readingView))render(savedScrollPosition())};
+  const restoreRoute=()=>{
+    closeMenu();
+    const sameView=root.dataset.view===readingMode(location.search,readingView);
+    if(sameView&&root.dataset.route===location.hash)return;
+    if(sameView&&election2027Page(routeFromHash(location.hash))==='ads'){
+      const explorer=root.querySelector('[data-ads-content]');
+      if(explorer?.dispatchEvent(new Event('ads-location-change',{cancelable:true}))===false)return;
+    }
+    render(savedScrollPosition());
+  };
   window.addEventListener('hashchange',restoreRoute);window.addEventListener('popstate',restoreRoute);
   $('.skip').onclick=event=>{event.preventDefault();root.focus({preventScroll:true});root.scrollIntoView({block:'start',behavior:'instant'})};
 }
