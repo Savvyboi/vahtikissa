@@ -32,6 +32,9 @@ test('funding classification uses a named payer and leaves unverified identities
   assert.equal(classifyAdFunding({ sponsorName: 'Perussuomalaiset rp' }).type, 'party');
   assert.equal(classifyAdFunding({ sponsorName: 'Example candidate', reportedSponsorType: 'politician' }).type, 'politician');
   assert.equal(classifyAdFunding({ sponsorName: 'Example candidate', reportedSponsorType: 'politician', payerName: 'Unknown payer' }).type, 'unclassified');
+  assert.deepEqual(classifyAdFunding({ sponsorName, sponsorDisclosed: false }), {
+    role: 'advertiser', type: 'unclassified', evidenceUrl: null
+  });
 });
 
 test('Alma maps published roles and both amounts, with stable IDs for rows sharing a registry URL', async () => {

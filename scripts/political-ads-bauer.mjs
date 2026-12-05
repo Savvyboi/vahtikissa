@@ -6,6 +6,10 @@ const source = { slug: 'bauer_audio', name: 'Bauer Media Audio', url: 'https://w
 // Transcribed from the published notice images. A new or revised image needs its own review.
 const uusimaa = 'Perussuomalaisten Uudenmaan piiri ry';
 const keskiUusimaa = 'Perussuomalaisten Keski-Uudenmaan aluevaltuustoryhmä';
+const confirmedRegistryNotice = {
+  url: 'https://purkki.bauermedia.fi/wl/?id=xzuZraujsGKELNdtq7wbuFQ8chceTJ0A',
+  startDate: '2026-12-10', endDate: '2026-12-24'
+};
 const reviewedImages = new Map([
   ['1f4f37b600e3c3b514a9ebc356649ea729de5561bd575cab6f1a669f500b1827', {
     sponsorName: uusimaa, businessId: '2613048-7', campaignName: 'Eduskuntavaalit 2027',
@@ -81,7 +85,17 @@ export const bauerAudioAdapter = {
     const reviewed = new Set();
     const rows = [];
     const issues = [];
-    for (const { url, startDate, endDate } of index) {
+    for (const { url, name, startDate, endDate } of index) {
+      if (url === confirmedRegistryNotice.url && name === keskiUusimaa
+        && startDate === confirmedRegistryNotice.startDate && endDate === confirmedRegistryNotice.endDate) {
+        // The confirmed registry entry links to the separate 2025 disclosure image.
+        rows.push({ url, fields: {
+          sponsorName: name, sponsorDisclosed: false, advertiserName: name, startDate, endDate,
+          fundingType: null, fundingOrigin: null,
+          mediaContext: 'Kampanja-aika on Bauer Median rekisteristä. Linkitetyssä kuvassa kampanjavuosi on 2025.'
+        } });
+        continue;
+      }
       try {
         const download = new URL(url);
         if (download.hostname === 'purkki.bauermedia.fi') {

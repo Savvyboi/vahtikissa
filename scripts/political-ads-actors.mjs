@@ -31,8 +31,9 @@ const verifiedActors = new Map([
 
 const publicTypes = new Set(['party', 'politician', 'union', 'organisation']);
 
-export function classifyAdFunding({ payerName, sponsorName, reportedPayerType, reportedSponsorType, noticeUrl }) {
+export function classifyAdFunding({ payerName, sponsorName, sponsorDisclosed, reportedPayerType, reportedSponsorType, noticeUrl }) {
   const payer = actorKey(payerName);
+  if (!payer && sponsorDisclosed === false) return { role: 'advertiser', type: 'unclassified', evidenceUrl: null };
   const actor = verifiedActors.get(payer || actorKey(sponsorName));
   const reported = !payer ? reportedSponsorType
     : reportedPayerType || (payer === actorKey(sponsorName) ? reportedSponsorType : null);
