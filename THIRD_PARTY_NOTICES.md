@@ -1,5 +1,12 @@
 # Third-party notices
 
+## Barlow Condensed
+
+The Art theme includes Jeremy Tribby’s Barlow Condensed Bold in
+`assets/vendor/barlow-condensed-700.woff2`. The copyright notice and SIL Open
+Font License are in [barlow-OFL.txt](assets/vendor/barlow-OFL.txt).
+[Barlow source](https://github.com/jpt/barlow)
+
 ## Homepage photograph
 
 `assets/home-rental-housing.webp` is a resized WebP of Tuula Sipilä’s 2021 photograph of

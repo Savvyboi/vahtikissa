@@ -46,6 +46,7 @@ try {
       assert.ok(metrics.dataBytes < 70_000, `Both home views have a 70 KB data budget: ${metrics.dataBytes}`);
       assert.ok(requests.includes('/data/parliament/overview.json'));
       assert.ok(!requests.includes('/data/parliament/core.json'), 'Home must keep the full vote index lazy');
+      assert.ok(!requests.some(path => path.endsWith('/barlow-condensed-700.woff2')), 'Art’s display font stays lazy in the light theme');
       assert.ok(!requests.some(path => /parliament\.json|speech-search|speech-texts|\/parliament\/(speeches|member-|vote-)/.test(path)), 'The home page must not request complete or scoped detail collections');
       if (view === 'full') {
         assert.ok(metrics.scriptBytes < 230000, `Detailed home JavaScript budget: ${metrics.scriptBytes}`);
@@ -112,17 +113,34 @@ try {
     assert.deepEqual(errors, []);
     await context.close();
   }
-  const recoveryContext = await browser.newContext();
+  const recoveryContext = await browser.newContext({ acceptDownloads: true });
   const recovery = await recoveryContext.newPage();
   await recovery.goto(url + '/?view=full#/overview');
   await recovery.locator('main[aria-busy="false"] h1').waitFor();
   const filters = recovery.locator('[data-filter-panel="collection-overview-votes"]');
+  await recovery.route('**/data/parliament/core.json*', route => route.abort('failed'), { times: 1 });
+  await filters.locator('summary').first().press('Enter');
+  const retryArchive = filters.getByRole('button', { name: 'Yritä uudelleen' });
+  await retryArchive.waitFor();
   const archive = recovery.waitForResponse(response => new URL(response.url()).pathname === '/data/parliament/core.json');
-  await filters.locator('summary').first().click();
+  await retryArchive.click();
   assert.ok((await archive).ok());
   const query = filters.locator('[data-tool="query"]');
   await query.fill(source.votes.at(-1).document);
-  await recovery.locator(`main .table-wrap a[href="#/votes/${encodeURIComponent(source.votes.at(-1).id)}"]`).first().waitFor();
+  await filters.locator(`a[href="#/votes/${encodeURIComponent(source.votes.at(-1).id)}"]`).first().waitFor();
+  const shownVotes = await filters.locator('tbody a.row-link').evaluateAll(links =>
+    links.map(link => decodeURIComponent(link.getAttribute('href').split('/').at(-1))));
+  for (const format of ['json', 'csv']) {
+    const downloaded = recovery.waitForEvent('download');
+    await filters.locator(`[data-export-format="${format}"]`).click();
+    const file = await downloaded;
+    const data = await readFile(await file.path(), 'utf8');
+    if (format === 'json') assert.deepEqual(JSON.parse(data).map(vote => vote.id), shownVotes);
+    else {
+      assert.match(data, /^\uFEFFid,date,document,/u);
+      assert.ok(shownVotes.every(id => data.includes(id)), 'CSV exports the displayed vote identifiers');
+    }
+  }
   const failurePattern = '**/data/parliament/vote-0.json?*';
   await recovery.route(failurePattern, route => route.abort('failed'));
   const voteHash = '#/votes/' + encodeURIComponent(source.votes[0].id);
@@ -143,19 +161,25 @@ try {
   await homepage.addInitScript(() => {
     if (!localStorage.getItem('vahtikissa-theme')) localStorage.setItem('vahtikissa-theme', 'forest');
   });
+  const editorialHome = homepage.locator('main[aria-busy="false"] .home-editorial-grid');
   await homepage.goto(url + '/?view=full#/overview');
-  await homepage.locator('.home-page[data-home-layout="editorial"]').waitFor();
+  await editorialHome.waitFor();
   assert.equal(await homepage.locator('.theme-select').inputValue(), 'art');
   assert.equal(await homepage.evaluate(() => localStorage.getItem('vahtikissa-theme')), 'art');
   assert.equal(await homepage.locator('#main-navigation').evaluate(node => getComputedStyle(node).position), 'sticky');
-  for (const layout of ['decisions', 'briefing']) {
-    await homepage.locator(`[data-home-layout-link][href$="=${layout}"]`).click();
-    await homepage.locator(`.home-page[data-home-layout="${layout}"]`).waitFor();
+  const font = await homepage.evaluate(async () => (await document.fonts.load('700 36px "Barlow Condensed"', 'Vahtikissa')).some(face => face.status === 'loaded'));
+  assert.ok(font, 'Art uses its bundled display font');
+  for (const legacyLayout of ['editorial', 'decisions', 'briefing']) {
+    await homepage.goto(url + '/?view=full#/overview?layout=' + legacyLayout);
+    await editorialHome.waitFor();
+    assert.equal(await homepage.locator('.home-featured-story + .home-votes').count(), 1);
+    assert.equal(await homepage.locator('[data-home-layout-link]').count(), 0);
     assert.equal(await homepage.locator('.home-vote').first().locator('.home-vote-totals dd').count(), 4);
-    await homepage.waitForFunction(() => document.activeElement?.hasAttribute('data-home-layout-link'));
   }
+  await homepage.locator('.home-featured-story h2 a').click();
+  await homepage.locator('main[aria-busy="false"] .story-frame').waitFor();
   await homepage.goBack();
-  await homepage.locator('.home-page[data-home-layout="decisions"]').waitFor();
+  await editorialHome.waitFor();
   await homepage.setViewportSize({ width: 320, height: 844 });
   assert.equal(await homepage.evaluate(() => document.documentElement.scrollWidth), 320);
   assert.equal(await homepage.locator('#main-navigation').isVisible(), false);

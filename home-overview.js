@@ -5,11 +5,6 @@ const languageIndex = { fi: 0, sv: 1, en: 2 };
 const local = (lang, fi, sv, en) => [fi, sv, en][languageIndex[lang] ?? 0];
 const arrow = '<span aria-hidden="true">→</span>';
 const outward = '<span aria-hidden="true">↗</span>';
-const layouts = {
-  editorial: ['Ajankohtaista', 'Aktuellt', 'Editorial'],
-  decisions: ['Päätökset', 'Beslut', 'Decisions'],
-  briefing: ['Tiivis katsaus', 'Kort översikt', 'Briefing']
-};
 const text = {
   findMP: ['Etsi edustajasi', 'Hitta din ledamot', 'Find your MP'],
   browseVotes: ['Selaa äänestyksiä', 'Bläddra bland omröstningar', 'Browse votes'],
@@ -124,31 +119,19 @@ export function homeVoteCards(votes, lang, visible = 3) {
     </details>` : ''}`;
 }
 
-export function renderOverview({ lang, title, lead, story, votes, programme, sourceSummary, layout }) {
-  const selected = Object.hasOwn(layouts, layout) ? layout : 'editorial';
-  const selector = `<nav class="home-layouts" aria-label="${local(lang, 'Etusivun asettelu', 'Startsideslayout', 'Homepage layout')}">
-    ${Object.entries(layouts).map(([id, names]) => `<a data-home-layout-link href="#/overview?layout=${id}"${selected === id ? ' aria-current="page"' : ''}>
-      ${local(lang, ...names)}</a>`).join('')}
-  </nav>`;
+export function renderOverview({ lang, title, lead, story, votes, programme, sourceSummary }) {
   const latest = `<section class="home-votes" aria-labelledby="home-votes-title">
     <div class="home-section-head"><h2 id="home-votes-title">${translated(lang, 'latest')}</h2>
       <a href="#/votes">${translated(lang, 'allVotes')} ${arrow}</a></div>
     ${votes}
     <div data-home-vote-tools></div>
   </section>`;
-  const tools = `<div class="home-tools">${homeFollowing(lang)}${electionCard(lang)}</div>`;
-  const storyTray = '<div data-home-stories></div>';
-  const content = {
-    editorial: `<div class="home-editorial-grid">${story}${latest}</div>${tools}`,
-    decisions: `${latest}<div class="home-decisions-grid">${story}${tools}</div>`,
-    briefing: `<div class="home-briefing-grid"><div>${latest}</div><div>${story}${tools}</div></div>`
-  };
-  return `<div class="page home-page" data-home-layout="${selected}">
+  return `<div class="page home-page">
     <header class="hero home-hero"><div><h1>${e(title)}</h1><p class="lead">${e(lead)}</p>
       ${homeActions(lang)}</div></header>
-    ${selector}
-    ${content[selected]}
-    ${storyTray}
+    <div class="home-editorial-grid">${story}${latest}</div>
+    <div class="home-tools">${homeFollowing(lang)}${electionCard(lang)}</div>
+    <div data-home-stories></div>
     <div class="home-programmes">${programme}</div>
     <section class="home-data" data-home-data aria-labelledby="home-data-title">
       <h2 id="home-data-title">${local(lang, 'Aineisto ja kattavuus', 'Material och täckning', 'Data and coverage')}</h2>
