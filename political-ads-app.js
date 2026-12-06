@@ -200,7 +200,8 @@ function noticeCard({ notice, source }, copy, today, scope) {
   const media = [...new Set([source, ...mediaBrands, ...channels.map(key => displayOption(copy.channelNames, key))])].filter(Boolean).join(' · ');
   const dates = adDates(notice, copy, today);
   const separatePayer = payerName && payerName !== sponsorName;
-  const role = separatePayer || notice.sponsorDisclosed === false ? copy.payer : copy.sponsor;
+  const role = notice.sponsorDisclosed === false && !payerName ? copy.advertiser
+    : separatePayer || notice.sponsorDisclosed === false ? copy.payer : copy.sponsor;
   const spendType = scope || (Number.isSafeInteger(publisherSpendCents) ? 'publisher' : 'ad');
   const amount = notice[adSpendFields[spendType]];
   const costLabel = { publisher: copy.publisherSpend, ad: copy.adSpend, campaign: copy.campaignSpend }[spendType];

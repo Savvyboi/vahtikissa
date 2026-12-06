@@ -91,3 +91,22 @@ test('Bauer Media excludes an image that has no reviewed transcription', async (
     return new Uint8Array([0]);
   }), /notice image needs review/u);
 });
+
+test('Bauer Media publishes the confirmed 2026 listing using registry fields', async () => {
+  const url = 'https://purkki.bauermedia.fi/wl/?id=xzuZraujsGKELNdtq7wbuFQ8chceTJ0A';
+  const name = 'Perussuomalaisten Keski-Uudenmaan aluevaltuustoryhmä';
+  const index = `<section class="block-single-article"><h3>Lue avoimuusilmoituksen klikkaamalla mainostajan nimeä</h3>
+    <h2>2026</h2><h4><a href="${url}">${name}</a></h4><p>kampanja-aika 10.–24.12.</p></section>`;
+  const rows = await bauerAudioAdapter.fetchNotices(async requested => {
+    assert.equal(requested, bauerAudioAdapter.source.url);
+    return index;
+  });
+  assert.equal(rows.length, 1);
+  const notice = bauerAudioAdapter.parseNotice(rows[0]);
+  assert.equal(notice.noticeUrl, url);
+  assert.equal(notice.advertiserName, name);
+  assert.equal(notice.sponsorDisclosed, false);
+  assert.deepEqual([notice.startDate, notice.endDate], ['2026-12-10', '2026-12-24']);
+  assert.deepEqual([notice.payerName, notice.adSpendCents, notice.totalCampaignSpendCents, notice.fundingType, notice.fundingOrigin],
+    [null, null, null, null, null]);
+});
