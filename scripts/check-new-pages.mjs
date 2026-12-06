@@ -10,8 +10,8 @@ export async function checkElection2027(page, navigate) {
   async function checkTabs(active) {
     await page.locator('main .e27-nav [aria-current="page"][data-e27-nav="' + active + '"]').waitFor();
     assert.deepEqual(await tabs.evaluateAll(items => items.map(item => item.dataset.e27Nav)),
-      ['simulator', 'polls', 'district', '2023']);
-    assert.ok((await Promise.all([0, 1, 2, 3].map(index => tabs.nth(index).isVisible()))).every(Boolean));
+      ['simulator', 'polls', 'district', 'ads', '2023']);
+    assert.ok((await Promise.all((await tabs.all()).map(tab => tab.isVisible()))).every(Boolean));
     assert.equal(await map.isVisible(), active === 'simulator');
   }
   const archive = page.locator('#main-navigation a[data-page="elections"]');

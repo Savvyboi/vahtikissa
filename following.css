@@ -1,4 +1,7 @@
 .member-following{margin:1.2rem 0 2rem;padding:1.2rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--white)}
+.member-cover .member-following{margin:0;padding:0 1.5rem .85rem;border:0;border-radius:0}
+.member-cover .member-following .following-actions{margin-top:0}
+.member-cover .member-following p{margin-block:0 .4rem}
 .member-following p,.following-note{color:var(--muted);font-size:.9rem;line-height:1.6}
 .following-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin:.8rem 0}
 .member-following button,.following-page button{min-height:44px;max-width:100%;padding:.6rem .9rem;border:1px solid var(--blue);border-radius:6px;background:var(--white);color:var(--blue);font:inherit;cursor:pointer;overflow-wrap:anywhere}

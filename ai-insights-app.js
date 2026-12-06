@@ -39,12 +39,15 @@ export function filterAIItems(kind, items) {
   return items.filter(item => matchesAITags(currentInsight(index, kind, item), selected, followed));
 }
 const tagLink = (kind, id) => '#/' + kind + '?tag=' + encodeURIComponent(id);
-export function aiTagBadges(kind, item, lang) {
+export function aiTagBadges(kind, item, lang, { follow = false } = {}) {
   const entry = currentInsight(index, kind, item);
   if (!entry?.tags?.length) return '';
   const tags = new Map(insightTags(index).map(tag => [tag.id, tag]));
-  return '<div class="ai-tags">' + entry.tags.filter(id => tags.has(id)).map(id =>
-    '<a class="ai-tag" href="' + e(tagLink(kind, id)) + '">' + e(text(tags.get(id).label, lang)) + '</a>').join('') + '</div>';
+  return '<div class="ai-tags">' + entry.tags.filter(id => tags.has(id)).map(id => {
+    const name = text(tags.get(id).label, lang);
+    const link = '<a class="ai-tag" href="' + e(tagLink(kind, id)) + '">' + e(name) + '</a>';
+    return follow ? '<span class="ai-topic-follow">' + link + followButton(id, lang, name) + '</span>' : link;
+  }).join('') + '</div>';
 }
 export function programmeAITags(id, lang) {
   const programme = index.programmes[id];
@@ -57,11 +60,14 @@ export function programmeAITags(id, lang) {
       '</a> · <a href="' + e(tagLink('votes', tag.id)) + '">' + L(lang, 'Äänestykset', 'Omröstningar', 'Votes') +
       '</a> ' + followButton(tag.id, lang) + '</div>').join('') + '</details>';
 }
-function followButton(id, lang) {
+function followButton(id, lang, name) {
   const following = followedTags().includes(id);
-  return '<button type="button" class="ai-follow" data-ai-follow="' + e(id) + '" aria-pressed="' + following + '">' +
-    L(lang, following ? 'Seurataan' : 'Seuraa teemaa', following ? 'Följer' : 'Följ temat', following ? 'Following' : 'Follow theme') + '</button>';
+  const label = followLabel(lang, following);
+  return '<button type="button" class="ai-follow" data-ai-follow="' + e(id) + '" aria-pressed="' + following + '"' +
+    (name ? ' data-ai-topic-name="' + e(name) + '" aria-label="' + e(label + ': ' + name) + '"' : '') + '>' + label + '</button>';
 }
+const followLabel = (lang, selected) => L(lang, selected ? 'Seurataan' : 'Seuraa teemaa',
+  selected ? 'Följer' : 'Följ temat', selected ? 'Following' : 'Follow theme');
 function notice(lang) {
   return L(lang, 'AI:n tuottama yhteenveto ja tunnisteet voivat sisältää virheitä. Tarkista tiedot alkuperäisestä lähteestä. Teemayhteys ei tarkoita puolueen tukea tai lupauksen toteutumista.',
     'AI-genererade sammanfattningar och taggar kan innehålla fel. Kontrollera originalkällan. Ett gemensamt tema innebär inte partiets stöd eller att ett löfte har uppfyllts.',
@@ -161,8 +167,9 @@ export function decorateAI(root, { route, data, lang, rerender }) {
         const anchor = kind === 'votes' ? page.querySelector('.result-block,.easy-vote-context + .easy-section') : page.querySelector('.matter-summary,.easy-callout,.legislation-process');
         if (anchor) anchor.after(holder); else page.append(holder);
         mountBrief(holder, kind, item, lang);
-        const tags = document.createElement('div'); tags.innerHTML = aiTagBadges(kind, item, lang);
+        const tags = document.createElement('div'); tags.innerHTML = aiTagBadges(kind, item, lang, { follow: true });
         holder.prepend(tags);
+        if (tags.querySelector('[data-ai-follow]')) tags.insertAdjacentHTML('afterend', '<p data-ai-storage-status role="status"></p>');
       }
     } else {
       const section = document.createElement('details'); section.className = 'ai-monitor';
@@ -208,10 +215,12 @@ export function decorateAI(root, { route, data, lang, rerender }) {
       const set = new Set(followedTags());
       root.querySelectorAll('[data-ai-follow]').forEach(control => {
         const pressed = set.has(control.dataset.aiFollow); control.setAttribute('aria-pressed', String(pressed));
-        control.textContent = L(lang, pressed ? 'Seurataan' : 'Seuraa teemaa', pressed ? 'Följer' : 'Följ temat', pressed ? 'Following' : 'Follow theme');
+        const label = followLabel(lang, pressed);
+        control.textContent = label;
+        if (control.dataset.aiTopicName) control.setAttribute('aria-label', label + ': ' + control.dataset.aiTopicName);
       });
       root.querySelectorAll('[data-ai-follow-count]').forEach(count => { count.textContent = String(set.size); });
-      if (selectedAITag() === 'followed') rerender();
+      if (!route.id && selectedAITag() === 'followed') rerender?.();
     };
   });
 }

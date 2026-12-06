@@ -112,7 +112,7 @@ try{
   await page.goto(`${url}/?view=full#/relationships?feature=committee-overlap`);await ready();
   assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('feature'),'vote-neighbours','A retired analysis link opens the default analysis');
   await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
-  const themes=['light','dark','forest','dusk','contrast'];
+  const themes=['light','dark','art','dusk','contrast'];
   for(const theme of themes){
     await page.locator('.theme-select').selectOption(theme);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

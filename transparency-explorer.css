@@ -2,7 +2,7 @@
 
 /* Network colours are consumed by Cytoscape and its export/overlay renderers. */
 :root{--sna-canvas:var(--surface-subtle);--sna-mp:#075481;--sna-org:#986026;--sna-bill:#26704f;--sna-interest:#665a46;--sna-lobby:#37688a;--sna-gift:#96545f;--sna-path:#b83c29}
-html:is([data-theme="dark"],[data-theme="dusk"]){--sna-canvas:var(--paper);--sna-mp:#89c9f0;--sna-org:#e7b976;--sna-bill:#8cd2ac;--sna-interest:#c2b49e;--sna-lobby:#89b5d4;--sna-gift:#f5aabd;--sna-path:#ffd36b}
+html:is([data-theme="dark"],[data-theme="dusk"],[data-theme="art-dark"]){--sna-canvas:var(--paper);--sna-mp:#89c9f0;--sna-org:#e7b976;--sna-bill:#8cd2ac;--sna-interest:#c2b49e;--sna-lobby:#89b5d4;--sna-gift:#f5aabd;--sna-path:#ffd36b}
 html[data-theme="contrast"]{--sna-canvas:#000;--sna-mp:#00ffff;--sna-org:#ffe600;--sna-bill:#00ff7f;--sna-interest:#fff;--sna-lobby:#00ffff;--sna-gift:#ffe600;--sna-path:#ff9eff}
 .sna-page{width:min(1380px,calc(100% - 48px));padding-top:1.5rem}
 .sna-page [hidden]{display:none!important}

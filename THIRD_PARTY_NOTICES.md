@@ -1,5 +1,20 @@
 # Third-party notices
 
+## Barlow Condensed
+
+The Art theme includes Jeremy Tribby’s Barlow Condensed Bold in
+`assets/vendor/barlow-condensed-700.woff2`. The copyright notice and SIL Open
+Font License are in [barlow-OFL.txt](assets/vendor/barlow-OFL.txt).
+[Barlow source](https://github.com/jpt/barlow)
+
+## Homepage photograph
+
+`assets/home-rental-housing.webp` is a resized WebP of Tuula Sipilä’s 2021 photograph of
+apartment buildings on Länsisatamankatu in Jätkäsaari. The homepage crops the image
+for display. The photograph is from the Helsinki City Museum and is licensed
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[Helsinki City Museum record](https://finna.fi/Record/hkm.67f38be5-bb3c-45d4-8b6b-6aafa743cfc6)
+
 ## Network explorer
 
 Cytoscape.js 3.34.4 is distributed locally as

@@ -22,7 +22,7 @@ try {
   browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}) });
   await mkdir(new URL('../.hermes-tmp.performance/', import.meta.url), { recursive: true });
   for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
-    const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport, reducedMotion: 'reduce', colorScheme: 'light' });
     const page = await context.newPage(), requests = [], errors = [];
     page.on('request', request => requests.push(new URL(request.url()).pathname));
     page.on('pageerror', error => errors.push(error.message));
@@ -46,10 +46,12 @@ try {
       assert.ok(metrics.dataBytes < 70_000, `Both home views have a 70 KB data budget: ${metrics.dataBytes}`);
       assert.ok(requests.includes('/data/parliament/overview.json'));
       assert.ok(!requests.includes('/data/parliament/core.json'), 'Home must keep the full vote index lazy');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'art', 'Novus is the light system default');
+      assert.ok(await page.evaluate(async () => (await document.fonts.load('700 36px "Barlow Condensed"', 'Vahtikissa')).some(face => face.status === 'loaded')), 'The default Novus display font loads');
       assert.ok(!requests.some(path => /parliament\.json|speech-search|speech-texts|\/parliament\/(speeches|member-|vote-)/.test(path)), 'The home page must not request complete or scoped detail collections');
       if (view === 'full') {
         assert.ok(metrics.scriptBytes < 230000, `Detailed home JavaScript budget: ${metrics.scriptBytes}`);
-        assert.ok(!requests.some(path => /\/(simple-mode|simple-civic|civic-apps|programmes-app|member-insights)\.js$/.test(path)), 'Page-specific modules must remain lazy');
+        assert.ok(!requests.some(path => /\/(simple-mode|simple-civic|civic-apps|programmes-app|member-insights|speech-research|reader|current-stories)\.js$/.test(path)), 'Page-specific modules must remain lazy');
       }
       assert.ok(!requests.some(path => /\/(simple-civic|member-insights|campaign-finance-app)\.js$/.test(path)), 'Both home views defer modules for civic and member pages');
       console.log(JSON.stringify({ viewport: viewport.width, view, ...metrics }));
@@ -72,7 +74,7 @@ try {
         assert.equal(await page.locator('main').evaluate(element => element === document.activeElement), true, 'Keyboard focus returns to the content');
         await arrow.waitFor({ state: 'hidden' });
       }
-      for (const theme of ['light', 'dark', 'contrast']) {
+      for (const theme of ['light', 'dark', 'art', 'art-dark', 'contrast']) {
         await page.locator('.theme-select').selectOption(theme);
         await page.evaluate(() => window.scrollTo({ top: 650, behavior: 'instant' }));
         await arrow.waitFor({ state: 'visible' });
@@ -86,7 +88,7 @@ try {
       await page.waitForFunction(() => scrollY === 0);
       await arrow.waitFor({ state: 'hidden' });
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.locator('.theme-select').selectOption('light');
+      await page.locator('.theme-select').selectOption('system');
       await page.locator('.language-select').selectOption('fi');
       if (view === 'simple') {
         const topic = 'agriculture';
@@ -94,7 +96,9 @@ try {
           .filter(vote => policyTopicKeys(vote).includes(topic)).slice(0, 3)
           .map(vote => '#/votes/' + encodeURIComponent(vote.id));
         await page.locator('[data-easy-home-topic]').selectOption(topic);
-        assert.deepEqual(await page.locator('[data-easy-latest] h3 a').evaluateAll(links => links.map(link => link.getAttribute('href'))), expected);
+        const links = await page.locator('[data-easy-latest] a[href^="#/votes/"]')
+          .evaluateAll(items => items.map(link => link.getAttribute('href')));
+        assert.deepEqual([...links].sort(), [...expected].sort(), 'Grouped topic previews retain every recent vote link');
         assert.ok(!requests.includes('/data/parliament/core.json'), 'Changing the home topic must stay local');
       }
     }
@@ -110,17 +114,34 @@ try {
     assert.deepEqual(errors, []);
     await context.close();
   }
-  const recoveryContext = await browser.newContext();
+  const recoveryContext = await browser.newContext({ acceptDownloads: true });
   const recovery = await recoveryContext.newPage();
   await recovery.goto(url + '/?view=full#/overview');
   await recovery.locator('main[aria-busy="false"] h1').waitFor();
   const filters = recovery.locator('[data-filter-panel="collection-overview-votes"]');
+  await recovery.route('**/data/parliament/core.json*', route => route.abort('failed'), { times: 1 });
+  await filters.locator('summary').first().press('Enter');
+  const retryArchive = filters.getByRole('button', { name: 'Yritä uudelleen' });
+  await retryArchive.waitFor();
   const archive = recovery.waitForResponse(response => new URL(response.url()).pathname === '/data/parliament/core.json');
-  await filters.locator('summary').first().click();
+  await retryArchive.click();
   assert.ok((await archive).ok());
   const query = filters.locator('[data-tool="query"]');
   await query.fill(source.votes.at(-1).document);
-  await recovery.locator(`main .table-wrap a[href="#/votes/${encodeURIComponent(source.votes.at(-1).id)}"]`).first().waitFor();
+  await filters.locator(`a[href="#/votes/${encodeURIComponent(source.votes.at(-1).id)}"]`).first().waitFor();
+  const shownVotes = await filters.locator('tbody a.row-link').evaluateAll(links =>
+    links.map(link => decodeURIComponent(link.getAttribute('href').split('/').at(-1))));
+  for (const format of ['json', 'csv']) {
+    const downloaded = recovery.waitForEvent('download');
+    await filters.locator(`[data-export-format="${format}"]`).click();
+    const file = await downloaded;
+    const data = await readFile(await file.path(), 'utf8');
+    if (format === 'json') assert.deepEqual(JSON.parse(data).map(vote => vote.id), shownVotes);
+    else {
+      assert.match(data, /^\uFEFFid,date,document,/u);
+      assert.ok(shownVotes.every(id => data.includes(id)), 'CSV exports the displayed vote identifiers');
+    }
+  }
   const failurePattern = '**/data/parliament/vote-0.json?*';
   await recovery.route(failurePattern, route => route.abort('failed'));
   const voteHash = '#/votes/' + encodeURIComponent(source.votes[0].id);
@@ -135,5 +156,59 @@ try {
   await recovery.locator('main[aria-busy="false"] .voter-list').waitFor();
   assert.equal(await recovery.locator('.load-error').count(), 0, 'Failed detail requests can retry');
   await recoveryContext.close();
+
+  const layoutContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const homepage = await layoutContext.newPage();
+  await homepage.addInitScript(() => {
+    if (!localStorage.getItem('vahtikissa-theme')) localStorage.setItem('vahtikissa-theme', 'forest');
+  });
+  const editorialHome = homepage.locator('main[aria-busy="false"] .home-editorial-grid');
+  await homepage.goto(url + '/?view=full#/overview');
+  await editorialHome.waitFor();
+  assert.equal(await homepage.locator('.theme-select').inputValue(), 'art');
+  assert.equal(await homepage.evaluate(() => localStorage.getItem('vahtikissa-theme')), 'art');
+  assert.equal(await homepage.locator('#main-navigation').evaluate(node => getComputedStyle(node).position), 'sticky');
+  const font = await homepage.evaluate(async () => (await document.fonts.load('700 36px "Barlow Condensed"', 'Vahtikissa')).some(face => face.status === 'loaded'));
+  assert.ok(font, 'Novus uses its bundled display font');
+  const themeSelect = homepage.locator('.theme-select');
+  const hero = homepage.locator('.home-hero');
+  const artwork = () => hero.evaluate(node => getComputedStyle(node, '::after').backgroundImage);
+  const lightArtwork = await artwork();
+  await themeSelect.selectOption('art-dark');
+  await homepage.reload();
+  await editorialHome.waitFor();
+  assert.equal(await themeSelect.inputValue(), 'art-dark', 'Dark Novus persists on reload');
+  assert.equal(await homepage.locator('html').evaluate(node => getComputedStyle(node).colorScheme), 'dark');
+  assert.match(await hero.locator('h1').evaluate(node => getComputedStyle(node).fontFamily), /Barlow Condensed/);
+  assert.notEqual(await artwork(), lightArtwork, 'Dark Novus has its own composition');
+  await homepage.emulateMedia({ media: 'print' });
+  assert.equal(await homepage.locator('html').evaluate(node => getComputedStyle(node).colorScheme), 'light');
+  assert.equal(await hero.evaluate(node => getComputedStyle(node, '::after').display), 'none');
+  await homepage.emulateMedia({ media: 'screen', forcedColors: 'active' });
+  assert.equal(await hero.evaluate(node => getComputedStyle(node, '::after').display), 'none');
+  assert.notEqual(await hero.evaluate(node => getComputedStyle(node).color),
+    await hero.evaluate(node => getComputedStyle(node).backgroundColor), 'The browser controls text and surface colors');
+  await homepage.emulateMedia({ forcedColors: 'none' });
+  for (const [language, label] of [['sv', 'Novus (mörk)'], ['en', 'Novus (dark)'], ['fi', 'Novus (tumma)']]) {
+    await homepage.locator('.language-select').selectOption(language);
+    assert.equal(await themeSelect.locator('option:checked').textContent(), label);
+  }
+  for (const legacyLayout of ['editorial', 'decisions', 'briefing']) {
+    await homepage.goto(url + '/?view=full#/overview?layout=' + legacyLayout);
+    await editorialHome.waitFor();
+    assert.equal(await homepage.locator('.home-featured-story + .home-votes').count(), 1);
+    assert.equal(await homepage.locator('[data-home-layout-link]').count(), 0);
+    assert.equal(await homepage.locator('.home-vote').first().locator('.home-vote-totals dd').count(), 4);
+  }
+  await homepage.locator('.home-featured-story h2 a').click();
+  await homepage.locator('main[aria-busy="false"] .story-frame').waitFor();
+  await homepage.goBack();
+  await editorialHome.waitFor();
+  await homepage.setViewportSize({ width: 320, height: 844 });
+  assert.equal(await homepage.evaluate(() => document.documentElement.scrollWidth), 320);
+  assert.equal(await homepage.locator('#main-navigation').isVisible(), false);
+  await homepage.locator('.menu-button').click();
+  assert.equal(await homepage.locator('#main-navigation').isVisible(), true);
+  await layoutContext.close();
   console.log('Desktop/mobile payload budgets, scoped details, arrow labels, keyboard focus, reduced motion and theme accessibility passed.');
 } finally { await browser?.close(); server?.kill(); }

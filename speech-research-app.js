@@ -1,6 +1,7 @@
 import { escapeHTML as e, normalizeSpeechSearchText } from './app-utils.js';
 import { concordance, matchRanges, researchSummary } from './speech-research.js';
 import { exportButtons, bindExportButtons } from './data-tools.js';
+export { filterResearchSpeeches, matchRanges } from './speech-research.js';
 
 export function mountResearchControls(root, settings, onChange) {
   const L=(fi,sv)=>settings.lang==='sv'?sv:fi;

@@ -1,15 +1,15 @@
+import { currentStoryCatalogue, featuredStory } from './catalogue.js';
+
 const checked = ['Tilanne 16.11.2026', 'Läget den 16 november 2026', 'Status on 16 November 2026'];
 const novemberUpdate = ['Tilanne 25.11.2026', 'Läget den 25 november 2026', 'Status on 25 November 2026'];
 
 const entries = [
   {
-    id: 'vuokravakuus', proposal: 'HE 33/2026 vp', cover: 'insurance',
-    frames: ['intro', 'withholding', 'versions', 'submissions', 'deadline', 'notice-period'],
-    names: ['Vuokra\u00advakuus', 'Hyres\u00adsäkerhet', 'Rental deposit'],
+    ...currentStoryCatalogue.vuokravakuus,
     checked: novemberUpdate,
     status: ['Voimassa 1.10.2026 alkaen.', 'I kraft sedan den 1 oktober 2026.', 'In force since 1 October 2026.'],
     urls: [
-      'https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/2026/531',
+      featuredStory.source,
       'https://valtioneuvosto.fi/-/1410853/huoneenvuokralait-muuttuvat-lokakuussa',
       'https://www.finlex.fi/fi/hallituksen-esitykset/2026/33'
     ],
@@ -21,7 +21,7 @@ const entries = [
       {
         sources: ['Muutoslaki 531/2026, 8 § · Finlex', 'Oikeusministeriön tiedote 29.9.', 'HE 33/2026 vp · Finlex'],
         frames: [
-          ['Palautus', 'Milloin vuokravakuus on palautettava?', 'Vakuus on palautettava tai vapautettava viipymättä. Jos vuokranantaja pidättää vakuutta, siitä on ilmoitettava kirjallisesti.',
+          ['Palautus', featuredStory.titles[0], 'Vakuus on palautettava tai vapautettava viipymättä. Jos vuokranantaja pidättää vakuutta, siitä on ilmoitettava kirjallisesti.',
             [['Viimeistään 14 päivässä', 'Määräaika alkaa vuokrasopimuksen päättymisestä. Jos asunto luovutetaan vasta myöhemmin, aika alkaa luovutuksesta.'], ['Perusteltu este', 'Jos toimenpiteelle on perusteltu este, 14 päivän määräaika lasketaan esteen poistumisesta.']],
             'Palautusta ja pidätysilmoitusta koskeva sääntö koskee myös ennen lokakuuta 2026 tehtyjä sopimuksia.',
             ['Vuokravakuus', 'Raha tai muu vakuus, jolla turvataan vuokrasopimuksen velvoitteiden täyttäminen.']],
@@ -34,7 +34,7 @@ const entries = [
       {
         sources: ['Ändringslag 531/2026, 8 § · Finlex', 'Justitieministeriets meddelande den 29 september', 'RP 33/2026 rd · Finlex'],
         frames: [
-          ['Återbetalning', 'När ska hyressäkerheten betalas tillbaka?', 'Säkerheten ska återbetalas eller frigöras utan dröjsmål. Om hyresvärden håller inne säkerheten ska hyresgästen få ett skriftligt meddelande.',
+          ['Återbetalning', featuredStory.titles[1], 'Säkerheten ska återbetalas eller frigöras utan dröjsmål. Om hyresvärden håller inne säkerheten ska hyresgästen få ett skriftligt meddelande.',
             [['Senast inom 14 dagar', 'Fristen börjar när hyresavtalet upphör. Om bostaden lämnas tillbaka senare räknas tiden från den dagen.'], ['Sakligt hinder', 'Om det finns ett sakligt hinder för åtgärden räknas de 14 dagarna från det att hindret upphör.']],
             'Regeln om återbetalning och meddelande gäller även avtal som ingicks före oktober 2026.',
             ['Hyressäkerhet', 'Pengar eller annan säkerhet för att skyldigheterna i hyresavtalet ska uppfyllas.']],
@@ -47,7 +47,7 @@ const entries = [
       {
         sources: ['Act 531/2026, section 8 · Finlex', 'Ministry of Justice announcement, 29 September', 'Government bill HE 33/2026 · Finlex'],
         frames: [
-          ['Returning the deposit', 'When is a rental deposit due back?', 'The deposit must be returned or released without delay. A landlord who withholds it must give written notice.',
+          ['Returning the deposit', featuredStory.titles[2], 'The deposit must be returned or released without delay. A landlord who withholds it must give written notice.',
             [['Within 14 days', 'The clock starts when the lease ends or when the property is handed back, if that happens later.'], ['Justified delay', 'If there is a valid obstacle, the 14 days run from when it is resolved.']],
             'The return and notice rules also apply to leases signed before October 2026.',
             ['Rental deposit', 'Money or another form of security for meeting obligations under the lease.']],
@@ -60,9 +60,7 @@ const entries = [
     ]
   },
   {
-    id: 'saastovapaa', proposal: 'HE 118/2026 vp', cover: 'calendar',
-    frames: ['intro', 'transition', 'before-and-after', 'submissions', 'decision', 'worked-example'],
-    names: ['Säästövapaa', 'Sparad ledighet', 'Carried-over leave'],
+    ...currentStoryCatalogue.saastovapaa,
     checked: novemberUpdate,
     status: ['Vahvistettu · voimaan 1.1.2027.', 'Stadfäst · träder i kraft den 1 januari 2027.', 'Enacted · takes effect on 1 January 2027.'],
     urls: [
@@ -119,9 +117,7 @@ const entries = [
     ]
   },
   {
-    id: 'yleistuki', proposal: 'HE 112/2025 vp', cover: 'investment',
-    frames: ['intro', 'income', 'old-benefits', 'pension-cutoff', 'pension-votes', 'pension-example'],
-    names: ['Yleistuki', 'Allmänt stöd', 'Kela benefit'],
+    ...currentStoryCatalogue.yleistuki,
     checked: novemberUpdate,
     status: ['Voimassa 1.5.2026 alkaen.', 'I kraft sedan den 1 maj 2026.', 'In force since 1 May 2026.'],
     urls: [
@@ -176,9 +172,7 @@ const entries = [
     ]
   },
   {
-    id: 'digihenkkarit', proposal: 'HE 17/2026 vp', cover: 'laptop',
-    frames: ['intro', 'rollout', 'age-proof', 'age-limit', 'accessibility', 'versions'],
-    names: ['Digi\u00adhenkkarit', 'Digitalt id', 'Digital ID'],
+    ...currentStoryCatalogue.digihenkkarit,
     checked: novemberUpdate,
     status: ['Laki voimassa 1.10.2026 alkaen.', 'Lagen i kraft sedan den 1 oktober 2026.', 'Law in force since 1 October 2026.'],
     urls: [
@@ -233,9 +227,7 @@ const entries = [
     ]
   },
   {
-    id: 'valmiuslaki', proposal: 'HE 294/2026 vp', cover: 'waves',
-    frames: ['intro', 'powers'],
-    names: ['Valmiuslaki', 'Beredskap', 'Emergency powers'],
+    ...currentStoryCatalogue.valmiuslaki,
     status: ['Esitys puolustusvaliokunnassa.', 'Propositionen i försvarsutskottet.', 'Bill with the Defence Committee.'],
     urls: [
       'https://data.finlex.fi/fi/hallituksen-esitykset/2026/294',
@@ -288,9 +280,7 @@ const entries = [
     ]
   },
   {
-    id: 'rajaturvallisuuslaki', proposal: 'HE 148/2026 vp', cover: 'border',
-    frames: ['intro', 'parliament'],
-    names: ['Rajalain jatko', 'Gränssäkerhet', 'Border security'],
+    ...currentStoryCatalogue.rajaturvallisuuslaki,
     status: ['Ensimmäinen käsittely päättyi 12.11.2026.', 'Första behandlingen avslutades den 12 november 2026.', 'First reading ended on 12 November 2026.'],
     urls: [
       'https://data.finlex.fi/fi/hallituksen-esitykset/2026/148',
@@ -344,9 +334,7 @@ const entries = [
     ]
   },
   {
-    id: 'ihmiskauppa', proposal: 'HE 127/2026 vp', cover: 'register',
-    frames: ['intro', 'recording'],
-    names: ['Ihmiskauppa', 'Människo\u00adhandel', 'Trafficking'],
+    ...currentStoryCatalogue.ihmiskauppa,
     status: ['Vahvistettu · voimaan 1.12.2026.', 'Stadfäst · träder i kraft den 1 december 2026.', 'Enacted · takes effect on 1 December 2026.'],
     urls: [
       'https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/2026/976',
@@ -399,9 +387,7 @@ const entries = [
     ]
   },
   {
-    id: 'sosiaalihuoltolaki', proposal: 'HE 180/2026 vp', cover: 'discussion',
-    frames: ['intro', 'access'],
-    names: ['Sosiaali\u00adhuolto', 'Socialvård', 'Social welfare'],
+    ...currentStoryCatalogue.sosiaalihuoltolaki,
     status: ['Esitys sosiaali- ja terveysvaliokunnassa.', 'Propositionen i social- och hälsovårdsutskottet.', 'Bill with the Social Affairs and Health Committee.'],
     urls: [
       'https://data.finlex.fi/fi/hallituksen-esitykset/2026/180',

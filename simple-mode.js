@@ -1,6 +1,7 @@
 import { aiTagBadges, filterAIItems } from './ai-insights-app.js';
 import { foldFilterToolbars } from './filter-panels.js';
 import { escapeHTML as e, formatDate, policyTopicKeys, policyTopicOptions, voteOutcome, voteAlternatives, choiceLabel, legislationStatusTone, speechParagraphs, parliamentMatterUrl } from './app-utils.js';
+import { homeActions, homeFollowing, homeVoteCards, shortParliamentTitle } from './home-overview.js';
 
 const states = new Map();
 const indexes = new WeakMap();
@@ -76,10 +77,7 @@ function createView(context) {
   const breadcrumb = page => `<nav class="easy-breadcrumb" aria-label="${ui('Murupolku', 'Brödsmulor', 'Breadcrumb')}"><a href="${href('overview')}">${e(label.overview)}</a>${page && page !== 'overview' ? ` <span aria-hidden="true">/</span> <a href="${href(page)}">${e(label[page] || page)}</a>` : ''}</nav>`;
   const header = (page, title, lead, eyebrow = '') => `${breadcrumb(page)}<header class="easy-hero${page === 'overview' ? ' easy-hero-home' : ''}"><p class="easy-eyebrow">${e(eyebrow || ui('Eduskunta selkeästi', 'Riksdagen enkelt', 'Parliament, made clear'))}</p><h1>${e(title)}</h1>${lead ? `<p class="easy-lead">${e(lead)}</p>` : ''}</header>`;
   const empty = () => `<div class="easy-empty"><h3>${ui('Ei osumia tällä haulla', 'Inga träffar för sökningen', 'No matches for this search')}</h3><p>${ui('Kokeile toista sanaa tai poista rajauksia.', 'Prova ett annat ord eller ta bort filter.', 'Try another word or clear the filters.')}</p></div>`;
-  const shortened = text => {
-    const title = String(text || '').replace(/^Hallituksen esitys eduskunnalle\s+/i, '').replace(/^Regeringens proposition till riksdagen med förslag till\s+/i, '');
-    return title ? title[0].toLocaleUpperCase(lang) + title.slice(1) : '';
-  };
+  const shortened = text => shortParliamentTitle(text, lang);
   const outcome = vote => voteOutcome(vote) === 'tie' ? ui('Yhtä paljon JAA- ja EI-ääniä', 'Lika många JA- och NEJ-röster', 'Equal YES and NO votes')
     : voteOutcome(vote) === 'moreYes' ? ui('Enemmän JAA-ääniä', 'Fler JA-röster', 'More YES votes') : ui('Enemmän EI-ääniä', 'Fler NEJ-röster', 'More NO votes');
   const bar = vote => {
@@ -151,9 +149,30 @@ function mountCollection(parent, view, { key, items, card, filter, controls = []
 
 
 function overview(root, view) {
-  const { data, ui, number, date, topicOptions, voteCard, header } = view;
+  const { data, lang, ui, number, date, topicOptions, header } = view;
   const state = stateFor('overview');
-  root.innerHTML = `<div class="easy-page">${header('overview', ui('Miten eduskunta vaikuttaa arkeesi?', 'Vad gör riksdagen för din vardag?', 'What does Parliament do for your everyday life?'), ui('Eduskunnassa päätetään yhteisistä asioista. Katso, mistä äänestetään, mitä edustajasi sanoo ja mihin rahaa käytetään.', 'Riksdagen beslutar om våra gemensamma frågor. Se vad ledamöterna röstar om, vad de säger och hur pengar används.', 'Parliament makes decisions that affect us all. See what MPs vote on, what they say and how public money is used.'))}<div class="easy-callout easy-topic-picker"><label class="easy-field"><span>${ui('Mikä aihe kiinnostaa sinua?', 'Vilket ämne intresserar dig?', 'What matters to you?')}</span><select data-easy-home-topic>${topicOptions().map(([key, text]) => `<option value="${e(key)}"${state.topic === key ? ' selected' : ''}>${e(text)}</option>`).join('')}</select></label><div class="easy-choices"><a class="easy-link" data-easy-topic-target="votes" href="${href('votes')}">${ui('Katso äänestykset', 'Se omröstningarna', 'Explore votes')} →</a><a class="easy-link" data-easy-topic-target="legislation" href="${href('legislation')}">${ui('Seuraa lakiasioita', 'Följ riksdagsärenden', 'Follow proposals')} →</a></div></div><section class="easy-section"><div class="easy-stats"><div><strong>${number(data.metadata?.counts?.votes ?? data.votes?.length)}</strong><span>${ui('äänestystä', 'omröstningar', 'votes')}</span></div><div><strong>${number(data.metadata?.counts?.speeches ?? data.speeches?.length)}</strong><span>${ui('puheenvuoroa', 'anföranden', 'speeches')}</span></div><div><strong>${number(data.metadata?.counts?.members ?? data.members?.length)}</strong><span>${ui('edustajaa aineistossa', 'ledamöter i materialet', 'MPs in the data')}</span></div></div><p class="easy-note">${ui('Seuranta', 'Uppföljning sedan', 'Coverage from')} ${e(date(data.metadata?.startDate || '2023-04-02'))}. ${ui('Mukana on myös entisiä edustajia. Aineisto päivitetty', 'Även tidigare ledamöter ingår. Materialet uppdaterat', 'Includes former MPs. Data updated')} ${e(date(data.metadata?.generatedAt))}.</p></section><section class="easy-section"><div class="easy-section-head"><div><p class="easy-eyebrow">${ui('Päätösten äärellä', 'Nära besluten', 'Decisions in focus')}</p><h2>${ui('Mistä äänestettiin viimeksi?', 'Vad röstade riksdagen om senast?', 'What were the latest votes about?')}</h2></div><a class="easy-link" data-easy-topic-target="votes" href="${href('votes')}">${ui('Kaikki äänestykset', 'Alla omröstningar', 'All votes')} →</a></div><div class="easy-grid" data-easy-latest></div><p class="easy-note">${ui('JAA tai EI tarkoittaa aina äänestyksen omaa vaihtoehtoa. Äänimäärä ei yksin kerro, hyväksyttiinkö laki.', 'JA och NEJ syftar alltid på omröstningens egna alternativ. Röstetalet visar inte ensamt om en lag godkändes.', 'YES and NO refer to the alternatives in each vote. Vote totals alone do not tell you whether a law passed.')}</p></section><section class="easy-section"><div class="easy-section-head"><h2>${ui('Mitä haluat tietää?', 'Vad vill du veta?', 'What would you like to find out?')}</h2></div><div class="easy-grid">${[
+  const intro = header('overview',
+    ui('Miten eduskunta vaikuttaa arkeesi?', 'Vad gör riksdagen för din vardag?', 'What does Parliament do for your everyday life?'),
+    ui('Eduskunnassa päätetään yhteisistä asioista. Katso, mistä äänestetään, mitä edustajasi sanoo ja mihin rahaa käytetään.',
+      'Riksdagen beslutar om våra gemensamma frågor. Se vad ledamöterna röstar om, vad de säger och hur pengar används.',
+      'Parliament makes decisions that affect us all. See what MPs vote on, what they say and how public money is used.'));
+  root.innerHTML = `<div class="easy-page easy-home">${intro}
+    <div data-home-stories></div>
+    ${homeFollowing(lang)}
+    <section class="easy-section">
+      <div class="easy-section-head"><h2>${ui('Mistä äänestettiin viimeksi?', 'Vad röstade riksdagen om senast?', 'What were the latest votes about?')}</h2>
+        <a class="easy-link" data-easy-topic-target="votes" href="${href('votes')}">${ui('Kaikki äänestykset', 'Alla omröstningar', 'All votes')} →</a>
+      </div>
+      <div class="easy-callout easy-topic-picker">
+        <label class="easy-field"><span>${ui('Mikä aihe kiinnostaa sinua?', 'Vilket ämne intresserar dig?', 'What matters to you?')}</span>
+          <select data-easy-home-topic>${topicOptions().map(([key, text]) => `<option value="${e(key)}"${state.topic === key ? ' selected' : ''}>${e(text)}</option>`).join('')}</select>
+        </label>
+        <div class="easy-choices"><a class="easy-link" data-easy-topic-target="legislation" href="${href('legislation')}">${ui('Seuraa lakiasioita', 'Följ riksdagsärenden', 'Follow proposals')} →</a></div>
+      </div>
+      <div data-easy-latest></div>
+      <p class="easy-note">${ui('JAA ja EI viittaavat kunkin äänestyksen vaihtoehtoihin.', 'JA och NEJ avser alternativen i varje omröstning.', 'YES and NO refer to the alternatives in each vote.')}</p>
+    </section>
+    <section class="easy-section"><div class="easy-section-head"><h2>${ui('Mitä haluat tietää?', 'Vad vill du veta?', 'What would you like to find out?')}</h2></div><div class="easy-grid">${[
     ['members', ui('Mitä oma edustajani tekee?', 'Vad gör min ledamot?', 'What does my MP do?'), ui('Hae edustaja nimellä. Katso hänen äänensä ja puheensa.', 'Sök en ledamot med namn. Se röster och anföranden.', 'Find an MP by name and explore their votes and speeches.')],
     ['speeches', ui('Mistä edustajat puhuvat?', 'Vad talar ledamöterna om?', 'What are MPs talking about?'), ui('Etsi puheita aiheen tai puhujan mukaan.', 'Hitta anföranden enligt ämne eller talare.', 'Find speeches by topic or speaker.')],
     ['budget', ui('Mihin yhteiset rahat menevät?', 'Vart går våra gemensamma pengar?', 'Where does public money go?'), ui('Tutustu valtion rahankäyttöön yksi aihe kerrallaan.', 'Utforska statens utgifter ett område i taget.', 'Explore state spending one area at a time.')],
@@ -162,10 +181,21 @@ function overview(root, view) {
     ['elections/polls', ui('Miten puolueiden kannatus on muuttunut?', 'Hur har partiernas väljarstöd förändrats?', 'How has party support changed?'), ui('Tutki kannatusmittauksia ja kokeile, miten kannatus vaikuttaa vaalipiirien paikkoihin.', 'Utforska opinionsmätningarna och se hur stödet påverkar mandaten i valkretsarna.', 'Explore opinion polls and try how support affects seats in each constituency.')],
     ['programmes', ui('Mitä puolueet lupaavat?', 'Vad lovar partierna?', 'What do the parties promise?'), ui('Lue vuoden 2023 vaalikokoelman ohjelmat. Jokaisen asiakirjan vuosi, kieli ja lähde näkyvät erikseen.', 'Läs programmen i valsamlingen för 2023. År, språk och källa visas för varje dokument.', 'Read the 2023 election collection. Each document shows its year, language and source.')],
     ['parties', ui('Ketkä toimivat yhdessä?', 'Vilka arbetar tillsammans?', 'Who works together?'), ui('Tutustu eduskuntaryhmiin ja niiden edustajiin.', 'Lär känna riksdagsgrupperna och deras ledamöter.', 'Explore parliamentary groups and their MPs.')]
-  ].map(([page, title, text]) => `<article class="easy-card"><h3><a href="${href(page)}"${['speeches', 'legislation'].includes(page) ? ` data-easy-topic-target="${page}"` : ''}>${e(title)}</a></h3><p>${e(text)}</p><a class="easy-link" href="${href(page)}"${['speeches', 'legislation'].includes(page) ? ` data-easy-topic-target="${page}"` : ''}>${ui('Tutustu', 'Utforska', 'Explore')} <span aria-hidden="true">→</span></a></article>`).join('')}</div></section><section class="easy-section"><h2>${ui('Tutki lisää', 'Utforska mer', 'Explore more')}</h2><div class="easy-choices"><a href="${href('sessions')}">${ui('Istunnot', 'Plenum', 'Sessions')} →</a><a href="${href('elections')}">${ui('Vaalit 2023', 'Valet 2023', '2023 election')} →</a><a href="${href('programmes')}">${ui('Puolueohjelmat', 'Partiprogram', 'Party programmes')} →</a><a href="${href('about')}">${ui('Tietoa palvelusta', 'Om tjänsten', 'About this service')} →</a></div></section><p class="easy-note">${ui('Haluatko kaikki taulukot ja hakutyökalut?', 'Vill du se alla tabeller och sökverktyg?', 'Want all tables and search tools?')} ${view.fullButton()}</p></div>`;
+  ].map(([page, title, text]) => `<article class="easy-card"><h3><a href="${href(page)}"${['speeches', 'legislation'].includes(page) ? ` data-easy-topic-target="${page}"` : ''}>${e(title)}</a></h3><p>${e(text)}</p><a class="easy-link" href="${href(page)}"${['speeches', 'legislation'].includes(page) ? ` data-easy-topic-target="${page}"` : ''}>${ui('Tutustu', 'Utforska', 'Explore')} <span aria-hidden="true">→</span></a></article>`).join('')}</div></section><section class="easy-section"><h2>${ui('Tutki lisää', 'Utforska mer', 'Explore more')}</h2><div class="easy-choices"><a href="${href('sessions')}">${ui('Istunnot', 'Plenum', 'Sessions')} →</a><a href="${href('elections')}">${ui('Vaalit 2023', 'Valet 2023', '2023 election')} →</a><a href="${href('programmes')}">${ui('Puolueohjelmat', 'Partiprogram', 'Party programmes')} →</a><a href="${href('about')}">${ui('Tietoa palvelusta', 'Om tjänsten', 'About this service')} →</a></div></section>
+    <section class="easy-section" data-home-data>
+      <h2>${ui('Aineisto ja kattavuus', 'Material och täckning', 'Data and coverage')}</h2>
+      <div class="easy-stats">
+        <div><strong>${number(data.metadata?.counts?.votes ?? data.votes?.length)}</strong><span>${ui('äänestystä', 'omröstningar', 'votes')}</span></div>
+        <div><strong>${number(data.metadata?.counts?.speeches ?? data.speeches?.length)}</strong><span>${ui('puheenvuoroa', 'anföranden', 'speeches')}</span></div>
+        <div><strong>${number(data.metadata?.counts?.members ?? data.members?.length)}</strong><span>${ui('edustajaa aineistossa', 'ledamöter i materialet', 'MPs in the data')}</span></div>
+      </div>
+      <p class="easy-note">${ui('Seuranta', 'Uppföljning sedan', 'Coverage from')} ${e(date(data.metadata?.startDate || '2023-04-02'))}. ${ui('Mukana on myös entisiä edustajia.', 'Även tidigare ledamöter ingår.', 'Includes former MPs.')}</p>
+    </section>
+    <p class="easy-note">${ui('Haluatko kaikki taulukot ja hakutyökalut?', 'Vill du se alla tabeller och sökverktyg?', 'Want all tables and search tools?')} ${view.fullButton()}</p></div>`;
+  root.querySelector('.easy-hero').insertAdjacentHTML('beforeend', homeActions(lang));
   const redraw = () => {
     const latest = newest(data.votes || []).filter(vote => state.topic === 'all' || policyTopicKeys(vote).includes(state.topic)).slice(0, 3);
-    root.querySelector('[data-easy-latest]').innerHTML = latest.length ? latest.map(vote => voteCard(vote)).join('') : view.empty();
+    root.querySelector('[data-easy-latest]').innerHTML = homeVoteCards(latest, lang);
     root.querySelectorAll('[data-easy-topic-target]').forEach(link => {
       link.href = `${href(link.dataset.easyTopicTarget)}?topic=${encodeURIComponent(state.topic)}`;
     });

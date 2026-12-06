@@ -5,13 +5,12 @@ import { createParliamentLoader } from './parliament-data.js';
 import { setupBackToTop } from './back-to-top.js';
 import { updatePageMetadata } from './seo.js';
 import { filterItems, percent, routeFromHash, pageSlice, choiceLabel, formatDate, escapeHTML, localizedSearchFields, memberMatchesQuery, parliamentMatterUrl, isLongSpeech, filterBallots, voteOutcome, filterVotes, filterAndSortMembers, paginationItems, searchSpeeches, voteAlternatives, brandName, decodeSpeechSearchIndex, filterAndSortLegislation, legislationMatterType, legislationStatusTone, legislationPhase, speechParagraphs, filterSpeechesBySpeaker, fetchJSONWithTimeout, policyTopicKeys, policyTopicLabel, policyTopicOptions, committeeOptions } from './app-utils.js';
-let mountResearchControls;
-import { filterResearchSpeeches, matchRanges } from './speech-research.js';
 import { bindExportButtons, exportButtons, safeFilename } from './data-tools.js';
 import { collectionState, applyCollection, facetOptions, mountCollectionTools, preserveFocus, collapseQuickFilters } from './collection-tools.js';
 import { foldControls } from './filter-panels.js';
 import { currentScrollPosition, preservePageScroll, pushRoute, savedScrollPosition, setupPrimaryNavigation, trackScrollHistory } from './navigation.js';
-import { election2027Entry, election2027Nav, election2027Page, electionHref } from './election-navigation.js';
+import { election2027Nav, election2027Page, electionHref } from './election-navigation.js';
+import { homeVoteCards, renderOverview } from './home-overview.js';
 
 const $ = selector => document.querySelector(selector);
 const root = $('#content');
@@ -23,15 +22,15 @@ let routeRenderSequence = 0;
 const isCampaignFinance = route => route.page === 'elections' && /^funding(?:\/|$)/u.test(route.id || '');
 const navigationPage = route => election2027Page(route) ? 'election2027' : isCampaignFinance(route) ? 'campaign-finance' : route.page;
 function loadViewModule(route, view) {
-  if (route.page === 'stories') return import('./bill-stories/reader.js');
+  if (route.page === 'stories') return import('./bill-stories/reader.js?v=novus');
   if (route.page === 'relationships') return import('./relationships-app.js');
   if (route.page === 'following') return import('./following-app.js');
   if (isCampaignFinance(route)) return import('./campaign-finance-app.js');
   if (election2027Page(route) === 'ads') return import('./political-ads-app.js');
-  if (election2027Page(route)) return import('./election-2027-app.js');
-  if (view === 'simple') return import('./simple-mode.js');
+  if (election2027Page(route)) return import('./election-2027-app.js?v=novus');
+  if (view === 'simple') return import('./simple-mode.js?v=novus');
   if (route.page === 'members' && route.id) return import('./member-insights.js');
-  if (route.page === 'speeches') return import('./speech-research-app.js').then(module=>{mountResearchControls=module.mountResearchControls;return module;});
+  if (route.page === 'speeches') return import('./speech-research-app.js?v=novus');
   if (route.page === 'programmes') return import('./programmes-app.js');
   if (['budget', 'elections', 'influence'].includes(route.page)) return import('./civic-apps.js');
   return Promise.resolve(null);
@@ -48,14 +47,18 @@ const speechTextErrors = new Map();
 const loadedSpeechChunks = new Set();
 let lang = ['fi','sv','en'].includes(preferences.get('vahtikissa-lang')) ? preferences.get('vahtikissa-lang') : 'fi';
 const themes = {
+  system: ['', 'Automaattinen (Novus)', 'Automatisk (Novus)', 'Automatic (Novus)'],
+  art: ['◧', 'Novus', 'Novus', 'Novus'],
+  'art-dark': ['◨', 'Novus (tumma)', 'Novus (mörk)', 'Novus (dark)'],
   light: ['☀', 'Vaalea', 'Ljus', 'Light'],
   dark: ['☾', 'Tumma', 'Mörk', 'Dark'],
-  forest: ['♣', 'Metsä', 'Skog', 'Forest'],
   dusk: ['◒', 'Hämärä', 'Skymning', 'Dusk'],
   contrast: ['◐', 'Korkea kontrasti', 'Hög kontrast', 'High contrast']
 };
+const darkColorScheme = matchMedia('(prefers-color-scheme: dark)');
 const savedTheme = preferences.get('vahtikissa-theme');
-let theme = Object.hasOwn(themes, savedTheme) ? savedTheme : 'light';
+let themePreference = savedTheme === 'forest' ? 'art' : Object.hasOwn(themes, savedTheme) ? savedTheme : 'system';
+if (savedTheme === 'forest') preferences.set('vahtikissa-theme', themePreference);
 const state = {
   votes: 1, speeches: 1, legislation: 1, memberVotes: 1, memberSpeeches: 1,
   voteFilters: { query: '', outcome: 'all', type: 'all', stage: 'all', topic: 'all', committee: 'all' },
@@ -169,7 +172,8 @@ function updateRouteContext(route,{announce=true}={}){
   }
   if(['overview','votes','sessions','speeches'].includes(route.page) && !root.querySelector('.load-error,.data-freshness')) {
     const page=root.querySelector('.page,.easy-page'),position=currentScrollPosition();
-    page?.querySelector('.hero,.page-head,.easy-hero')?.insertAdjacentHTML('afterend',snapshotNote(data.metadata,lang));
+    const coverage=page?.querySelector('[data-home-data] h2');
+    (coverage||page?.querySelector('.hero,.page-head,.easy-hero'))?.insertAdjacentHTML('afterend',snapshotNote(data.metadata,lang));
     window.scrollTo({left:position.x,top:position.y,behavior:'instant'});
   }
   if(announce){const status=$('#route-status');status.textContent='';requestAnimationFrame(()=>{status.textContent=ui(label+' avattu',label+' har öppnats',label+' opened')})}
@@ -209,8 +213,9 @@ function applyLocalizedExtras(){
   const select=$('.theme-select'),label=ui('Väriteema','Färgtema','Colour theme');
   select.setAttribute('aria-label',label);
   select.previousElementSibling.textContent=label;
-  for(const option of select.options) option.textContent=ui(...themes[option.value].slice(1));
-  select.title=label+' · '+ui(...themes[theme].slice(1));
+  select.replaceChildren(...Object.entries(themes).map(([id, [, ...names]])=>new Option(ui(...names),id)));
+  select.value=themePreference;
+  select.title=label+' · '+select.selectedOptions[0].textContent;
   $('.footer-data').textContent=ui('Data ja avoimuus','Data och öppenhet','Data and transparency');$('.footer-repository').textContent=ui('Lähdekoodi GitHubissa ↗','Källkod på GitHub ↗','Source code on GitHub ↗');$('.footer-about').textContent=ui('Tietoa palvelusta ja menetelmistä','Om tjänsten och metoderna','About this service and methods');
   const records = $('.footer-records');
   records.textContent = ui('Tietosivut ja lähteet', 'Lagförslag och källor', 'Legislative stories and sources');
@@ -220,9 +225,11 @@ function applyLocalizedExtras(){
 }
 function applyTheme(){
   const html=document.documentElement,select=$('.theme-select');
+  const systemTheme=darkColorScheme.matches?'art-dark':'art';
+  const theme=themePreference==='system'?systemTheme:themePreference;
   html.dataset.theme=theme;
   document.querySelectorAll('.brand-mark img').forEach(logo=>logo.setAttribute('src','assets/cat-logo.svg'+(theme==='contrast'?'#contrast':'')));
-  select.value=theme;
+  select.value=themePreference;
   select.title=select.getAttribute('aria-label')+' · '+select.selectedOptions[0].textContent;
   $('.theme-icon').textContent=themes[theme][0];
   document.querySelector('meta[name="theme-color"]').content=getComputedStyle(html).getPropertyValue('--paper').trim();
@@ -239,7 +246,16 @@ function stats(){const c=data.metadata.counts;return `<div class="stat-strip"><d
 function memberPortrait(m,large=false){return `<img class="member-portrait${large?' member-portrait-large':''}" src="assets/members/${encodeURIComponent(m.id)}.webp" alt="${e(memberName(m))}" width="${large?160:48}" height="${large?235:64}" loading="lazy" decoding="async">`}
 function memberRows(items){return items.map(m=>`<tr><td><div class="member-identity">${memberPortrait(m)}<div><a class="row-link" href="${href('members',m.id)}">${e(memberName(m))}</a><span class="sub"><span class="party-label" data-party="${e(m.party)}">${e(titleFor(m.party))}</span></span></div></div></td><td>${participationMetric(m.stats?.participation??0)}<span class="sub">${m.stats?.votes??0} ${t('recordedVotes')}</span></td><td>${m.stats?.loyalty??0}%</td><td>${m.stats?.speeches??0}</td></tr>`).join('')}
 function programmeEntry(party=''){return `<aside class="programme-entry" aria-label="${ui('Puolueohjelmat · vaalit 2023','Partiprogram · valet 2023','Party platforms · 2023 election')}"><h2><a href="#/programmes${party?'?party='+encodeURIComponent(party):''}">${ui('Mitä puolueet lupaavat?','Vad lovar partierna?','What do the parties promise?')} →</a></h2><p>${ui('Vuoden 2023 eduskuntavaalien ohjelmakokoelma. Mukana on myös vanhempia asiakirjoja: tarkista ohjelman vuosi, kieli ja lähde.','Programsamlingen för riksdagsvalet 2023. Även äldre dokument ingår: kontrollera år, språk och källa.','The 2023 parliamentary election collection includes older documents. Check each document’s year, language and source.')}</p></aside>`}
-function overview(){const latest=data.votes.slice(0,8);return `<div class="page"><section class="hero"><div><div class="eyebrow">${t('parliament')}</div><h1>${t('hero')}</h1><p class="lead">${t('heroLead')}</p></div><div class="hero-side"><strong>${data.metadata.counts.ballots.toLocaleString(lang)}</strong> <span>${t('voteRecords')}</span></div></section>${stats()}${election2027Entry(lang)}${programmeEntry()}<section class="section"><div class="section-head"><h2>${t('latestVotes')}</h2><a href="#/votes">${t('showAll')} →</a></div>${table([t('day'),t('matter'),t('result')],voteRows(latest))}</section></div>`}
+function overview(stories) {
+  const counts=data.metadata.counts;
+  return renderOverview({
+    lang, title:t('hero'), lead:t('heroLead'),
+    story:stories.renderHomeFeaturedStory(lang),
+    votes:homeVoteCards(data.votes.slice(0,8),lang,1),
+    programme:programmeEntry(),
+    sourceSummary:`<p class="home-ballots"><strong>${counts.ballots.toLocaleString(lang)}</strong> ${t('voteRecords')}</p>${stats()}`
+  });
+}
 function voteList(){
   const controls=state.voteFilters, extra=toolState('votes','date','desc'), config=voteTools(data.votes);
   const stages=[...new Map(data.votes.filter(v=>v.stage).map(v=>[v.stage,(lang==='sv'&&v.stageSv)||v.stage])).entries()].sort((a,b)=>a[1].localeCompare(b[1],lang));
@@ -366,7 +382,7 @@ function bindSpeechToggles(repaint){
     }
   });
 }
-function speeches(targetId=null,{scrollToTarget=true}={}){
+function speeches(targetId,{scrollToTarget,mountResearchControls,filterResearchSpeeches,matchRanges}){
   const params=new URLSearchParams(targetId?'':location.hash.split('?')[1]||'');
   const researchSettings={lang,mode:['contains','word','phrase'].includes(params.get('match'))?params.get('match'):'contains',scope:params.get('scope')==='text'?'text':'all',exclude:params.get('exclude')||''};
   let indexedTexts;
@@ -487,14 +503,14 @@ function decorateTableCollection(key,items,config,rows,exportRows,filename,limit
   mountCollectionTools(holder,key,extra,config,lang,redraw);bindExportButtons(root,key,()=>exportRows(limit?filtered.slice(0,limit):filtered),filename);redraw();
 }
 function decorateOverviewVotes(current){
-  const key='overview-votes',tableWrap=root.querySelector('.table-wrap');
-  const state=toolState(key,'date','desc'),holder=document.createElement('div'),status=document.createElement('p'),list=document.createElement('div');
+  const key='overview-votes',list=document.createElement('div');
+  const state=toolState(key,'date','desc'),holder=document.createElement('div'),status=document.createElement('p');
   let shown=data.votes.slice(0,8),loading=false;
   status.className='filter-summary';status.setAttribute('role','status');
-  status.textContent=`${shown.length} / ${data.metadata.counts.votes} ${label('tulosta','resultat')}`;
-  tableWrap.before(holder,status,list);list.append(tableWrap);
+  root.querySelector('[data-home-vote-tools]').append(holder);
   const panel=foldControls(holder,lang,{key:`collection-${key}`,sort:true,state});
-  panel.insertAdjacentHTML('afterend',`<div class="data-actions">${exportButtons(key,lang)}</div>`);
+  panel.insertAdjacentHTML('beforeend',`<div class="data-actions">${exportButtons(key,lang)}</div>`);
+  panel.append(status,list);
   bindExportButtons(root,key,()=>voteExportRows(shown),'vahtikissa-uusimmat-aanestykset');
   const loadFilters=async()=>{
     if(loading||holder.querySelector('[data-collection]'))return;
@@ -510,7 +526,7 @@ function decorateOverviewVotes(current){
       const redraw=()=>{
         const filtered=applyCollection(votes,state,config,lang);
         shown=filtered.slice(0,8);
-        status.textContent=`${shown.length} / ${filtered.length} ${label('tulosta','resultat')}`;
+        status.textContent=`${shown.length} / ${filtered.length} ${ui('tulosta','resultat','results')}`;
         list.innerHTML=shown.length?table([t('day'),t('matter'),t('result')],voteRows(shown)):`<div class="empty">${t('noData')}</div>`;
       };
       holder.replaceChildren();
@@ -523,7 +539,7 @@ function decorateOverviewVotes(current){
     }finally{loading=false;holder.removeAttribute('aria-busy')}
   };
   panel.addEventListener('toggle',()=>{if(panel.open)loadFilters()});
-  if(panel.open||parliamentLoader.routeReady({page:'votes'},'full'))loadFilters();
+  if(panel.open)loadFilters();
 }
 function decorateCards(page){
   const target=root.querySelector('.cards');if(!target)return;
@@ -547,7 +563,7 @@ function render(position){
     parliamentLoader.loadRoute(r,view),loadViewModule(r,view),
     ['votes','legislation','programmes','following'].includes(r.page)?loadAIInsights():null,
     r.page==='members'&&r.id?import('./following-controls.js'):null,
-    r.page==='overview'?import('./bill-stories/reader.js'):null
+    r.page==='overview'?import('./bill-stories/home.js'):null
   ]);
   if(!current())return;
   data=routeData;
@@ -614,15 +630,18 @@ function render(position){
   };
   if(readingView==='simple'){
     const pending=viewModule.renderSimple(root,{data,lang,route:r,loadSpeechTexts,speechTexts,titleFor});
-    homeStories?.mountHomeStoryTray(root,lang);
+    if(homeStories) {
+      root.querySelector('[data-home-stories]')?.insertAdjacentHTML('beforebegin',homeStories.renderHomeFeaturedStory(lang));
+      homeStories.mountHomeStoryTray(root,lang);
+    }
     if(previousView!==undefined&&previousView!==routeKey)root.focus({preventScroll:true});
     const finish=()=>{if(current()){decorateAI(root,{route:r,data,lang,rerender:render});followingControls?.decorateMemberFollowing(root,{route:r,data,lang});decorateRelationshipsEntry(r);mountFinance();mountVoteReference();updateRouteContext(r)}};
     if(pending?.then)return await pending.finally(finish);
     finish();return;
   }
   let html,pending=null;
-  if(r.page==='overview')html=overview();else if(r.page==='votes')html=r.id?voteDetail(r.id):null;else if(r.page==='members')html=members(r.id,viewModule);else if(r.page==='parties')html=parties(r.id);else if(r.page==='speeches')html=null;else if(r.page==='legislation')html=legislation(r.id);else if(r.page==='sessions')html=sessions(r.id);else if(r.page==='programmes')html=null;else if(r.page==='budget')html=null;else if(r.page==='elections')html=null;else if(r.page==='influence')html=null;else if(r.page==='about')html=about();else html=notFound();
-  if(r.page==='votes'&&!r.id)voteList();else if(r.page==='speeches')speeches(r.id,{scrollToTarget:position===undefined&&previousView!==routeKey});else if(r.page==='programmes')pending=viewModule.renderProgrammes(root,lang,e);else if(r.page==='budget')pending=viewModule.renderBudget(root,lang,r.id,e);else if(r.page==='elections')pending=viewModule.renderElections(root,lang,e,data.members);else if(r.page==='influence')pending=viewModule.renderInfluence(root,lang,e,data.members,r.id);else if(typeof html==='string')root.innerHTML=html;
+  if(r.page==='overview')html=overview(homeStories);else if(r.page==='votes')html=r.id?voteDetail(r.id):null;else if(r.page==='members')html=members(r.id,viewModule);else if(r.page==='parties')html=parties(r.id);else if(r.page==='speeches')html=null;else if(r.page==='legislation')html=legislation(r.id);else if(r.page==='sessions')html=sessions(r.id);else if(r.page==='programmes')html=null;else if(r.page==='budget')html=null;else if(r.page==='elections')html=null;else if(r.page==='influence')html=null;else if(r.page==='about')html=about();else html=notFound();
+  if(r.page==='votes'&&!r.id)voteList();else if(r.page==='speeches')speeches(r.id,{...viewModule,scrollToTarget:position===undefined&&previousView!==routeKey});else if(r.page==='programmes')pending=viewModule.renderProgrammes(root,lang,e);else if(r.page==='budget')pending=viewModule.renderBudget(root,lang,r.id,e);else if(r.page==='elections')pending=viewModule.renderElections(root,lang,e,data.members);else if(r.page==='influence')pending=viewModule.renderInfluence(root,lang,e,data.members,r.id);else if(typeof html==='string')root.innerHTML=html;
   homeStories?.mountHomeStoryTray(root,lang);
   if(r.page==='votes'&&r.id&&data.votes.some(vote=>vote.id===r.id))bindVoteFilters(r.id);
   if(r.page==='legislation'&&r.id){const item=data.legislation.find(matter=>matter.id===r.id);if(item)decorateLegislationDetail(item)}
@@ -646,7 +665,7 @@ document.addEventListener('click',event=>{
   const link=event.target.closest('a[href^="#/"]');
   if(!link||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return;
   event.preventDefault();
-  if(pushRoute(link.getAttribute('href')))render(link.closest('.home-story-tray')?{x:0,y:0}:undefined);
+  if(pushRoute(link.getAttribute('href')))render(link.closest('.home-story-tray,.home-featured-story')?{x:0,y:0}:undefined);
   if(data||link.closest('#main-navigation'))root.focus({preventScroll:true});
 });
 function setupSearch(onOpen=()=>{}){
@@ -722,7 +741,8 @@ function setup(){
   $('.view-toggle').onclick=()=>{closeSearch();closeMenu();setReadingView(readingView==='simple'?'full':'simple')};
   root.addEventListener('click',event=>{if(event.target.closest('[data-full-view]')){closeSearch();closeMenu();setReadingView('full');root.focus({preventScroll:true})}});
   $('.language-select').onchange=event=>{lang=event.target.value;preferences.set('vahtikissa-lang',lang);applyChrome();applyViewChrome();applyLocalizedExtras();closeSearch();closeMenu();if(lastLoadError)loadError(lastLoadError);else render()};
-  $('.theme-select').onchange=event=>{theme=event.target.value;preferences.set('vahtikissa-theme',theme);applyTheme()};
+  $('.theme-select').onchange=event=>{themePreference=event.target.value;preferences.set('vahtikissa-theme',themePreference);applyTheme()};
+  darkColorScheme.addEventListener('change',()=>{if(themePreference==='system')applyTheme()});
   const restoreRoute=()=>{
     closeMenu();
     const sameView=root.dataset.view===readingMode(location.search,readingView);

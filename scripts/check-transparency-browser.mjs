@@ -98,7 +98,7 @@ try {
   await page.locator('[data-sna-fullscreen]').click(); await page.waitForFunction(() => document.fullscreenElement === null);
   await page.locator('[data-sna-metric]').selectOption('pagerank'); assert.equal((await json()).metric, 'pagerank');
   await page.locator('[data-sna-hull]').selectOption('party');
-  for (const theme of ['light', 'dark', 'forest', 'dusk', 'contrast']) {
+  for (const theme of ['light', 'dark', 'art', 'dusk', 'contrast']) {
     await page.locator('.theme-select').selectOption(theme); await page.waitForTimeout(100);
     const svg = (await download('svg')).toString();
     assert.ok(svg.includes('<svg') && svg.includes('<line') && svg.includes('<text'));
