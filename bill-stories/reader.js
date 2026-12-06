@@ -2,6 +2,9 @@ import { escapeHTML as e } from '../app-utils.js';
 import { stories, structure } from './structure.js';
 import { icon, storyLabels, storyPath, storyTray } from './home.js';
 
+// Older app shells may still load the homepage tray through the reader.
+export { mountHomeStoryTray } from './home.js';
+
 const content = {
   fi: () => import('./content-fi.js'),
   sv: () => import('./content-sv.js'),

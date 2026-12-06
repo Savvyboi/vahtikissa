@@ -1,5 +1,11 @@
-import { choiceLabel, escapeHTML as e, formatDate, shortParliamentTitle } from './app-utils.js';
+import { choiceLabel, escapeHTML as e, formatDate } from './app-utils.js';
 import { electionHref } from './election-navigation.js';
+
+export function shortParliamentTitle(value, lang) {
+  const title = String(value || '').replace(/^Hallituksen esitys eduskunnalle\s+/iu, '')
+    .replace(/^Regeringens proposition till riksdagen med förslag till\s+/iu, '');
+  return title ? title[0].toLocaleUpperCase(lang) + title.slice(1) : '';
+}
 
 const languageIndex = { fi: 0, sv: 1, en: 2 };
 const local = (lang, fi, sv, en) => [fi, sv, en][languageIndex[lang] ?? 0];

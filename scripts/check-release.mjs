@@ -29,11 +29,12 @@ try {
   const themeSelect=page.locator('.theme-select');
   const activeTheme=()=>page.locator('html').getAttribute('data-theme');
   await page.emulateMedia({colorScheme:'dark'});
+  const appURL=target=>target.pathname==='/app.js';
   const blockApp=route=>route.abort();
-  await page.route('**/app.js',blockApp);
+  await page.route(appURL,blockApp);
   await page.goto(url);
   assert.equal(await activeTheme(),'art-dark','Novus follows the device before the app loads');
-  await page.unroute('**/app.js',blockApp);
+  await page.unroute(appURL,blockApp);
   await visit('overview');
   assert.equal(await themeSelect.inputValue(),'system');
   assert.equal(await activeTheme(),'art-dark');

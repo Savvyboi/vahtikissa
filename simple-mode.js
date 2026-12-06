@@ -1,7 +1,7 @@
 import { aiTagBadges, filterAIItems } from './ai-insights-app.js';
 import { foldFilterToolbars } from './filter-panels.js';
-import { escapeHTML as e, formatDate, policyTopicKeys, policyTopicOptions, voteOutcome, voteAlternatives, choiceLabel, legislationStatusTone, speechParagraphs, parliamentMatterUrl, shortParliamentTitle } from './app-utils.js';
-import { homeActions, homeFollowing, homeVoteCards } from './home-overview.js';
+import { escapeHTML as e, formatDate, policyTopicKeys, policyTopicOptions, voteOutcome, voteAlternatives, choiceLabel, legislationStatusTone, speechParagraphs, parliamentMatterUrl } from './app-utils.js';
+import { homeActions, homeFollowing, homeVoteCards, shortParliamentTitle } from './home-overview.js';
 
 const states = new Map();
 const indexes = new WeakMap();
