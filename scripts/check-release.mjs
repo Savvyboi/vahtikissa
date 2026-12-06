@@ -26,6 +26,38 @@ try {
     assert.deepEqual(violations,[],label);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,label+' overflow');
   };
+  const themeSelect=page.locator('.theme-select');
+  const activeTheme=()=>page.locator('html').getAttribute('data-theme');
+  await page.emulateMedia({colorScheme:'dark'});
+  const blockApp=route=>route.abort();
+  await page.route('**/app.js',blockApp);
+  await page.goto(url);
+  assert.equal(await activeTheme(),'art-dark','Novus follows the device before the app loads');
+  await page.unroute('**/app.js',blockApp);
+  await visit('overview');
+  assert.equal(await themeSelect.inputValue(),'system');
+  assert.equal(await activeTheme(),'art-dark');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('vahtikissa-theme')),null,'The default does not store a fixed theme');
+  await page.emulateMedia({colorScheme:'light'});
+  await page.waitForFunction(()=>document.documentElement.dataset.theme==='art');
+  await audit('Light Novus system default');
+  await themeSelect.selectOption('light');
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.reload();
+  await ready();
+  assert.equal(await activeTheme(),'light','An explicit choice survives both a device change and reload');
+  await themeSelect.selectOption('system');
+  assert.equal(await activeTheme(),'art-dark','Selecting Automatic restores device matching');
+  await page.reload();
+  await ready();
+  assert.equal(await themeSelect.inputValue(),'system','Selecting Automatic survives reload');
+  await audit('Dark Novus system default');
+  await page.evaluate(()=>localStorage.setItem('vahtikissa-theme','invalid-theme'));
+  await page.reload();
+  await ready();
+  assert.equal(await themeSelect.inputValue(),'system','Unknown stored themes fall back to Automatic');
+  await page.emulateMedia({colorScheme:'light'});
+  await page.waitForFunction(()=>document.documentElement.dataset.theme==='art');
   const routes=['overview','votes','members','parties','sessions','speeches','legislation','budget','elections','influence','programmes',`members/${data.members[0].id}`,`sessions/${data.sessions[0].id}`,`parties/${data.parties[0].code}`];
   for(const view of ['full','simple']) {
     for(const route of routes) {
@@ -69,7 +101,7 @@ try {
     await summary.click();await search.fill('');
     assert.equal(await search.inputValue(),'');
     await summary.click();
-    for(const theme of ['light','dark','contrast']) {
+    for(const theme of ['art','art-dark','light','dark','contrast']) {
       await page.locator('.theme-select').selectOption(theme);
       await audit(`${view} / collapsed / ${theme}`);
       await summary.click();await audit(`${view} / expanded / ${theme}`);await summary.click();
@@ -97,7 +129,7 @@ try {
     await page.locator('.brand').first().click();await ready();assert.equal(await page.locator('main').getAttribute('data-route'),'#/overview');
   }
   for(const blocked of ['read','write']) {
-    const blockedContext=await browser.newContext();
+    const blockedContext=await browser.newContext({colorScheme:'dark'});
     await blockedContext.addInitScript(mode=>{
       if(mode==='read')Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError');}});
       else Storage.prototype.setItem=function(){throw new DOMException('Full','QuotaExceededError');};
@@ -105,6 +137,7 @@ try {
     const blockedPage=await blockedContext.newPage();
     blockedPage.on('pageerror',error=>errors.push(error.message));
     await blockedPage.goto(`${url}/?view=full#/votes`);await blockedPage.locator('main[aria-busy="false"] h1').waitFor();
+    assert.equal(await blockedPage.locator('html').getAttribute('data-theme'),'art-dark','The Novus default works with blocked storage');
     await blockedPage.locator('.language-select').selectOption('sv');await blockedPage.locator('.theme-select').selectOption('dark');
     await blockedPage.locator('.view-toggle').click();
     await blockedPage.waitForFunction(()=>document.querySelector('main')?.dataset.view==='simple'&&document.querySelector('main')?.getAttribute('aria-busy')==='false');

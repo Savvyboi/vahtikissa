@@ -47,16 +47,18 @@ const speechTextErrors = new Map();
 const loadedSpeechChunks = new Set();
 let lang = ['fi','sv','en'].includes(preferences.get('vahtikissa-lang')) ? preferences.get('vahtikissa-lang') : 'fi';
 const themes = {
+  system: ['', 'Automaattinen (Novus)', 'Automatisk (Novus)', 'Automatic (Novus)'],
+  art: ['◧', 'Novus', 'Novus', 'Novus'],
+  'art-dark': ['◨', 'Novus (tumma)', 'Novus (mörk)', 'Novus (dark)'],
   light: ['☀', 'Vaalea', 'Ljus', 'Light'],
   dark: ['☾', 'Tumma', 'Mörk', 'Dark'],
-  art: ['◧', 'Taide', 'Konst', 'Art'],
-  'art-dark': ['◨', 'Taide (tumma)', 'Konst (mörk)', 'Art (dark)'],
   dusk: ['◒', 'Hämärä', 'Skymning', 'Dusk'],
   contrast: ['◐', 'Korkea kontrasti', 'Hög kontrast', 'High contrast']
 };
+const darkColorScheme = matchMedia('(prefers-color-scheme: dark)');
 const savedTheme = preferences.get('vahtikissa-theme');
-let theme = savedTheme === 'forest' ? 'art' : Object.hasOwn(themes, savedTheme) ? savedTheme : 'light';
-if (savedTheme === 'forest') preferences.set('vahtikissa-theme', theme);
+let themePreference = savedTheme === 'forest' ? 'art' : Object.hasOwn(themes, savedTheme) ? savedTheme : 'system';
+if (savedTheme === 'forest') preferences.set('vahtikissa-theme', themePreference);
 const state = {
   votes: 1, speeches: 1, legislation: 1, memberVotes: 1, memberSpeeches: 1,
   voteFilters: { query: '', outcome: 'all', type: 'all', stage: 'all', topic: 'all', committee: 'all' },
@@ -212,7 +214,7 @@ function applyLocalizedExtras(){
   select.setAttribute('aria-label',label);
   select.previousElementSibling.textContent=label;
   for(const option of select.options) option.textContent=ui(...themes[option.value].slice(1));
-  select.title=label+' · '+ui(...themes[theme].slice(1));
+  select.title=label+' · '+ui(...themes[themePreference].slice(1));
   $('.footer-data').textContent=ui('Data ja avoimuus','Data och öppenhet','Data and transparency');$('.footer-repository').textContent=ui('Lähdekoodi GitHubissa ↗','Källkod på GitHub ↗','Source code on GitHub ↗');$('.footer-about').textContent=ui('Tietoa palvelusta ja menetelmistä','Om tjänsten och metoderna','About this service and methods');
   const records = $('.footer-records');
   records.textContent = ui('Tietosivut ja lähteet', 'Lagförslag och källor', 'Legislative stories and sources');
@@ -222,9 +224,11 @@ function applyLocalizedExtras(){
 }
 function applyTheme(){
   const html=document.documentElement,select=$('.theme-select');
+  const systemTheme=darkColorScheme.matches?'art-dark':'art';
+  const theme=themePreference==='system'?systemTheme:themePreference;
   html.dataset.theme=theme;
   document.querySelectorAll('.brand-mark img').forEach(logo=>logo.setAttribute('src','assets/cat-logo.svg'+(theme==='contrast'?'#contrast':'')));
-  select.value=theme;
+  select.value=themePreference;
   select.title=select.getAttribute('aria-label')+' · '+select.selectedOptions[0].textContent;
   $('.theme-icon').textContent=themes[theme][0];
   document.querySelector('meta[name="theme-color"]').content=getComputedStyle(html).getPropertyValue('--paper').trim();
@@ -736,7 +740,8 @@ function setup(){
   $('.view-toggle').onclick=()=>{closeSearch();closeMenu();setReadingView(readingView==='simple'?'full':'simple')};
   root.addEventListener('click',event=>{if(event.target.closest('[data-full-view]')){closeSearch();closeMenu();setReadingView('full');root.focus({preventScroll:true})}});
   $('.language-select').onchange=event=>{lang=event.target.value;preferences.set('vahtikissa-lang',lang);applyChrome();applyViewChrome();applyLocalizedExtras();closeSearch();closeMenu();if(lastLoadError)loadError(lastLoadError);else render()};
-  $('.theme-select').onchange=event=>{theme=event.target.value;preferences.set('vahtikissa-theme',theme);applyTheme()};
+  $('.theme-select').onchange=event=>{themePreference=event.target.value;preferences.set('vahtikissa-theme',themePreference);applyTheme()};
+  darkColorScheme.addEventListener('change',()=>{if(themePreference==='system')applyTheme()});
   const restoreRoute=()=>{
     closeMenu();
     const sameView=root.dataset.view===readingMode(location.search,readingView);

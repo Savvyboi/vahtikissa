@@ -22,7 +22,7 @@ try {
   browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}) });
   await mkdir(new URL('../.hermes-tmp.performance/', import.meta.url), { recursive: true });
   for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
-    const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport, reducedMotion: 'reduce', colorScheme: 'light' });
     const page = await context.newPage(), requests = [], errors = [];
     page.on('request', request => requests.push(new URL(request.url()).pathname));
     page.on('pageerror', error => errors.push(error.message));
@@ -46,7 +46,8 @@ try {
       assert.ok(metrics.dataBytes < 70_000, `Both home views have a 70 KB data budget: ${metrics.dataBytes}`);
       assert.ok(requests.includes('/data/parliament/overview.json'));
       assert.ok(!requests.includes('/data/parliament/core.json'), 'Home must keep the full vote index lazy');
-      assert.ok(!requests.some(path => path.endsWith('/barlow-condensed-700.woff2')), 'Art’s display font stays lazy in the light theme');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'art', 'Novus is the light system default');
+      assert.ok(await page.evaluate(async () => (await document.fonts.load('700 36px "Barlow Condensed"', 'Vahtikissa')).some(face => face.status === 'loaded')), 'The default Novus display font loads');
       assert.ok(!requests.some(path => /parliament\.json|speech-search|speech-texts|\/parliament\/(speeches|member-|vote-)/.test(path)), 'The home page must not request complete or scoped detail collections');
       if (view === 'full') {
         assert.ok(metrics.scriptBytes < 230000, `Detailed home JavaScript budget: ${metrics.scriptBytes}`);
@@ -87,7 +88,7 @@ try {
       await page.waitForFunction(() => scrollY === 0);
       await arrow.waitFor({ state: 'hidden' });
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.locator('.theme-select').selectOption('light');
+      await page.locator('.theme-select').selectOption('system');
       await page.locator('.language-select').selectOption('fi');
       if (view === 'simple') {
         const topic = 'agriculture';
@@ -168,7 +169,7 @@ try {
   assert.equal(await homepage.evaluate(() => localStorage.getItem('vahtikissa-theme')), 'art');
   assert.equal(await homepage.locator('#main-navigation').evaluate(node => getComputedStyle(node).position), 'sticky');
   const font = await homepage.evaluate(async () => (await document.fonts.load('700 36px "Barlow Condensed"', 'Vahtikissa')).some(face => face.status === 'loaded'));
-  assert.ok(font, 'Art uses its bundled display font');
+  assert.ok(font, 'Novus uses its bundled display font');
   const themeSelect = homepage.locator('.theme-select');
   const hero = homepage.locator('.home-hero');
   const artwork = () => hero.evaluate(node => getComputedStyle(node, '::after').backgroundImage);
@@ -176,10 +177,10 @@ try {
   await themeSelect.selectOption('art-dark');
   await homepage.reload();
   await editorialHome.waitFor();
-  assert.equal(await themeSelect.inputValue(), 'art-dark', 'Dark Art persists on reload');
+  assert.equal(await themeSelect.inputValue(), 'art-dark', 'Dark Novus persists on reload');
   assert.equal(await homepage.locator('html').evaluate(node => getComputedStyle(node).colorScheme), 'dark');
   assert.match(await hero.locator('h1').evaluate(node => getComputedStyle(node).fontFamily), /Barlow Condensed/);
-  assert.notEqual(await artwork(), lightArtwork, 'Dark Art has its own composition');
+  assert.notEqual(await artwork(), lightArtwork, 'Dark Novus has its own composition');
   await homepage.emulateMedia({ media: 'print' });
   assert.equal(await homepage.locator('html').evaluate(node => getComputedStyle(node).colorScheme), 'light');
   assert.equal(await hero.evaluate(node => getComputedStyle(node, '::after').display), 'none');
@@ -188,7 +189,7 @@ try {
   assert.notEqual(await hero.evaluate(node => getComputedStyle(node).color),
     await hero.evaluate(node => getComputedStyle(node).backgroundColor), 'The browser controls text and surface colors');
   await homepage.emulateMedia({ forcedColors: 'none' });
-  for (const [language, label] of [['sv', 'Konst (mörk)'], ['en', 'Art (dark)'], ['fi', 'Taide (tumma)']]) {
+  for (const [language, label] of [['sv', 'Novus (mörk)'], ['en', 'Novus (dark)'], ['fi', 'Novus (tumma)']]) {
     await homepage.locator('.language-select').selectOption(language);
     assert.equal(await themeSelect.locator('option:checked').textContent(), label);
   }
