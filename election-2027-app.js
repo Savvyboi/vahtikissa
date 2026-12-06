@@ -319,7 +319,7 @@ function mountPolls(host, snapshot, ui) {
     const style = getComputedStyle(host);
     const line = style.getPropertyValue('--line').trim() || '#d9d5cc';
     const code = partySelect.value;
-    const dark = document.documentElement.dataset.theme === 'dark';
+    const dark = style.colorScheme === 'dark';
     const parties = (code === 'all' ? MODEL_PARTIES : [byCode[code]]).map(party => ({
       ...party, color: dark ? `color-mix(in srgb, ${party.color} 70%, white)` : party.color
     }));

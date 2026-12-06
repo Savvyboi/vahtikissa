@@ -82,7 +82,7 @@ try {
     document.body.append(probes);
   }, parties);
   const minimums = {};
-  for (const theme of ['light', 'dark', 'contrast']) {
+  for (const theme of ['light', 'dark', 'art-dark', 'contrast']) {
     await page.locator('.theme-select').selectOption(theme);
     const results = await page.locator('#party-contrast-probes .speech-party').evaluateAll(badges => {
       const luminance = color => {

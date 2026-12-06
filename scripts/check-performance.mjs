@@ -73,7 +73,7 @@ try {
         assert.equal(await page.locator('main').evaluate(element => element === document.activeElement), true, 'Keyboard focus returns to the content');
         await arrow.waitFor({ state: 'hidden' });
       }
-      for (const theme of ['light', 'dark', 'art', 'contrast']) {
+      for (const theme of ['light', 'dark', 'art', 'art-dark', 'contrast']) {
         await page.locator('.theme-select').selectOption(theme);
         await page.evaluate(() => window.scrollTo({ top: 650, behavior: 'instant' }));
         await arrow.waitFor({ state: 'visible' });
@@ -169,6 +169,29 @@ try {
   assert.equal(await homepage.locator('#main-navigation').evaluate(node => getComputedStyle(node).position), 'sticky');
   const font = await homepage.evaluate(async () => (await document.fonts.load('700 36px "Barlow Condensed"', 'Vahtikissa')).some(face => face.status === 'loaded'));
   assert.ok(font, 'Art uses its bundled display font');
+  const themeSelect = homepage.locator('.theme-select');
+  const hero = homepage.locator('.home-hero');
+  const artwork = () => hero.evaluate(node => getComputedStyle(node, '::after').backgroundImage);
+  const lightArtwork = await artwork();
+  await themeSelect.selectOption('art-dark');
+  await homepage.reload();
+  await editorialHome.waitFor();
+  assert.equal(await themeSelect.inputValue(), 'art-dark', 'Dark Art persists on reload');
+  assert.equal(await homepage.locator('html').evaluate(node => getComputedStyle(node).colorScheme), 'dark');
+  assert.match(await hero.locator('h1').evaluate(node => getComputedStyle(node).fontFamily), /Barlow Condensed/);
+  assert.notEqual(await artwork(), lightArtwork, 'Dark Art has its own composition');
+  await homepage.emulateMedia({ media: 'print' });
+  assert.equal(await homepage.locator('html').evaluate(node => getComputedStyle(node).colorScheme), 'light');
+  assert.equal(await hero.evaluate(node => getComputedStyle(node, '::after').display), 'none');
+  await homepage.emulateMedia({ media: 'screen', forcedColors: 'active' });
+  assert.equal(await hero.evaluate(node => getComputedStyle(node, '::after').display), 'none');
+  assert.notEqual(await hero.evaluate(node => getComputedStyle(node).color),
+    await hero.evaluate(node => getComputedStyle(node).backgroundColor), 'The browser controls text and surface colors');
+  await homepage.emulateMedia({ forcedColors: 'none' });
+  for (const [language, label] of [['sv', 'Konst (mörk)'], ['en', 'Art (dark)'], ['fi', 'Taide (tumma)']]) {
+    await homepage.locator('.language-select').selectOption(language);
+    assert.equal(await themeSelect.locator('option:checked').textContent(), label);
+  }
   for (const legacyLayout of ['editorial', 'decisions', 'briefing']) {
     await homepage.goto(url + '/?view=full#/overview?layout=' + legacyLayout);
     await editorialHome.waitFor();

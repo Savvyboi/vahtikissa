@@ -109,7 +109,7 @@ export async function checkSimpleMode(browser,url){
       await page.locator('.language-select').selectOption(language);
       for(const route of routes){await navigate(route);await audit(language+' / simple / desktop / '+route)}
     }
-    for(const theme of ['dark','contrast']){
+    for(const theme of ['dark','art-dark','contrast']){
       await page.locator('.theme-select').selectOption(theme);
       for(const route of ['overview','votes','budget','influence',detail]){await navigate(route);await audit(theme+' / simple / '+route)}
     }

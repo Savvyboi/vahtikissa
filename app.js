@@ -50,6 +50,7 @@ const themes = {
   light: ['☀', 'Vaalea', 'Ljus', 'Light'],
   dark: ['☾', 'Tumma', 'Mörk', 'Dark'],
   art: ['◧', 'Taide', 'Konst', 'Art'],
+  'art-dark': ['◨', 'Taide (tumma)', 'Konst (mörk)', 'Art (dark)'],
   dusk: ['◒', 'Hämärä', 'Skymning', 'Dusk'],
   contrast: ['◐', 'Korkea kontrasti', 'Hög kontrast', 'High contrast']
 };
