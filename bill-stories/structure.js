@@ -1,42 +1,7 @@
 import { currentStories, currentStructure } from './current-stories.js';
+import { previousStories } from './catalogue.js';
 
-export const stories = [
-  ...currentStories,
-  {
-    "id": "sports",
-    "proposal": "HE 65/2026 vp",
-    "cover": "insurance",
-    "names": ["Eläketurva", "Idrotts\u00adpensioner", "Sports pensions"],
-    "frames": [
-      "intro",
-      "outcome",
-      "requests",
-      "deadline",
-      "versions",
-      "reasons",
-      "disclosures"
-    ]
-  },
-  {
-    "id": "gambling",
-    "proposal": "HE 16/2025 vp",
-    "cover": "lottery",
-    "names": ["Rahapelit", "Penningspel", "Gambling reform"],
-    "news": [
-      ["Yle", "2025-12-20", "https://yle.fi/a/74-20200811",
-        ["Rahapelilaki ja SM-liigan Veikkaus-sopimus", "Penningspelslagen och ligans avtal med Veikkaus", "Gambling Act and the hockey league’s Veikkaus deal"]]
-    ],
-    "frames": [
-      "intro",
-      "outcome",
-      "requests",
-      "versions",
-      "pool-betting",
-      "register",
-      "disclosures"
-    ]
-  }
-];
+export const stories = [...currentStories, ...previousStories];
 
 export const structure = {
   ...currentStructure,

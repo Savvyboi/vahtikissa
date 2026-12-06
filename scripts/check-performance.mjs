@@ -49,7 +49,7 @@ try {
       assert.ok(!requests.some(path => /parliament\.json|speech-search|speech-texts|\/parliament\/(speeches|member-|vote-)/.test(path)), 'The home page must not request complete or scoped detail collections');
       if (view === 'full') {
         assert.ok(metrics.scriptBytes < 230000, `Detailed home JavaScript budget: ${metrics.scriptBytes}`);
-        assert.ok(!requests.some(path => /\/(simple-mode|simple-civic|civic-apps|programmes-app|member-insights)\.js$/.test(path)), 'Page-specific modules must remain lazy');
+        assert.ok(!requests.some(path => /\/(simple-mode|simple-civic|civic-apps|programmes-app|member-insights|speech-research|reader|current-stories)\.js$/.test(path)), 'Page-specific modules must remain lazy');
       }
       assert.ok(!requests.some(path => /\/(simple-civic|member-insights|campaign-finance-app)\.js$/.test(path)), 'Both home views defer modules for civic and member pages');
       console.log(JSON.stringify({ viewport: viewport.width, view, ...metrics }));
@@ -72,7 +72,7 @@ try {
         assert.equal(await page.locator('main').evaluate(element => element === document.activeElement), true, 'Keyboard focus returns to the content');
         await arrow.waitFor({ state: 'hidden' });
       }
-      for (const theme of ['light', 'dark', 'contrast']) {
+      for (const theme of ['light', 'dark', 'art', 'contrast']) {
         await page.locator('.theme-select').selectOption(theme);
         await page.evaluate(() => window.scrollTo({ top: 650, behavior: 'instant' }));
         await arrow.waitFor({ state: 'visible' });
@@ -94,7 +94,9 @@ try {
           .filter(vote => policyTopicKeys(vote).includes(topic)).slice(0, 3)
           .map(vote => '#/votes/' + encodeURIComponent(vote.id));
         await page.locator('[data-easy-home-topic]').selectOption(topic);
-        assert.deepEqual(await page.locator('[data-easy-latest] h3 a').evaluateAll(links => links.map(link => link.getAttribute('href'))), expected);
+        const links = await page.locator('[data-easy-latest] a[href^="#/votes/"]')
+          .evaluateAll(items => items.map(link => link.getAttribute('href')));
+        assert.deepEqual([...links].sort(), [...expected].sort(), 'Grouped topic previews retain every recent vote link');
         assert.ok(!requests.includes('/data/parliament/core.json'), 'Changing the home topic must stay local');
       }
     }
@@ -135,5 +137,30 @@ try {
   await recovery.locator('main[aria-busy="false"] .voter-list').waitFor();
   assert.equal(await recovery.locator('.load-error').count(), 0, 'Failed detail requests can retry');
   await recoveryContext.close();
+
+  const layoutContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const homepage = await layoutContext.newPage();
+  await homepage.addInitScript(() => {
+    if (!localStorage.getItem('vahtikissa-theme')) localStorage.setItem('vahtikissa-theme', 'forest');
+  });
+  await homepage.goto(url + '/?view=full#/overview');
+  await homepage.locator('.home-page[data-home-layout="editorial"]').waitFor();
+  assert.equal(await homepage.locator('.theme-select').inputValue(), 'art');
+  assert.equal(await homepage.evaluate(() => localStorage.getItem('vahtikissa-theme')), 'art');
+  assert.equal(await homepage.locator('#main-navigation').evaluate(node => getComputedStyle(node).position), 'sticky');
+  for (const layout of ['decisions', 'briefing']) {
+    await homepage.locator(`[data-home-layout-link][href$="=${layout}"]`).click();
+    await homepage.locator(`.home-page[data-home-layout="${layout}"]`).waitFor();
+    assert.equal(await homepage.locator('.home-vote').first().locator('.home-vote-totals dd').count(), 4);
+    await homepage.waitForFunction(() => document.activeElement?.hasAttribute('data-home-layout-link'));
+  }
+  await homepage.goBack();
+  await homepage.locator('.home-page[data-home-layout="decisions"]').waitFor();
+  await homepage.setViewportSize({ width: 320, height: 844 });
+  assert.equal(await homepage.evaluate(() => document.documentElement.scrollWidth), 320);
+  assert.equal(await homepage.locator('#main-navigation').isVisible(), false);
+  await homepage.locator('.menu-button').click();
+  assert.equal(await homepage.locator('#main-navigation').isVisible(), true);
+  await layoutContext.close();
   console.log('Desktop/mobile payload budgets, scoped details, arrow labels, keyboard focus, reduced motion and theme accessibility passed.');
 } finally { await browser?.close(); server?.kill(); }

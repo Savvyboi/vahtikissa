@@ -19,8 +19,9 @@ try {
   if (!ready) throw new Error('Following browser test server did not become ready');
 } catch (error) { server.kill(); throw error; }
 const readJSON = async name => JSON.parse(await readFile(new URL('../data/' + name, import.meta.url), 'utf8'));
-const [originalCore, originalMember, legislation, programmes, partyVotes] = await Promise.all([
-  readJSON('parliament/core.json'), readJSON('parliament/member-0.json'), readJSON('parliament/legislation.json'), readJSON('programmes.json'), readJSON('parliament/party-votes.json')
+const [originalCore, originalMember, originalVote, legislation, programmes, partyVotes] = await Promise.all([
+  readJSON('parliament/core.json'), readJSON('parliament/member-0.json'), readJSON('parliament/vote-0.json'),
+  readJSON('parliament/legislation.json'), readJSON('programmes.json'), readJSON('parliament/party-votes.json')
 ]);
 const mp = originalCore.members[0], mpId = String(mp.id), tagId = 'following-browser-theme';
 const tag = { id: tagId, label: { fi: 'Seurannan testiteema', sv: 'Testtema för följning', en: 'Following test theme' }, quote: 'Browser verification fixture', promise: false };
@@ -57,6 +58,9 @@ function snapshot(generation) {
 
 async function fixtures(page, state) {
   await page.route('**/data/parliament/core.json*', route => route.fulfill({ json: snapshot(state.generation).core }));
+  await page.route('**/data/parliament/vote-0.json*', route => route.fulfill({
+    json: { ...originalVote, snapshot: snapshot(state.generation).core.metadata.generatedAt }
+  }));
   await page.route('**/data/parliament/member-0.json*', async route => {
     if (state.memberGate) await state.memberGate;
     return state.memberFailure ? route.abort() : route.fulfill({ json: snapshot(state.generation).member });
@@ -207,7 +211,7 @@ try {
     assert.equal(await page.locator('[data-follow-new]').count(), newCount, 'Reading-mode rerender preserves the visit baseline');
     await page.locator('.view-toggle').click(); await followingReady(page);
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-    for (const theme of ['light', 'dark', 'contrast']) {
+    for (const theme of ['light', 'dark', 'art', 'contrast']) {
       await page.locator('.theme-select').selectOption(theme);
       const violations = await page.evaluate(async () => (await axe.run(document.querySelector('#content'), { rules: { region: { enabled: false } } })).violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) })));
       assert.deepEqual(violations, [], view + ' / ' + theme + ': accessible Following controls and feed');
@@ -239,6 +243,14 @@ try {
     assert.equal(await page.locator('[data-follow-member="' + mpId + '"]').getAttribute('aria-pressed'), 'true');
     await page.locator('[data-follow-member="' + mpId + '"]').click();
     assert.equal(await page.locator('[data-follow-member="' + mpId + '"]').getAttribute('aria-pressed'), 'false');
+    await routeTo(page, '#/votes/' + encodeURIComponent(originalCore.votes[0].id));
+    const topicFollow = page.locator('.ai-topic-follow [data-ai-follow="' + tagId + '"]');
+    assert.equal(await topicFollow.getAttribute('aria-pressed'), 'true');
+    await topicFollow.click();
+    assert.equal(await topicFollow.getAttribute('aria-pressed'), 'false');
+    assert.deepEqual((await selections(page)).tags, []);
+    await topicFollow.click();
+    assert.equal(await topicFollow.getAttribute('aria-pressed'), 'true');
     await routeTo(page, '#/votes');
     await page.locator('.ai-monitor > summary').click();
     await page.locator('.ai-theme-list > details > summary').first().click();
@@ -251,7 +263,7 @@ try {
     assert.deepEqual(errors, []);
     await context.close();
     await checkManualRefresh(browser, view);
-    console.log('Following browser interactions passed: ' + view + ', FI/SV/EN, three themes, 320/390px, import/export, backfills, partial failure and frozen visit baselines.');
+    console.log('Following browser interactions passed: ' + view + ', FI/SV/EN, four themes, 320/390px, vote-topic controls, import/export, backfills, partial failure and frozen visit baselines.');
   }
 
   for (const failure of ['denied', 'full', 'corrupt']) {

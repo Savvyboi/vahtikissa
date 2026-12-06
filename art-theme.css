@@ -1,0 +1,74 @@
+html[data-theme="art"] {
+  color-scheme: light;
+  --paper: #f0e7d9;
+  --white: #fffaf1;
+  --surface-subtle: #f7ede0;
+  --ink: #231b25;
+  --muted: #564650;
+  --line: #b7a89d;
+  --control-line: #756168;
+  --blue: #273987;
+  --light-blue: #e4e6f4;
+  --radius: 3px;
+  --shadow: 0 1px 3px #21182b1a;
+  --art-clay: #872d3b;
+  --art-cobalt: #293a83;
+  --art-ochre: #e3aa52;
+  --art-linen: #f7dfb3;
+  --home-hero-background: var(--art-clay);
+  --home-hero-ink: #fff9ee;
+}
+
+html[data-theme="art"] .site-header {
+  border-bottom-width: 3px;
+  border-image: linear-gradient(90deg, var(--art-cobalt) 72%, var(--art-ochre) 72% 73%, var(--art-clay) 73%) 1;
+}
+
+html[data-theme="art"] #main-navigation {
+  background-color: var(--white);
+}
+
+html[data-theme="art"] .home-hero,
+html[data-theme="art"] .easy-hero-home {
+  position: relative;
+  border-inline-start: .45rem solid var(--art-ochre);
+}
+
+html[data-theme="art"] .home-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 8px;
+  pointer-events: none;
+  background: var(--art-cobalt);
+}
+
+html[data-theme="art"] .home-hero > div { position: relative; z-index: 1; }
+
+html[data-theme="art"] .member-cover-banner {
+  background: linear-gradient(90deg, var(--art-cobalt) 0 65%, var(--art-ochre) 65% 66%, var(--art-clay) 66% 91%, var(--art-linen) 91% 92%, var(--art-clay) 92%);
+}
+
+html[data-theme="art"] :is(.page-head, .easy-hero, .home-data, .home-following) {
+  border-inline-start: .26rem solid var(--art-clay);
+  padding-inline-start: clamp(.85rem, 2vw, 1.4rem);
+}
+
+html[data-theme="art"] .home-election { border-inline-start-color: var(--art-cobalt); }
+html[data-theme="art"] .easy-hero-home { border-inline-start-color: var(--art-ochre); }
+
+@media (min-width: 920px) {
+  html[data-theme="art"] .home-hero > div { max-width: 76%; }
+  html[data-theme="art"] .home-hero::after {
+    width: 21%;
+    background: linear-gradient(90deg, var(--art-clay) 0 18%, var(--art-linen) 18% 22%, var(--art-cobalt) 22% 81%, var(--art-ochre) 81% 85%, var(--art-cobalt) 85%);
+  }
+  html[data-theme="art"] [data-home-layout="briefing"] .home-hero::after {
+    background: linear-gradient(90deg, var(--art-cobalt) 0 53%, var(--art-ochre) 53% 58%, var(--art-clay) 58%);
+  }
+}
+
+@media (forced-colors: active), print {
+  html[data-theme="art"] .home-hero::after { display: none; }
+  html[data-theme="art"] .site-header { border-image: none; }
+}

@@ -21,7 +21,7 @@ export function decorateMemberFollowing(root, { route, data, lang }) {
   section.className = 'member-following';
   const selected = followingStore.selections().members.includes(String(member.id));
   section.innerHTML = `<div class="following-actions"><button type="button" data-follow-member="${e(member.id)}" aria-pressed="${selected}">${memberButtonText(lang, selected)}</button><a href="#/following">${L(lang, 'Seuratut', 'Följer', 'Following')} →</a></div><p>${browserNote(lang)}</p><p data-follow-status role="status"></p>`;
-  (page.querySelector('.page-head,.easy-hero') || page.firstElementChild)?.after(section);
+  (page.querySelector('.member-identity,.page-head,.easy-hero') || page.firstElementChild)?.after(section);
   const button = section.querySelector('button'), status = section.querySelector('[data-follow-status]');
   if (followingStore.status().error) status.textContent = storageFailure(lang);
   button.onclick = () => {

@@ -1,5 +1,6 @@
 import { escapeHTML as e } from '../app-utils.js';
 import { stories, structure } from './structure.js';
+import { icon, storyLabels, storyPath, storyTray } from './home.js';
 
 const content = {
   fi: () => import('./content-fi.js'),
@@ -9,7 +10,7 @@ const content = {
 
 const chrome = {
   fi: {
-    title: 'Lait lyhyesti', choose: 'Valitse juttu', chapters: 'Jutun osat',
+    chapters: 'Jutun osat',
     stage: 'Jutun sisältö', back: 'Takaisin', next: 'Seuraava', nextBill: 'Seuraava juttu',
     more: 'Lue lisää', less: 'Näytä vähemmän', sources: 'Lähteet', terms: 'Sanasto ja lyhenteet',
     docket: 'Avaa lakiasian tiedot', frame: 'Osa',
@@ -17,7 +18,7 @@ const chrome = {
     news: 'Uutisjutut'
   },
   sv: {
-    title: 'Lagar i korthet', choose: 'Välj ett lagärende', chapters: 'Avsnitt',
+    chapters: 'Avsnitt',
     stage: 'Berättelsens innehåll', back: 'Tillbaka', next: 'Nästa', nextBill: 'Nästa lag',
     more: 'Läs mer', less: 'Visa mindre', sources: 'Källor', terms: 'Ordlista och förkortningar',
     docket: 'Öppna lagärendet', frame: 'Avsnitt',
@@ -25,7 +26,7 @@ const chrome = {
     news: 'Nyhetsartiklar'
   },
   en: {
-    title: 'Bills in brief', choose: 'Choose a bill', chapters: 'Story frames',
+    chapters: 'Story frames',
     stage: 'Story content', back: 'Back', next: 'Next', nextBill: 'Next bill',
     more: 'Read more', less: 'Read less', sources: 'Sources', terms: 'Terms and abbreviations',
     docket: 'Open the bill record', frame: 'Frame',
@@ -34,32 +35,7 @@ const chrome = {
   }
 };
 
-const storyPath = (story, frame = story.frames[0]) => `#/stories/${story.id}/${frame}`;
 const proposalLabel = (story, lang) => lang === 'sv' ? story.proposal.replace('HE ', 'RP ').replace(' vp', ' rd') : story.proposal;
-
-function icon(name) {
-  if (name === 'waves' || name === 'border') return `<span class="icon topic-mark ${name}-mark" aria-hidden="true"></span>`;
-  return name === 'lottery'
-    ? '<span class="icon lottery-mark" aria-hidden="true"></span>'
-    : `<svg class="icon" aria-hidden="true"><use href="./bill-stories/icons.svg#icon-${e(name)}"></use></svg>`;
-}
-
-function storyTray(lang, selectedStory) {
-  const language = ['fi', 'sv', 'en'].indexOf(lang);
-  return `<nav class="case-list" aria-label="${e(chrome[lang].choose)}">${stories.map(story => `
-    <a class="story-choice" data-topic="${e(story.id)}" href="${storyPath(story)}"${story === selectedStory ? ' aria-current="location"' : ''}>
-      <span class="story-ring" aria-hidden="true"><span class="story-cover">${icon(story.cover)}</span></span>
-      <span class="story-name">${e(story.names[language])}</span>
-    </a>`).join('')}</nav>`;
-}
-
-export function mountHomeStoryTray(root, lang) {
-  root.querySelector('.hero, .easy-hero')?.insertAdjacentHTML('afterend', `
-    <section class="bill-stories home-story-tray" aria-labelledby="home-stories-title">
-      <h2 id="home-stories-title">${e(chrome[lang].title)}</h2>
-      ${storyTray(lang)}
-    </section>`);
-}
 
 const caption = value => value ? `<figcaption class="chart-label">${e(value)}</figcaption>` : '';
 const time = (date, label) => `<time datetime="${e(date)}">${e(label)}</time>`;
@@ -162,7 +138,7 @@ export async function renderBillStories(root, { lang, route, current, navigate, 
     <section class="bill-stories" aria-labelledby="bill-stories-title">
       <div class="story-layout">
         <header class="story-picker">
-          <h1 id="bill-stories-title">${e(ui.title)}</h1>
+          <h1 id="bill-stories-title">${e(storyLabels[lang].title)}</h1>
           ${storyTray(lang, story)}
           ${docketLink('docket-desktop')}
         </header>

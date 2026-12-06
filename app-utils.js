@@ -314,6 +314,12 @@ export function formatDate(value, locale = 'fi-FI') {
   }).format(date);
 }
 
+export function shortParliamentTitle(value, lang) {
+  const title = String(value || '').replace(/^Hallituksen esitys eduskunnalle\s+/iu, '')
+    .replace(/^Regeringens proposition till riksdagen med förslag till\s+/iu, '');
+  return title ? title[0].toLocaleUpperCase(lang) + title.slice(1) : '';
+}
+
 export async function fetchJSONWithTimeout(url, { timeout = 10000, fetchImpl = globalThis.fetch, cache = 'default' } = {}) {
   if (typeof fetchImpl !== 'function') throw new TypeError('Fetch is not available');
   const controller = new AbortController();
