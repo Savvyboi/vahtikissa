@@ -1,8 +1,8 @@
 import { escapeHTML as e, localized } from './app-utils.js';
-import { MODEL_PARTIES } from './election-simulator.js';
+import { MODEL_PARTIES } from './election-simulator.js?v=2';
 
 const ALAND = '050000';
-const parties = MODEL_PARTIES.filter(party => party.code !== 'other');
+const namedParties = MODEL_PARTIES.filter(party => party.code !== 'other');
 // Spread the larger cards into the sea and eastern margin where the boundaries are narrow.
 const markers = {
   '010000': [343, 647, true], '020000': [196, 700, true], '030000': [90, 629, true],
@@ -13,7 +13,7 @@ const markers = {
 const words = {
   title: ["Vaalipiirit kartalla","Valkretsar på kartan","Constituency map"],
   dotLegend: ['Piste merkitsee paikkaa. Numero kertoo vaalipiirin paikkamäärän.', 'En punkt motsvarar ett mandat. Siffran anger valkretsens mandat.', 'Each dot is a seat. The number gives the district total.'],
-  winnerMode: ["Suurin puolue","Största parti","Largest party"],
+  winnerMode: ["Suurin nimetty puolue","Största namngivna parti","Largest named party"],
   seatCount: ['paikkaa', 'mandat', 'seats'],
   alandName: ["Ahvenanmaa","Åland","Åland"],
   sourceLabel: ["Vaalipiirien rajat","Valkretsgränser","Constituency boundaries"],
@@ -36,7 +36,7 @@ function safeSource(value) {
 
 function seatMarker(district, scale) {
   const votes = district?.parties;
-  const colors = votes ? parties.flatMap(party => Array(votes[party.code]).fill(party.color)) : ['#517285'];
+  const colors = votes ? MODEL_PARTIES.flatMap(party => Array(votes[party.code]).fill(party.color)) : ['#517285'];
   const columns = Math.min(7, Math.ceil(Math.sqrt(colors.length)));
   const rows = Math.ceil(colors.length / columns);
   const step = 10 * scale;
@@ -93,7 +93,8 @@ export function mountElectionDistrictMap(host, snapshot, { lang, fmt, districtNa
     for (const region of regions) {
       const code = region.dataset.eMapDistrict;
       const district = districts.get(code);
-      const winner = district && [...parties].sort((a, b) => district.votes[b.code] - district.votes[a.code])[0];
+      const winner = district && namedParties.filter(party => district.votes[party.code] > 0)
+        .sort((a, b) => district.votes[b.code] - district.votes[a.code])[0];
       if (winner) leaders.add(winner.code);
       const tooltip = winner && localized(winner.name, lang);
       const label = `${names.get(code)} · ${fmt.number(district?.seats ?? 1)} ${seatCount}${tooltip ? ` · ${tooltip}` : ''}`;
@@ -109,7 +110,7 @@ export function mountElectionDistrictMap(host, snapshot, { lang, fmt, districtNa
       group.innerHTML = `<title>${e(label)}</title>${seatMarker(district, 1.5 * scale)}`;
       group.classList.toggle('e-map-marker-selected', code === selected);
     });
-    legend.innerHTML = `<strong>${e(winnerMode)}</strong>` + parties.filter(party => leaders.has(party.code)).map(party =>
+    legend.innerHTML = `<strong>${e(winnerMode)}</strong>` + namedParties.filter(party => leaders.has(party.code)).map(party =>
       `<span><i class="e-map-swatch" style="--e-map-party:${e(party.color)}"></i>${e(localized(party.name, lang))}</span>`
     ).join('');
   }

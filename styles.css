@@ -559,6 +559,31 @@ html :is(input:not([type="checkbox"],[type="radio"],[type="range"]),select,.sear
   cursor: pointer;
 }
 
+@media (forced-colors: none) {
+  @supports (clip-path: path(evenodd, "M0 0H1V1Z")) {
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 0;
+      background: var(--blue);
+      clip-path: path(evenodd, "M2 5Q2 2 5 4L12 10Q18 8 24 10L31 4Q34 2 34 5L34 21Q34 33 18 34Q2 33 2 21Z M9 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z M23 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z M15 25H21L18 28Z M4 22L10 24L9.5 25.5L4 24Z M32 22L26 24L26.5 25.5L32 24Z");
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .spinner {
+    border-color: GrayText;
+    border-top-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}
+
 @media (max-width: 700px) {
   .about-project-grid { grid-template-columns: minmax(0, 1fr); }
 }

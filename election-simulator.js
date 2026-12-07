@@ -1,4 +1,4 @@
-export const MODEL_VERSION = 'fi-parliament-1';
+export const MODEL_VERSION = 'fi-parliament-2';
 
 export const MODEL_PARTIES = [
   { code: '03', name: { fi: 'Kokoomus', sv: 'Samlingspartiet', en: 'National Coalition Party' }, color: '#245b87' },
@@ -14,7 +14,8 @@ export const MODEL_PARTIES = [
 ];
 
 const PARTY_CODES = MODEL_PARTIES.map(party => party.code);
-const LIST_CODES = PARTY_CODES.filter(code => code !== 'other');
+const NAMED_CODES = PARTY_CODES.filter(code => code !== 'other');
+export const modeledPartyCode = code => NAMED_CODES.includes(code) ? code : 'other';
 const ALAND_CODE = '050000';
 const ALAND_SEATS = 1;
 
@@ -48,8 +49,8 @@ function readPercentages(shares) {
     values[code] = value;
   }
   const total = Object.values(values).reduce((sum, value) => sum + value, 0);
-  if (!LIST_CODES.some(code => values[code] / total > 0)) {
-    throw new RangeError('At least one named party must have positive support.');
+  if (total === 0) {
+    throw new RangeError('At least one group must have positive support.');
   }
   return Object.fromEntries(PARTY_CODES.map(code => [code, 100 * (values[code] / total)]));
 }
@@ -69,9 +70,6 @@ export function rebalanceShares(shares, code, percentage) {
       : remaining / remainingCodes.length;
   }
   percentages[code] = percentage;
-  if (!LIST_CODES.some(partyCode => percentages[partyCode] > 0)) {
-    throw new RangeError('At least one named party must have positive support.');
-  }
   return percentages;
 }
 
@@ -89,6 +87,7 @@ function readDistricts(election) {
       code: district.code,
       name: { ...district.name, en: DISTRICT_NAMES_EN[district.code] },
       votes: emptyPartyValues(),
+      otherLists: new Map(),
       totalVotes: 0
     });
   }
@@ -101,9 +100,13 @@ function readDistricts(election) {
     if (!district || !Number.isSafeInteger(result.votes) || result.votes < 0) {
       throw new RangeError(`Invalid vote count or constituency: ${result.locationCode}.`);
     }
-    const code = LIST_CODES.includes(result.partyCode) ? result.partyCode : 'other';
+    const code = modeledPartyCode(result.partyCode);
     district.votes[code] += result.votes;
     district.totalVotes += result.votes;
+    if (code === 'other') {
+      const listCode = String(result.partyCode);
+      district.otherLists.set(listCode, (district.otherLists.get(listCode) ?? 0) + result.votes);
+    }
   }
   for (const district of districts.values()) {
     if (!Number.isSafeInteger(district.totalVotes) || district.totalVotes < 1) {
@@ -177,20 +180,27 @@ function compareQuotients(a, b) {
 function allocateDistrict(district, seatCount) {
   const parties = emptyPartyValues();
   const claims = [];
-  for (const code of LIST_CODES) {
-    const votes = district.votes[code];
+  const votesByList = new Map(NAMED_CODES.map(code => [code, district.votes[code]]));
+  const previousOtherVotes = [...district.otherLists.values()].reduce((sum, votes) => sum + votes, 0);
+  if (previousOtherVotes > 0) {
+    const scale = district.votes.other / previousOtherVotes;
+    for (const [code, votes] of district.otherLists) votesByList.set(code, votes * scale);
+  } else {
+    votesByList.set('other', district.votes.other);
+  }
+  for (const [code, votes] of votesByList) {
     if (votes <= 0) continue;
     for (let divisor = 1; divisor <= seatCount + 1; divisor += 1) {
       claims.push({ code, votes, divisor, quotient: votes / divisor });
     }
   }
   if (claims.length < seatCount) {
-    throw new RangeError(`At least one named party must have positive votes in constituency ${district.code}.`);
+    throw new RangeError(`At least one list must have positive votes in constituency ${district.code}.`);
   }
   // The actual election draws lots on equal quotients. A stable code order makes
   // tied scenarios repeatable across clients and shared links.
-  claims.sort((a, b) => compareQuotients(a, b) || Number(a.code) - Number(b.code));
-  for (const claim of claims.slice(0, seatCount)) parties[claim.code] += 1;
+  claims.sort((a, b) => compareQuotients(a, b) || Number(a.code) - Number(b.code) || a.code.localeCompare(b.code, 'en'));
+  for (const claim of claims.slice(0, seatCount)) parties[modeledPartyCode(claim.code)] += 1;
   const last = claims[seatCount - 1] ?? null;
   const next = claims[seatCount] ?? null;
   return {
@@ -198,8 +208,8 @@ function allocateDistrict(district, seatCount) {
     name: district.name,
     seats: seatCount,
     parties,
-    last,
-    next,
+    last: last && { ...last, code: modeledPartyCode(last.code) },
+    next: next && { ...next, code: modeledPartyCode(next.code) },
     cutoffTie: Boolean(last && next && compareQuotients(last, next) === 0),
     votes: district.votes,
     shares: voteShares(district.votes, district.totalVotes)
@@ -221,7 +231,7 @@ export function simulateElection(election, shares, { year = 2027, districtShares
   const seats = emptyPartyValues();
   const districts = districtVotes.map(district => allocateDistrict(district, seatCounts[district.code]));
   for (const district of districts) {
-    for (const code of LIST_CODES) seats[code] += district.parties[code];
+    for (const code of PARTY_CODES) seats[code] += district.parties[code];
   }
   const totalSeats = districts.reduce((sum, district) => sum + district.seats, ALAND_SEATS);
   return { totalSeats, seats, districts, shares: voteShares(partyTotals(districtVotes), voteTotal(districtVotes)), alandSeats: ALAND_SEATS };

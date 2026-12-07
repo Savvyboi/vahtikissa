@@ -27,7 +27,7 @@ function loadViewModule(route, view) {
   if (route.page === 'following') return import('./following-app.js');
   if (isCampaignFinance(route)) return import('./campaign-finance-app.js');
   if (election2027Page(route) === 'ads') return import('./political-ads-app.js');
-  if (election2027Page(route)) return import('./election-2027-app.js?v=novus');
+  if (election2027Page(route)) return import('./election-2027-app.js?v=2');
   if (view === 'simple') return import('./simple-mode.js?v=novus');
   if (route.page === 'about') return import('./about-project.js');
   if (route.page === 'members' && route.id) return import('./member-insights.js');

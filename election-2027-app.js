@@ -1,7 +1,7 @@
 import { escapeHTML as e, fetchJSONWithTimeout, localized } from './app-utils.js';
 import { election2027Nav, rememberElectionScenario } from './election-navigation.js';
-import { mountElectionDistrictMap } from './election-district-map.js';
-import { MODEL_PARTIES, MODEL_VERSION, electionBaseline, rebalanceShares, simulateElection } from './election-simulator.js';
+import { mountElectionDistrictMap } from './election-district-map.js?v=2';
+import { MODEL_PARTIES, MODEL_VERSION, electionBaseline, modeledPartyCode, rebalanceShares, simulateElection } from './election-simulator.js?v=2';
 
 const words = {
   polls: ['Puoluekannatus', 'Partistöd', 'Opinion polls'],
@@ -55,7 +55,7 @@ const words = {
   resetShort: ['Palauta', 'Återställ', 'Reset'],
   total: ['Yhteensä', 'Totalt', 'Total'],
   inputNote: ['Muut osuudet muuttuvat samassa suhteessa.', 'Övriga andelar justeras proportionellt.', 'The other shares adjust proportionally.'],
-  invalidShare: ['Anna luku väliltä 0–100, enintään kaksi desimaalia. Vähintään yhdellä nimetyllä puolueella on oltava kannatusta.', 'Ange ett tal mellan 0 och 100 med högst två decimaler. Minst ett namngivet parti måste ha stöd.', 'Enter a number from 0 to 100 with up to two decimal places. At least one named party must have support.'],
+  invalidShare: ['Anna luku väliltä 0–100, enintään kaksi desimaalia.', 'Ange ett tal mellan 0 och 100 med högst två decimaler.', 'Enter a number from 0 to 100 with up to two decimal places.'],
   resultHeading: ['Paikkajako', 'Mandatfördelning', 'Seat allocation'],
   parliament: ['Eduskunta', 'Riksdagen', 'Parliament'],
   details: ['Näytä paikkavertailu', 'Visa mandatjämförelsen', 'Show seat comparison'],
@@ -90,7 +90,8 @@ const words = {
   badSaved: ['Kaikkia jaetun skenaarion lukuja ei voitu avata.', 'Alla värden i det delade scenariot kunde inte öppnas.', 'Some values from the shared scenario could not be opened.'],
   methodHeading: ['Miten simulaatio toimii?', 'Hur fungerar simuleringen?', 'How the scenario is calculated'],
   methodModel: ['Malli jakaa valtakunnallisen kannatuksen vaalipiireihin vuoden 2023 alueellisen kannatuksen ja äänimäärien pohjalta. Vaalipiirien kannatus on mallinnettu oletus.', 'Modellen fördelar det nationella stödet över valkretsarna utifrån det regionala stödet och antalet röster 2023. Stödet per valkrets är ett modellantagande.', 'The model distributes nationwide shares across constituencies using the 2023 geography of party support and turnout. Constituency shares are model estimates.'],
-  methodSeats: ['Paikat jaetaan d’Hondtin menetelmällä Manner-Suomen vaalipiireissä. Ahvenanmaan yksi paikka käsitellään erikseen. Muut on usean ryhmän yhteinen kannatusluku, joten sille ei jaeta paikkoja.', 'Mandaten fördelas med d’Hondts metod i fastlandets valkretsar. Ålands enda mandat hanteras separat. Övriga är en sammanslagen kategori och tilldelas inga mandat.', 'Mainland seats are allocated by constituency using D’Hondt. Åland’s single seat is handled separately. Other combines several groups, so it is ineligible for seats.'],
+  methodSeats: ['Paikat jaetaan d’Hondtin menetelmällä Manner-Suomen vaalipiireissä. Ahvenanmaan yksi paikka käsitellään erikseen.', 'Mandaten fördelas med d’Hondts metod i fastlandets valkretsar. Ålands enda mandat hanteras separat.', 'Mainland seats are allocated by constituency using D’Hondt. Åland’s single seat is handled separately.'],
+  methodOther: ['Muut-ryhmän kannatus jaetaan vaalipiirissä pienempien listojen kesken niiden vuoden 2023 ääniosuuksien suhteessa. Niiden saamat paikat lasketaan yhteen. Jos vaalipiirissä ei ollut näiden listojen ääniä vuonna 2023, malli käsittelee Muut-ryhmää yhtenä listana.', 'Stödet för Övriga fördelas inom varje valkrets mellan de mindre listorna i proportion till deras röstandelar 2023. Deras mandat räknas ihop. I en valkrets där sådana listor saknade röster 2023 behandlar modellen Övriga som en lista.', 'Within each constituency, Other’s support is split among smaller lists in proportion to their 2023 votes. The seats they win are shown together. Where those lists had no votes in 2023, the model treats Other as one list.'],
   methodLimits: ['Paikkajako lasketaan puolueille. Malli olettaa, että nimetyt puolueet asettavat omat ehdokaslistansa kaikissa Manner-Suomen vaalipiireissä.', 'Mandatfördelningen räknas per parti. Modellen antar att de namngivna partierna ställer upp med egna listor i fastlandets alla valkretsar.', 'The model allocates seats to parties and assumes each named party runs its own list in every mainland constituency.'],
   rulesLink: ['Vaalipiirien paikat 2027', 'Mandat per valkrets 2027', '2027 seats by constituency'],
   modelVersion: ['Malliversio', 'Modellversion', 'Model version']
@@ -108,7 +109,7 @@ const partyChairs = {
   '04': [772, 'Antti Kaikkonen'], '05': [1411, 'Sofia Virta'], '06': [1485, 'Minja Koskela'],
   '07': [1306, 'Anders Adlercreutz'], '08': [778, 'Sari Essayah'], '09': [1328, 'Harry Harkimo']
 };
-const parliamentOrder = ['06', '05', '01', '04', '07', '08', '03', '09', '02', 'aland'];
+const parliamentOrder = ['06', '05', '01', '04', '07', '08', '03', '09', '02', 'other', 'aland'];
 const parliamentPositions = [24, 29, 33, 36, 38, 40].flatMap((seats, row) =>
   Array.from({ length: seats }, (_, index) => {
     const angle = Math.PI * index / (seats - 1);
@@ -387,17 +388,21 @@ function parseShareList(value) {
   const shares = entries.map(value => value.trim() ? Number(value) : NaN);
   if (shares.some(value => !Number.isFinite(value) || value < 0 || value > 100)) return null;
   if (Math.abs(shares.reduce((sum, value) => sum + value, 0) - 100) > 1e-6) return null;
-  const result = Object.fromEntries(MODEL_PARTIES.map(({ code }, index) => [code, shares[index]]));
-  return namedParties.some(({ code }) => result[code] > 0) ? result : null;
+  return Object.fromEntries(MODEL_PARTIES.map(({ code }, index) => [code, shares[index]]));
+}
+
+function supportsScenarioModel(params) {
+  const version = params.get('model');
+  return version === MODEL_VERSION || version === 'fi-parliament-1';
 }
 
 function parseSharedShares(params, key = 'shares') {
-  return params.get('model') === MODEL_VERSION ? parseShareList(params.get(key)) : null;
+  return supportsScenarioModel(params) ? parseShareList(params.get(key)) : null;
 }
 
 function parseDistrictShares(params) {
   if (!params.has('districtShares')) return {};
-  if (params.get('model') !== MODEL_VERSION) return null;
+  if (!supportsScenarioModel(params)) return null;
   const districts = {};
   for (const entry of params.get('districtShares').split(';')) {
     const [code, values, extra] = entry.split(':');
@@ -413,15 +418,17 @@ function districtName(district, lang) {
 }
 
 function officialComparison(election) {
+  const districts = election.districts.map(({ code }) => {
+    const candidates = election.candidates.filter(candidate => candidate.districtCode === code);
+    const last = [...candidates].sort((a, b) => a.comparison - b.comparison)[0];
+    const parties = Object.fromEntries(MODEL_PARTIES.map(party => [party.code, 0]));
+    for (const candidate of candidates) parties[modeledPartyCode(candidate.partyCode)] += 1;
+    return { code, parties, seats: candidates.length, last: last ? { code: modeledPartyCode(last.partyCode), quotient: last.comparison } : null };
+  });
+  const mainland = districts.filter(district => district.code !== '050000');
   return {
-    seats: Object.fromEntries(election.parties.map(party => [party.code, party.seats])),
-    districts: election.districts.map(({ code }) => {
-      const candidates = election.candidates.filter(candidate => candidate.districtCode === code);
-      const last = [...candidates].sort((a, b) => a.comparison - b.comparison)[0];
-      const parties = Object.fromEntries(namedParties.map(party =>
-        [party.code, candidates.filter(candidate => candidate.partyCode === party.code).length]));
-      return { code, parties, seats: candidates.length, last: last ? { code: byCode[last.partyCode] ? last.partyCode : 'other', quotient: last.comparison } : null };
-    }),
+    seats: Object.fromEntries(MODEL_PARTIES.map(({ code }) => [code, mainland.reduce((sum, district) => sum + district.parties[code], 0)])),
+    districts,
     totalSeats: election.summary.seats
   };
 }
@@ -444,20 +451,19 @@ function paintParliament(result, shares, ui) {
     </li>`;
   }).join('')}
     <li><span>${t('aland')}</span><span>—</span><strong>${fmt.number(result.alandSeats)}</strong></li>
-    <li><span>${e(partyText('other', lang))}</span><span>${fmt.percent(shares.other)}</span><strong>0</strong></li>
+    <li data-e27-score="other">${partyLabel('other', lang)}<span>${fmt.percent(shares.other)}</span><strong>${fmt.number(result.seats.other)}</strong></li>
   </ul>`;
 }
 
 function paintResult(result, comparison, shares, ui) {
   const { t, fmt, lang } = ui;
-  const rows = [...namedParties].sort((a, b) => result.seats[b.code] - result.seats[a.code]);
+  const rows = [...MODEL_PARTIES].sort((a, b) => result.seats[b.code] - result.seats[a.code]);
   return `<table class="e27-table e27-seat-table" aria-label="${t('resultHeading')}">
     <thead><tr><th scope="col">${t('party')}</th><th scope="col">${t('share')}</th><th scope="col">${t('seats')}</th><th scope="col">${t('comparisonSeats')}</th><th scope="col">${t('seatDifference')}</th></tr></thead>
     <tbody>${rows.map(({ code }) => {
     const reference = comparison.seats[code] ?? 0;
     return `<tr><th scope="row">${partyLabel(code, lang, true)}</th><td>${fmt.percent(shares[code])}</td><td><strong>${fmt.number(result.seats[code])}</strong></td><td>${fmt.number(reference)}</td><td>${fmt.signed(result.seats[code] - reference)}</td></tr>`;
   }).join('')}
-      <tr><th scope="row">${e(partyText('other', lang))}</th><td>${fmt.percent(shares.other)}</td><td>0</td><td>0</td><td>0</td></tr>
       <tr><th scope="row">${t('aland')}</th><td>—</td><td><strong>${fmt.number(result.alandSeats)}</strong></td><td>1</td><td>0</td></tr>
     </tbody>
     <tfoot><tr><th scope="row">${t('total')}</th><td>100&nbsp;%</td><td><strong>${fmt.number(result.totalSeats)}</strong></td><td>${fmt.number(comparison.totalSeats)}</td><td>${fmt.signed(result.totalSeats - comparison.totalSeats)}</td></tr></tfoot>
@@ -475,8 +481,7 @@ function cutoffCard(title, receipt, ui) {
 
 function paintDistrict(district, reference, referenceLabel, isOfficial, ui) {
   const { t, lang, fmt } = ui;
-  const parties = [...namedParties].sort((a, b) => district.votes[b.code] - district.votes[a.code]);
-  parties.push(byCode.other);
+  const parties = [...MODEL_PARTIES].sort((a, b) => district.votes[b.code] - district.votes[a.code]);
   return `<table class="e27-table e27-seat-table" aria-label="${t('districtSeats')}">
       <thead><tr><th scope="col">${t('party')}</th><th scope="col">${t('districtShare')}</th><th scope="col">${t('seats')}</th><th scope="col">${t('seatDifference')}</th></tr></thead>
       <tbody>${parties.map(({ code }) => `<tr>
@@ -657,6 +662,7 @@ function mountSimulator(host, election, polls, pollFailure, geometry, ui) {
         <p>${t('methodModel')}</p>
         <p>${t('modelOverrides')}</p>
         <p>${t('methodSeats')}</p>
+        <p>${t('methodOther')}</p>
         <p>${t('methodLimits')}</p>
         <p><a href="https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/2026/968">${t('rulesLink')} <span aria-hidden="true">↗</span></a> · ${t('modelVersion')} <code>${e(MODEL_VERSION)}</code></p>
       </div>

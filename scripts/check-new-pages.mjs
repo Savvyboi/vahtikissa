@@ -99,6 +99,16 @@ export async function checkElection2027(page, navigate) {
   assert.equal(await score.textContent(), before);
   assert.deepEqual(await values(), expected);
 
+  const other = page.locator('[data-e27-share="other"]');
+  await other.fill('100');
+  await other.press('Enter');
+  assert.equal(await page.locator('[data-e27-score="other"] > strong').textContent(), '199');
+  assert.equal(await page.locator('.e27-chamber circle[fill="#6f747b"]').count(), 199);
+  assert.equal(await map.locator('[data-e-map-dots] circle[fill="#6f747b"]').count(), 199);
+  assert.equal(await map.locator('[data-e-map-dots] circle').count(), 200);
+  await page.locator('[data-e27-reset]').click();
+  assert.deepEqual(await values(), expected);
+
   const nationalSeats = page.locator('[data-e27-score="01"] > strong');
   const beforeLocal = await nationalSeats.textContent();
   await map.locator('[data-e-map-district="130000"]').press('Enter');

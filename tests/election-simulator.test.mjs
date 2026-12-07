@@ -77,14 +77,14 @@ test('rounded poll shares are normalized and fitted while preserving each distri
     close(total(district.votes), baselineTurnout);
   }
   assert.equal(output.seats['09'], 0);
-  assert.equal(output.seats.other, 0);
+  assert.ok(output.seats.other > 0);
+  assert.equal(total(output.seats), 199);
 });
 
 test('equal unrounded cutoff quotients use stable party code ordering with the tie marked', () => {
   const districtResults = election.districts.flatMap(district => [
     { locationCode: district.code, partyCode: '01', votes: 500 },
-    { locationCode: district.code, partyCode: '02', votes: 500 },
-    { locationCode: district.code, partyCode: '99', votes: 3000 }
+    { locationCode: district.code, partyCode: '02', votes: 500 }
   ]);
   const fixture = { ...election, districtResults };
   const output = simulateElection(fixture, electionBaseline(fixture));
@@ -97,6 +97,33 @@ test('equal unrounded cutoff quotients use stable party code ordering with the t
   assert.deepEqual(helsinki.next, { code: '02', votes: 500, divisor: 12, quotient: 500 / 12 });
 });
 
+test('Other reports the seats won by individual smaller lists', () => {
+  const districtResults = election.districts.flatMap(district => [
+    { locationCode: district.code, partyCode: '01', votes: 8600 },
+    { locationCode: district.code, partyCode: '10', votes: 700 },
+    { locationCode: district.code, partyCode: '11', votes: 700 }
+  ]);
+  const fixture = { ...election, districtResults };
+  const output = simulateElection(fixture, electionBaseline(fixture));
+  const helsinki = output.districts.find(district => district.code === '010000');
+  assert.equal(helsinki.parties.other, 2);
+  assert.equal(helsinki.parties['01'], 21);
+  assert.equal(helsinki.next.code, '01');
+  assert.equal(helsinki.next.quotient, 8600 / 22);
+  assert.equal(output.seats.other, output.districts.reduce((sum, district) => sum + district.parties.other, 0));
+});
+
+test('Other can take all mainland seats even when the baseline has only named parties', () => {
+  const fixture = { ...election, districtResults: election.districtResults.filter(row => row.partyCode === '01') };
+  const shares = rebalanceShares(electionBaseline(fixture), 'other', 100);
+  const output = simulateElection(fixture, shares);
+  assert.equal(shares.other, 100);
+  assert.equal(output.seats.other, 199);
+  assert.equal(output.alandSeats, 1);
+  assert.ok(output.districts.every(district => district.parties.other === district.seats));
+  assert.ok(output.districts.every(district => district.last.code === 'other'));
+});
+
 test('a modeled party with no previous votes can be included in a scenario', () => {
   const fixture = { ...election, districtResults: election.districtResults.filter(row => row.partyCode !== '09') };
   const output = simulateElection(fixture, { '09': 100 });
@@ -106,13 +133,13 @@ test('a modeled party with no previous votes can be included in a scenario', () 
 
 test('constituency edits change only the selected districts and feed into national shares and seats', () => {
   const original = simulateElection(election, baseline);
-  const output = simulateElection(election, baseline, { districtShares: { '130000': { '01': 100 }, '010000': { '03': 100 } } });
+  const output = simulateElection(election, baseline, { districtShares: { '130000': { other: 100 }, '010000': { '03': 100 } } });
   assert.equal(output.totalSeats, 200);
   assert.equal(total(output.seats), 199);
   for (const [index, district] of output.districts.entries()) {
     const previous = original.districts[index];
     close(total(district.votes), total(previous.votes));
-    if (district.code === '130000') assert.equal(district.parties['01'], 6);
+    if (district.code === '130000') assert.equal(district.parties.other, 6);
     else if (district.code === '010000') assert.equal(district.parties['03'], 23);
     else assert.deepEqual(district, previous);
   }
@@ -122,7 +149,7 @@ test('constituency edits change only the selected districts and feed into nation
     close(output.shares[code], 100 * output.districts.reduce((sum, district) => sum + district.votes[code], 0) / mainlandVotes);
   }
   assert.notDeepEqual(output.seats, original.seats);
-  for (const districtShares of [{ '050000': { '01': 100 } }, { '130000': { other: 100 } }]) {
+  for (const districtShares of [{ '050000': { '01': 100 } }, { '130000': { other: 0 } }]) {
     assert.throws(() => simulateElection(election, baseline, { districtShares }), RangeError);
   }
 });
@@ -139,11 +166,10 @@ test('rebalancing holds the edited percentage and preserves the ratios of the re
 });
 
 test('invalid support or district data cannot produce a complete result', () => {
-  for (const shares of [{ other: 100 }, { '01': NaN }, { '01': -1 }, { '01': 101 }, { '14': 100 }, { '01': '50' }]) {
+  for (const shares of [{ other: 0 }, { '01': NaN }, { '01': -1 }, { '01': 101 }, { '14': 100 }, { '01': '50' }]) {
     assert.throws(() => simulateElection(election, shares), RangeError);
   }
   assert.throws(() => simulateElection(election, baseline, { year: 2019 }), RangeError);
   assert.throws(() => simulateElection({ districts: [], districtResults: [] }, baseline), RangeError);
-  assert.throws(() => rebalanceShares(baseline, 'other', 100), RangeError);
   assert.throws(() => rebalanceShares(baseline, '01', Infinity), RangeError);
 });
