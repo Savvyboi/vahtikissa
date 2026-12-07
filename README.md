@@ -136,6 +136,10 @@ Import the repository in Netlify. `netlify.toml` publishes the repository root. 
 
 Connect the repository, use no framework preset, leave the build command empty (or `npm run check`) and set the output directory to `/`. Keep the scheduled GitHub Action for data updates.
 
+### About page report form
+
+The form opens a prefilled email draft by default. To accept submissions directly on any static host, create a Formspree form with email notifications to your inbox. Copy the ID from the Integration tab into `formspreeFormId` in `about-project.js` and redeploy. Keep Formspree’s spam protection enabled and send a test report from the deployed site. [Formspree setup](https://help.formspree.io/articles/building-your-form/building-an-html-form)
+
 ## Automation details
 
 - `.github/workflows/daily-sync.yml`: tests, downloads Parliament votes, full speeches, matters, members, sessions, committees and derived indexes daily at 02:17 UTC; validates before committing.
