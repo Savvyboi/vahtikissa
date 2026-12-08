@@ -7,9 +7,10 @@ export async function checkUI(page, navigate, data) {
   const valid = {
     votes:new Set(data.votes.map(item=>item.id)), members:new Set(data.members.map(item=>item.id)),
     parties:new Set(data.parties.map(item=>item.code)), sessions:new Set(data.sessions.map(item=>item.id)),
-    legislation:new Set(data.legislation.map(item=>item.id))
+    legislation:new Set(data.legislation.map(item=>item.id)),
+    tools:new Set(['vote-match','reports','downloads','promise-indices','budget-game'])
   };
-  const routes = ['overview','votes','members','parties','programmes','sessions','speeches','legislation','stories','budget','elections','influence','about',
+  const routes = ['overview','votes','members','parties','programmes','sessions','speeches','legislation','stories','budget','elections','influence','about','tools',
     `members/${data.members[0].id}`,`votes/${encodeURIComponent(data.votes[0].id)}`,`parties/${data.parties[0].code}`,`sessions/${data.sessions[0].id}`,`legislation/${encodeURIComponent(data.legislation.find(item=>item.voteIds.length).id)}`];
   async function inspectFields() {
     // Open each filter panel so the fields are exercised through visible controls.
@@ -93,7 +94,7 @@ export async function checkUI(page, navigate, data) {
 
 /** Exercise the grouped sidebar and drawer independently of collection/filter checks. */
 export async function checkPrimaryNavigation(page) {
-  const primaryRoutes=['overview','following','votes','sessions','legislation','stories','speeches','members','parties','programmes','election2027','elections','campaign-finance','budget','influence','relationships'];
+  const primaryRoutes=['overview','following','votes','sessions','legislation','stories','speeches','tools','members','parties','programmes','election2027','elections','campaign-finance','budget','influence','relationships'];
   const nav=page.locator('#main-navigation');
   const viewports=[{width:320,height:568},{width:375,height:667},{width:390,height:844},
     {width:844,height:390},{width:1024,height:768},{width:1180,height:820},
@@ -112,17 +113,17 @@ export async function checkPrimaryNavigation(page) {
         assert.equal(await menu.getAttribute('aria-expanded'),'true');
         assert.equal(await nav.locator('a').first().evaluate(element=>element===document.activeElement),true);
       }
-      assert.deepEqual(await nav.locator('a').evaluateAll(items=>items.map(item=>item.dataset.page)),
+      assert.deepEqual(await nav.locator('a[data-page]').evaluateAll(items=>items.map(item=>item.dataset.page)),
         primaryRoutes,'Every primary view has a direct menu link');
       assert.deepEqual(await nav.locator('details').evaluateAll(groups=>groups.map(group=>[group.dataset.navGroup,[...group.querySelectorAll('a')].map(link=>link.dataset.page)])),
-        [['parliament',['votes','sessions','legislation','stories','speeches']],['people',['members','parties','programmes','election2027','elections','campaign-finance']],['power',['budget','influence','relationships']]]);
-      assert.equal(await nav.locator('a small').count(),primaryRoutes.length,'Every page has a description');
+        [['parliament',['votes','sessions','legislation','stories','speeches','tools']],['people',['members','parties','programmes','election2027','elections','campaign-finance']],['power',['budget','influence','relationships']]]);
+      assert.equal(await nav.locator('a[data-page] small').count(),primaryRoutes.length,'Every page has a description');
       await page.waitForFunction(() => {
         const icons = [...document.querySelectorAll('#main-navigation .nav-item-icon')];
         const visible = icons.filter(icon => icon.getClientRects().length);
         return visible.length > 0 && visible.every(icon => icon.getBBox().width > 0);
       });
-      const controls = await nav.locator('a:visible, summary:visible').evaluateAll(items => items.map(control => {
+      const controls = await nav.locator('a[data-page]:visible, summary:visible').evaluateAll(items => items.map(control => {
         const icon = control.querySelector('.nav-item-icon');
         const copy = control.querySelector('.nav-item-copy');
         const { left, right, height } = control.getBoundingClientRect();

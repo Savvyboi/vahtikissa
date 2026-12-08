@@ -30,6 +30,9 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run sync
+      - name: Refresh parliamentary speech video links
+        continue-on-error: true
+        run: node scripts/sync-speech-videos.mjs --recent
       - name: Refresh official directory contacts
         id: contacts
         continue-on-error: true

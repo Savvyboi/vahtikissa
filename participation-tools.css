@@ -1,0 +1,336 @@
+.participation-page {
+  max-width: 1060px;
+}
+
+.participation-header {
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.participation-header h1 {
+  font-size: clamp(2.35rem, 6vw, 4rem);
+}
+
+.participation-header .lead {
+  margin: .55rem 0 0;
+  color: var(--muted);
+}
+
+.participation-question,
+.participation-report-form,
+.participation-dataset {
+  padding: clamp(1rem, 2.5vw, 1.65rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.participation-question {
+  max-width: 790px;
+  margin-bottom: 1rem;
+  border-top: 3px solid var(--blue);
+}
+
+.participation-question h2,
+.participation-dataset h2,
+.participation-report h2 {
+  font-size: clamp(1.45rem, 3.6vw, 2.2rem);
+}
+
+.participation-question fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.participation-question legend {
+  margin-bottom: .45rem;
+  font-weight: 700;
+}
+
+.participation-vote-wording {
+  margin: 1rem 0;
+}
+
+.participation-vote-wording dt {
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.participation-vote-wording dd {
+  margin: .2rem 0 0;
+}
+
+.participation-choices,
+.participation-actions,
+.participation-question-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .8rem;
+}
+
+.participation-choices {
+  align-items: stretch;
+}
+
+.participation-choice {
+  display: flex;
+  flex: 1;
+  min-width: 8rem;
+  align-items: start;
+  gap: .4rem;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.participation-choice:has(:checked) {
+  border-color: var(--blue);
+  outline: 1px solid var(--blue);
+  background: var(--light-blue);
+}
+
+.participation-choice input {
+  flex: none;
+  margin: .35rem .15rem 0 0;
+  accent-color: var(--blue);
+}
+
+.participation-choice span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.participation-choice small,
+.participation-table small {
+  display: block;
+  margin-top: .2rem;
+}
+
+.participation-question-footer {
+  margin-top: 1rem;
+  justify-content: space-between;
+}
+
+.participation-page button:not([data-export-format]),
+.participation-page input:not([type="radio"]),
+.participation-page select {
+  min-height: 2.5rem;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: .45rem .7rem;
+}
+
+.participation-page button:not([data-export-format]) {
+  font-weight: 700;
+}
+
+.participation-page button:enabled,
+.participation-page summary {
+  cursor: pointer;
+}
+
+.participation-page .participation-primary:not([data-export-format]) {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--white);
+}
+
+.participation-page button:disabled {
+  opacity: .65;
+}
+
+.participation-page summary {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.participation-page [role="status"]:empty {
+  margin: 0;
+}
+
+.participation-method {
+  max-width: 790px;
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: .75rem;
+}
+
+.participation-match-grid,
+.participation-catalogue {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.participation-results,
+.participation-evidence {
+  list-style: none;
+  margin: .6rem 0;
+  padding: 0;
+}
+
+.participation-result {
+  padding: .7rem .8rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+}
+
+.participation-result-head,
+.participation-evidence dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem .75rem;
+}
+
+.participation-result-head a {
+  margin-right: auto;
+  font-weight: 700;
+}
+
+.participation-result-head span,
+.participation-result details,
+.participation-evidence dt {
+  font-size: .86rem;
+}
+
+.participation-result details {
+  margin-top: .35rem;
+}
+
+.participation-evidence li {
+  border-top: 1px solid var(--line);
+  padding: .35rem 0;
+}
+
+.participation-evidence dl {
+  margin: .25rem 0 0;
+}
+
+.participation-evidence dd {
+  margin: 0;
+}
+
+.participation-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .85rem;
+}
+
+.participation-form-grid label,
+.participation-dataset label {
+  display: grid;
+  gap: .25rem;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.participation-form-grid :is(input, select) {
+  width: 100%;
+}
+
+.participation-report {
+  padding-top: 1rem;
+}
+
+.participation-report-head {
+  padding-bottom: .65rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.participation-record-detail {
+  display: grid;
+  justify-items: start;
+  gap: .25rem;
+}
+
+.participation-table-wrap {
+  overflow: auto;
+}
+
+.participation-table {
+  min-width: 34rem;
+  margin: .4rem 0;
+  background: var(--white);
+}
+
+.participation-table :is(th, td) {
+  padding: .6rem .65rem;
+  border-color: var(--line);
+  background: var(--white);
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.participation-table thead th {
+  background: var(--paper);
+}
+
+.participation-dataset .participation-table {
+  min-width: 0;
+}
+
+.participation-dataset .participation-table th[scope="row"] {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.participation-dataset details {
+  margin-top: .75rem;
+}
+
+.participation-dataset h3 {
+  margin-top: .6rem;
+}
+
+.participation-dataset code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 730px) {
+  .participation-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .participation-match-grid,
+  .participation-catalogue {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 440px) {
+  .participation-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body:has(.participation-page--reports) :is(.site-header, .site-footer, .back-to-top),
+  .participation-page--reports :is(.participation-header, .participation-report-form, .participation-actions,
+    [data-report-status], [data-report-more], .participation-print-scope) {
+    display: none;
+  }
+
+  .participation-page--reports {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    color: #000;
+  }
+
+  .participation-page--reports .participation-table {
+    min-width: 0;
+    color: #000;
+  }
+
+  .participation-table tr {
+    break-inside: avoid;
+  }
+}

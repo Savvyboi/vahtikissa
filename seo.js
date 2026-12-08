@@ -91,7 +91,7 @@ export function siteMetadata(lang = 'fi', route = { page: 'overview' }, heading 
   const electionPage = election2027Page(route);
   const pageKey = electionPage || route.page;
   const page = Object.hasOwn(text.pages, pageKey) ? text.pages[pageKey] : null;
-  const detail = !electionPage && route.id && shorten(heading, 100);
+  const detail = !electionPage && (route.id || route.page === 'tools') && shorten(heading, 100);
   return {
     title: detail ? `${detail} | ${text.name}` : page ? `${page[0]} | ${text.name}` : text.title,
     description: detail ? shorten(`${detail}. ${page?.[1] || text.description}`, 180) : page?.[1] || text.description,

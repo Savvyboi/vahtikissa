@@ -1,6 +1,7 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { policyTopicKeys } from '../app-utils.js';
+import { helsinkiDay } from '../helsinki-day.js';
 
 const source = new URL('../data/parliament.json', import.meta.url);
 const committees = new URL('../data/committee-index.json', import.meta.url);
@@ -33,11 +34,18 @@ export function parliamentChunks(data, committeeIndex = {}) {
   const byVote = new Map(votes.map(vote => [vote.id, []]));
   const byMember = new Map(data.members.map(member => [String(member.id), { ballots: [], speeches: [] }]));
   const bySession = new Map(data.sessions.map(session => [session.id, []]));
+  const ballotYearsByVote = new Map(votes.map(vote => [vote.id, (helsinkiDay(vote.date) || String(vote.year || '')).slice(0, 4)]));
+  const byBallotYear = new Map();
   const partyVotes = {};
   for (const ballot of data.ballots) {
     const [voteId, mpId, party, choice] = Array.isArray(ballot) ? ballot : [ballot.voteId, ballot.mpId, ballot.party, ballot.choice];
     byVote.get(voteId)?.push(ballot);
     byMember.get(String(mpId))?.ballots.push(ballot);
+    const year = ballotYearsByVote.get(voteId);
+    if (/^\d{4}$/u.test(year || '')) {
+      if (!byBallotYear.has(year)) byBallotYear.set(year, []);
+      byBallotYear.get(year).push([voteId, mpId, party, choice]);
+    }
     const tally = ((partyVotes[voteId] ||= {})[party] ||= { yes: 0, no: 0, abstain: 0, absent: 0, other: 0, total: 0 });
     tally[choice] = (tally[choice] || 0) + 1;
     tally.total++;
@@ -64,6 +72,7 @@ export function parliamentChunks(data, committeeIndex = {}) {
     snapshot, ballots: byVote.get(vote.id),
     legislation: mattersByVote.get(vote.id) || (mattersById.has(vote.document) ? [mattersById.get(vote.document)] : [])
   }));
+  for (const [year, ballots] of byBallotYear) chunks.set(`ballots-${year}.json`, { snapshot, ballots });
   data.members.forEach((member, index) => chunks.set(`member-${index}.json`, { snapshot, ...byMember.get(String(member.id)) }));
   data.sessions.forEach((session, index) => chunks.set('session-' + index + '.json', { snapshot, speeches: bySession.get(session.id) }));
   return chunks;
@@ -72,11 +81,12 @@ export function parliamentChunks(data, committeeIndex = {}) {
 export async function buildParliamentData({ force = false } = {}) {
   if (!force) {
     try {
-      const [core, overview, raw, committee, builder, topics] = await Promise.all([
+      const [core, overview, raw, committee, builder, topics, dates] = await Promise.all([
         stat(new URL('core.json', output)), stat(new URL('overview.json', output)), stat(source), stat(committees),
-        stat(new URL(import.meta.url)), stat(new URL('../app-utils.js', import.meta.url))
+        stat(new URL(import.meta.url)), stat(new URL('../app-utils.js', import.meta.url)),
+        stat(new URL('../helsinki-day.js', import.meta.url))
       ]);
-      if (Math.min(core.mtimeMs, overview.mtimeMs) >= Math.max(raw.mtimeMs, committee.mtimeMs, builder.mtimeMs, topics.mtimeMs)) return;
+      if (Math.min(core.mtimeMs, overview.mtimeMs) >= Math.max(raw.mtimeMs, committee.mtimeMs, builder.mtimeMs, topics.mtimeMs, dates.mtimeMs)) return;
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   const [data, index] = await Promise.all([readFile(source, 'utf8').then(JSON.parse), readFile(committees, 'utf8').then(JSON.parse)]);

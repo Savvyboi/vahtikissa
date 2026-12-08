@@ -3,14 +3,15 @@ import { snapshotNote } from './data-freshness.js';
 import { readingMode, readingModeURL } from './reading-mode.js';
 import { createParliamentLoader } from './parliament-data.js';
 import { setupBackToTop } from './back-to-top.js';
-import { updatePageMetadata } from './seo.js';
+import { updatePageMetadata } from './seo.js?v=civic-tools';
 import { filterItems, percent, routeFromHash, pageSlice, choiceLabel, formatDate, escapeHTML, localizedSearchFields, memberMatchesQuery, parliamentMatterUrl, isLongSpeech, filterBallots, voteOutcome, filterVotes, filterAndSortMembers, paginationItems, searchSpeeches, voteAlternatives, brandName, decodeSpeechSearchIndex, filterAndSortLegislation, legislationMatterType, legislationStatusTone, legislationPhase, speechParagraphs, filterSpeechesBySpeaker, fetchJSONWithTimeout, policyTopicKeys, policyTopicLabel, policyTopicOptions, committeeOptions } from './app-utils.js';
 import { bindExportButtons, exportButtons, safeFilename } from './data-tools.js';
 import { collectionState, applyCollection, facetOptions, mountCollectionTools, preserveFocus, collapseQuickFilters } from './collection-tools.js';
 import { foldControls } from './filter-panels.js';
-import { currentScrollPosition, preservePageScroll, pushRoute, savedScrollPosition, setupPrimaryNavigation, trackScrollHistory } from './navigation.js';
+import { currentScrollPosition, preservePageScroll, pushRoute, savedScrollPosition, setupPrimaryNavigation, trackScrollHistory } from './navigation.js?v=civic-tools';
 import { election2027Nav, election2027Page, electionHref } from './election-navigation.js';
 import { homeVoteCards, renderOverview } from './home-overview.js';
+import { loadSpeechVideos, speechVideoLink } from './speech-video.js';
 
 const $ = selector => document.querySelector(selector);
 const root = $('#content');
@@ -21,14 +22,22 @@ const parliamentLoader = createParliamentLoader();
 let routeRenderSequence = 0;
 const isCampaignFinance = route => route.page === 'elections' && /^funding(?:\/|$)/u.test(route.id || '');
 const navigationPage = route => election2027Page(route) ? 'election2027' : isCampaignFinance(route) ? 'campaign-finance' : route.page;
+const participationPages = new Set(['vote-match', 'reports', 'downloads']);
+let activeToolDraft;
 function loadViewModule(route, view) {
+  if (route.page === 'tools') {
+    if (participationPages.has(route.id)) return import('./participation-tools-app.js');
+    if (route.id === 'promise-indices') return import('./promise-indices-app.js');
+    if (route.id === 'budget-game') return import('./budget-game-app.js');
+    return import('./civic-tools-app.js');
+  }
   if (route.page === 'stories') return import('./bill-stories/reader.js?v=novus');
   if (route.page === 'relationships') return import('./relationships-app.js');
   if (route.page === 'following') return import('./following-app.js');
   if (isCampaignFinance(route)) return import('./campaign-finance-app.js');
   if (election2027Page(route) === 'ads') return import('./political-ads-app.js');
   if (election2027Page(route)) return import('./election-2027-app.js?v=2');
-  if (view === 'simple') return import('./simple-mode.js?v=novus');
+  if (view === 'simple') return import('./simple-mode.js?v=civic-tools');
   if (route.page === 'about') return import('./about-project.js');
   if (route.page === 'members' && route.id) return import('./member-insights.js');
   if (route.page === 'speeches') return import('./speech-research-app.js?v=novus');
@@ -176,6 +185,17 @@ function updateRouteContext(route,{announce=true}={}){
     (coverage||page?.querySelector('.hero,.page-head,.easy-hero'))?.insertAdjacentHTML('afterend',snapshotNote(data.metadata,lang));
     window.scrollTo({left:position.x,top:position.y,behavior:'instant'});
   }
+  const toolEntry = {
+    budget: ['budget-game', ui('Kokeile budjettipeliä', 'Prova budgetspelet', 'Try the budget game')],
+    votes: ['vote-match', ui('Vertaa omia ääniäsi', 'Jämför dina röster', 'Compare your votes')],
+    programmes: ['promise-indices', ui('Lupaukset ja äänestykset', 'Löften och omröstningar', 'Promises and votes')]
+  }[route.page];
+  if (Array.isArray(toolEntry) && !route.id && !root.querySelector('.load-error,.civic-tool-entry')) {
+    const position = currentScrollPosition();
+    root.querySelector('.page-head,.easy-hero')?.insertAdjacentHTML('afterend',
+      `<p class="civic-tool-entry"><a href="#/tools/${toolEntry[0]}">${toolEntry[1]} →</a></p>`);
+    window.scrollTo({ left: position.x, top: position.y, behavior: 'instant' });
+  }
   if(announce){const status=$('#route-status');status.textContent='';requestAnimationFrame(()=>{status.textContent=ui(label+' avattu',label+' har öppnats',label+' opened')})}
 }
 function applyChrome(){
@@ -201,7 +221,7 @@ function applyViewChrome(){
   toggle.setAttribute('aria-checked',String(simple));toggle.setAttribute('aria-label',name);$('[data-view-label]').textContent=name;
   toggle.title=simple?ui('Vaihda tarkkaan näkymään','Byt till detaljerad vy','Switch to the detailed view'):ui('Näytä asiat selkeästi ja lyhyesti','Visa saker enkelt och kort','Show shorter, simpler explanations');
   const names={overview:ui('Aloita tästä','Börja här','Start here'),members:ui('Edustajat','Ledamöter','MPs'),legislation:ui('Lait ja ehdotukset','Lagar och förslag','Laws and proposals'),influence:ui('Lahjat ja lobbaus','Gåvor och lobbning','Gifts and lobbying')};
-  primaryNavigation.localize(simple,page=>simple&&names[page]||t(page));
+  primaryNavigation.localize(simple,page=>page==='tools'?ui('Työkalut','Verktyg','Tools'):simple&&names[page]||t(page));
 }
 function setReadingView(mode){
   readingView=mode;preferences.set('vahtikissa-view',mode);
@@ -365,7 +385,7 @@ function memberDetail(m,{mountMemberInsights,memberSectionNavigation,bindMemberS
   bindExportButtons(root,'member-speeches',()=>speechExportRows(filteredSpeeches),`vahtikissa-${safeFilename(memberName(m))}-puheet`);
   redrawVotes();redrawSpeeches();
 }
-function speechList(items){return items.length?items.map(s=>{const documents=lang==='sv'&&s.documentsSv?.length?s.documentsSv:s.documents,text=speechTexts?.[s.id]??s.text,long=isLongSpeech(text),officialDocument=documents?.[0]?.label,partyKey=/^[a-z]+$/.test(s.party)?s.party:'other',articleId=speechElementId(s.id),textId=`${articleId}-text`,paragraphs=text?speechParagraphs(text):[],failed=speechTextErrors.has(s.textChunk),loaded=!Number.isInteger(s.textChunk)||loadedSpeechChunks.has(s.textChunk);return `<article class="speech speech-party-${partyKey}" id="${e(articleId)}" tabindex="-1"><div class="speech-meta"><time class="date" datetime="${e(s.date)}">${fmtDate(s.date)}</time><a class="speech-speaker" href="${href('members',s.mpId)}">${e(memberName(s))}</a><span class="speech-party">${e(titleFor(s.party))}</span></div><h3>${e((lang==='sv'&&s.agendaSv)||s.agenda||t('speeches'))}</h3>${text?`<blockquote id="${e(textId)}" class="speech-text${long?' collapsed':''}">${paragraphs.map(paragraph=>`<p>${e(paragraph)}</p>`).join('')}</blockquote>`:failed?`<div class="speech-load-error" role="alert"><p>${ui('Puhetekstiä ei saatu ladattua. Yritä uudelleen.','Taltexten kunde inte laddas. Försök igen.','The transcript could not be loaded. Please try again.')}</p><button type="button" data-speech-retry="${e(s.textChunk)}" data-speech-id="${e(s.id)}">${ui('Yritä uudelleen','Försök igen','Try again')}</button></div>`:loaded?`<p class="sub">${ui('Puhetekstiä ei ole tässä aineistossa.','Taltexten saknas i materialet.','The transcript is not available in this dataset.')}</p>`:`<p class="sub" role="status">${t('loading')}</p>`}${long?`<button class="speech-toggle" type="button" aria-expanded="false" aria-controls="${e(textId)}">${t('readMore')}</button>`:''}${documents?.length?`<p class="source-links">${documents.map(d=>officialDocument?`<a href="${e(parliamentMatterUrl(d.label))}" target="_blank" rel="noreferrer">${e(d.label||d.name)} ↗</a>`:`<span>${e(d.label||d.name)}</span>`).join(' · ')}</p>`:''}</article>`}).join(''):`<div class="empty">${t('noData')}</div>`}
+function speechList(items){return items.length?items.map(s=>{const documents=lang==='sv'&&s.documentsSv?.length?s.documentsSv:s.documents,text=speechTexts?.[s.id]??s.text,long=isLongSpeech(text),officialDocument=documents?.[0]?.label,partyKey=/^[a-z]+$/.test(s.party)?s.party:'other',articleId=speechElementId(s.id),textId=`${articleId}-text`,paragraphs=text?speechParagraphs(text):[],failed=speechTextErrors.has(s.textChunk),loaded=!Number.isInteger(s.textChunk)||loadedSpeechChunks.has(s.textChunk);return `<article class="speech speech-party-${partyKey}" id="${e(articleId)}" tabindex="-1"><div class="speech-meta"><time class="date" datetime="${e(s.date)}">${fmtDate(s.date)}</time><a class="speech-speaker" href="${href('members',s.mpId)}">${e(memberName(s))}</a><span class="speech-party">${e(titleFor(s.party))}</span></div><h3>${e((lang==='sv'&&s.agendaSv)||s.agenda||t('speeches'))}</h3>${speechVideoLink(s,lang)}${text?`<blockquote id="${e(textId)}" class="speech-text${long?' collapsed':''}">${paragraphs.map(paragraph=>`<p>${e(paragraph)}</p>`).join('')}</blockquote>`:failed?`<div class="speech-load-error" role="alert"><p>${ui('Puhetekstiä ei saatu ladattua. Yritä uudelleen.','Taltexten kunde inte laddas. Försök igen.','The transcript could not be loaded. Please try again.')}</p><button type="button" data-speech-retry="${e(s.textChunk)}" data-speech-id="${e(s.id)}">${ui('Yritä uudelleen','Försök igen','Try again')}</button></div>`:loaded?`<p class="sub">${ui('Puhetekstiä ei ole tässä aineistossa.','Taltexten saknas i materialet.','The transcript is not available in this dataset.')}</p>`:`<p class="sub" role="status">${t('loading')}</p>`}${long?`<button class="speech-toggle" type="button" aria-expanded="false" aria-controls="${e(textId)}">${t('readMore')}</button>`:''}${documents?.length?`<p class="source-links">${documents.map(d=>officialDocument?`<a href="${e(parliamentMatterUrl(d.label))}" target="_blank" rel="noreferrer">${e(d.label||d.name)} ↗</a>`:`<span>${e(d.label||d.name)}</span>`).join(' · ')}</p>`:''}</article>`}).join(''):`<div class="empty">${t('noData')}</div>`}
 function bindSpeechToggles(repaint){
   root.querySelectorAll('.speech-toggle').forEach(button=>button.onclick=()=>{const text=document.getElementById(button.getAttribute('aria-controls')),expanded=button.getAttribute('aria-expanded')==='true';if(!text)return;text.classList.toggle('collapsed',expanded);button.setAttribute('aria-expanded',String(!expanded));button.textContent=expanded?t('readMore'):t('readLess')});
   root.querySelectorAll('[data-speech-retry]').forEach(button=>button.onclick=async()=>{
@@ -465,8 +485,8 @@ function sessions(id){
   if(id){
     const session=data.sessions.find(item=>item.id===id);if(!session)return notFound();
     const ids=new Set(session.voteIds),votes=data.votes.filter(vote=>ids.has(vote.id));
-    const rows=data.speeches.map(speech=>'<tr><td>'+fmtDate(speech.date)+'</td><td><a href="'+href('members',speech.mpId)+'">'+e(memberName(speech))+'</a><span class="sub">'+e(titleFor(speech.party))+'</span></td><td><a href="'+href('speeches',speech.id)+'">'+e(lang==='sv'&&speech.agendaSv||speech.agenda||t('speeches'))+'</a></td></tr>').join('');
-    return '<div class="page">'+header(t('sessions'),lang==='sv'&&session.titleSv||session.title,fmtDate(session.date))+'<section class="section"><h2>'+t('votes')+'</h2>'+(votes.length?table([t('day'),t('matter'),t('result')],voteRows(votes)):'<p>'+ui('Istunnossa ei ole kirjattuja nimettyjä äänestyksiä.','Inga namnupprop är registrerade i detta plenum.','No recorded roll-call votes in this session.')+'</p>')+'</section><section class="section session-speeches"><h2>'+t('speeches')+' ('+data.speeches.length+')</h2>'+(rows?table([t('day'),t('members'),t('matter')],rows):'<p>'+t('noData')+'</p>')+'</section></div>';
+    const rows=data.speeches.map(speech=>'<tr><td>'+fmtDate(speech.date)+'</td><td><a href="'+href('members',speech.mpId)+'">'+e(memberName(speech))+'</a><span class="sub">'+e(titleFor(speech.party))+'</span></td><td><a href="'+href('speeches',speech.id)+'">'+e(lang==='sv'&&speech.agendaSv||speech.agenda||t('speeches'))+'</a>'+speechVideoLink(speech,lang,{exactOnly:true})+'</td></tr>').join('');
+    return '<div class="page">'+header(t('sessions'),lang==='sv'&&session.titleSv||session.title,fmtDate(session.date))+speechVideoLink(session,lang)+'<section class="section"><h2>'+t('votes')+'</h2>'+(votes.length?table([t('day'),t('matter'),t('result')],voteRows(votes)):'<p>'+ui('Istunnossa ei ole kirjattuja nimettyjä äänestyksiä.','Inga namnupprop är registrerade i detta plenum.','No recorded roll-call votes in this session.')+'</p>')+'</section><section class="section session-speeches"><h2>'+t('speeches')+' ('+data.speeches.length+')</h2>'+(rows?table([t('day'),t('members'),t('matter')],rows):'<p>'+t('noData')+'</p>')+'</section></div>';
   }
   return '<div class="page">'+header(t('parliament'),t('sessions'),ui('Istunnot, joissa on julkaistuja äänestyksiä tai puheenvuoroja.','Plenum med publicerade omröstningar eller anföranden.','Sessions with published votes or speeches.'))+'<div class="cards"></div></div>';
 }
@@ -586,10 +606,12 @@ function render(position){
     parliamentLoader.loadRoute(r,view),loadViewModule(r,view),
     ['votes','legislation','programmes','following'].includes(r.page)?loadAIInsights():null,
     r.page==='members'&&r.id?import('./following-controls.js'):null,
-    r.page==='overview'?import('./bill-stories/home.js'):null
+    r.page==='overview'?import('./bill-stories/home.js'):null,
+    r.page === 'speeches' || (r.id && ['members', 'sessions'].includes(r.page)) ? loadSpeechVideos() : null
   ]);
   if(!current())return;
   data=routeData;
+  if (r.page !== 'tools') activeToolDraft = undefined;
   lastLoadError=null;
   updateFooterTimestamp();
   applyViewChrome();
@@ -598,6 +620,21 @@ function render(position){
   root.setAttribute('aria-busy','true');
   const electionPage = election2027Page(r);
   const params = new URLSearchParams(routeKey.split('?')[1]);
+  if (r.page === 'tools') {
+    if (activeToolDraft?.route !== routeKey) activeToolDraft = { route: routeKey, values: {} };
+    const options = { page: r.id, lang, data, current, loader: parliamentLoader, draft: activeToolDraft.values,
+      retry: () => render(currentScrollPosition()),
+      loadVoteDetail: id => parliamentLoader.loadRoute({ page: 'votes', id }, 'full') };
+    const mount = viewModule.mountParticipationTools || viewModule.mountPromiseIndices || viewModule.mountCivicTool;
+    if (previousView !== undefined && previousView !== routeKey) root.focus({ preventScroll: true });
+    await mount(root, options);
+    if (current()) {
+      if (r.id) root.querySelector('.page,.easy-page')?.insertAdjacentHTML('afterbegin',
+        `<p class="civic-tools-back"><a href="#/tools">${ui('← Kaikki työkalut', '← Alla verktyg', '← All tools')}</a></p>`);
+      updateRouteContext(r);
+    }
+    return;
+  }
   if (electionPage) {
     const isCurrent = electionPage === 'ads'
       ? () => sequence === routeRenderSequence && lang === renderLanguage && readingView === view
