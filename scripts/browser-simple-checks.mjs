@@ -92,9 +92,9 @@ export async function checkSimpleMode(browser,url){
         for(const group of await nav.locator('details').all()){
           if(!await group.evaluate(element=>element.open))await group.locator('summary').click();
         }
-        const links=nav.locator('a:visible');
+        const links=nav.locator('a[data-page]:visible');
         assert.deepEqual(await links.evaluateAll(items=>items.map(item=>item.dataset.page)),
-          ['overview','following','votes','legislation','stories','speeches','members','election2027','campaign-finance','budget','influence','relationships'],
+          ['overview','following','votes','legislation','stories','speeches','tools','members','election2027','campaign-finance','budget','influence','relationships'],
           'Simple mode exposes its primary sections');
         assert.equal(await nav.evaluate(element=>element.scrollWidth>element.clientWidth+1),false,language+' menu at '+viewport.width+' fits horizontally');
         if(await menu.isVisible())await page.keyboard.press('Escape');
@@ -102,7 +102,7 @@ export async function checkSimpleMode(browser,url){
     }
     await page.setViewportSize({width:1440,height:1000});
     await page.locator('.language-select').selectOption('fi');
-    const routes=['overview','votes','members','speeches','legislation','stories','sessions','parties','budget','influence','elections','programmes','about',
+    const routes=['overview','votes','members','speeches','legislation','stories','sessions','parties','budget','influence','elections','programmes','about','tools',
       detail,'members/'+parliament.members[0].id,'speeches/'+encodeURIComponent(parliament.speeches[0].id),
       'legislation/'+encodeURIComponent(parliament.legislation.find(item=>item.voteIds.length)?.id)];
     for(const language of ['fi','sv','en']){

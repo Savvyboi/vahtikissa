@@ -93,7 +93,7 @@ export async function checkUI(page, navigate, data) {
 
 /** Exercise the grouped sidebar and drawer independently of collection/filter checks. */
 export async function checkPrimaryNavigation(page) {
-  const primaryRoutes=['overview','following','votes','sessions','legislation','stories','speeches','members','parties','programmes','election2027','elections','campaign-finance','budget','influence','relationships'];
+  const primaryRoutes=['overview','following','votes','sessions','legislation','stories','speeches','tools','members','parties','programmes','election2027','elections','campaign-finance','budget','influence','relationships'];
   const nav=page.locator('#main-navigation');
   const viewports=[{width:320,height:568},{width:375,height:667},{width:390,height:844},
     {width:844,height:390},{width:1024,height:768},{width:1180,height:820},
@@ -112,17 +112,17 @@ export async function checkPrimaryNavigation(page) {
         assert.equal(await menu.getAttribute('aria-expanded'),'true');
         assert.equal(await nav.locator('a').first().evaluate(element=>element===document.activeElement),true);
       }
-      assert.deepEqual(await nav.locator('a').evaluateAll(items=>items.map(item=>item.dataset.page)),
+      assert.deepEqual(await nav.locator('a[data-page]').evaluateAll(items=>items.map(item=>item.dataset.page)),
         primaryRoutes,'Every primary view has a direct menu link');
       assert.deepEqual(await nav.locator('details').evaluateAll(groups=>groups.map(group=>[group.dataset.navGroup,[...group.querySelectorAll('a')].map(link=>link.dataset.page)])),
-        [['parliament',['votes','sessions','legislation','stories','speeches']],['people',['members','parties','programmes','election2027','elections','campaign-finance']],['power',['budget','influence','relationships']]]);
-      assert.equal(await nav.locator('a small').count(),primaryRoutes.length,'Every page has a description');
+        [['parliament',['votes','sessions','legislation','stories','speeches','tools']],['people',['members','parties','programmes','election2027','elections','campaign-finance']],['power',['budget','influence','relationships']]]);
+      assert.equal(await nav.locator('a[data-page] small').count(),primaryRoutes.length,'Every page has a description');
       await page.waitForFunction(() => {
         const icons = [...document.querySelectorAll('#main-navigation .nav-item-icon')];
         const visible = icons.filter(icon => icon.getClientRects().length);
         return visible.length > 0 && visible.every(icon => icon.getBBox().width > 0);
       });
-      const controls = await nav.locator('a:visible, summary:visible').evaluateAll(items => items.map(control => {
+      const controls = await nav.locator('a[data-page]:visible, summary:visible').evaluateAll(items => items.map(control => {
         const icon = control.querySelector('.nav-item-icon');
         const copy = control.querySelector('.nav-item-copy');
         const { left, right, height } = control.getBoundingClientRect();
