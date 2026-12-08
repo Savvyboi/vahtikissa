@@ -1,0 +1,141 @@
+.promise-section {
+  margin-top: 2rem;
+  scroll-margin-top: 6rem;
+}
+
+.promise-section > p {
+  max-width: 70ch;
+}
+
+.promise-scope,
+.promise-method {
+  padding: .8rem 1rem;
+  background: var(--light-blue);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.promise-method summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.promise-method dl,
+.promise-method p {
+  max-width: 78ch;
+}
+
+.promise-method dt {
+  margin-top: .6rem;
+  font-weight: 700;
+}
+
+.promise-method dd {
+  margin: .25rem 0 0;
+}
+
+.promise-picker {
+  display: grid;
+  gap: .3rem;
+  width: min(100%, 28rem);
+  font-weight: 700;
+}
+
+.promise-picker select {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: .45rem .65rem;
+  background: var(--white);
+  color: var(--ink);
+}
+
+.promise-metrics,
+.promise-columns {
+  display: grid;
+  gap: .75rem;
+}
+
+.promise-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 1.4rem;
+}
+
+.promise-metric,
+.promise-card,
+.promise-evidence-list > li {
+  min-width: 0;
+  padding: 1rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.promise-metric strong {
+  display: block;
+  font-size: clamp(1.65rem, 3.5vw, 2.2rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.promise-metric span,
+.promise-party-label {
+  font-weight: 600;
+}
+
+.promise-evidence-list,
+.promise-party-list {
+  display: grid;
+  gap: .7rem;
+}
+
+.promise-evidence-list {
+  margin: .65rem 0 1.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.promise-evidence-list p,
+.promise-evidence-list ul {
+  margin: .45rem 0 0;
+}
+
+.promise-party-label {
+  margin-bottom: .2rem;
+}
+
+.promise-columns {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 0;
+}
+
+.promise-columns > div {
+  padding-top: .45rem;
+  border-top: 1px solid var(--line);
+}
+
+.promise-columns dt {
+  font-weight: 700;
+}
+
+.promise-columns dd {
+  margin: .35rem 0 0;
+}
+
+.promise-columns dd div {
+  margin-top: .45rem;
+}
+
+.promise-page a {
+  color: var(--blue);
+  text-underline-offset: .15em;
+}
+
+@media (max-width: 620px) {
+  .promise-columns,
+  .promise-metrics {
+    grid-template-columns: 1fr;
+  }
+}

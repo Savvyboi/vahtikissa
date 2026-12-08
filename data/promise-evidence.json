@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "governmentUrl": "https://julkaisut.valtioneuvosto.fi/items/1c02b538-a25f-40d1-8c42-b991021be468",
+  "reviewedOn": "2026-12-07",
+  "comparisons": [
+    {
+      "questionId": 15,
+      "voteId": "2023-71-30",
+      "document": "HE 36/2023 vp",
+      "agreeVote": "yes",
+      "source": "https://www.finlex.fi/fi/hallituksen-esitykset/2023/36",
+      "reason": {
+        "fi": "Jaa hyväksyi bensiinin ja dieselin valmisteveron alennuksen. Vertailu koskee veroa ja sen suuntaa. Polttoaineen pumppuhintaan vaikuttavat muutkin tekijät.",
+        "sv": "Ja godkände sänkt punktskatt på bensin och diesel. Jämförelsen gäller skattens riktning. Andra faktorer påverkar pumppriset.",
+        "en": "Yes approved a cut in petrol and diesel excise duty. The comparison covers the direction of the tax change. Other factors affect pump prices."
+      }
+    },
+    {
+      "questionId": 12,
+      "voteId": "2025-11-1",
+      "document": "KAA 3/2023 vp",
+      "agreeVote": "yes",
+      "source": "https://www.eduskunta.fi/asiat-ja-aanestykset/valtiopaivaasiat/asiakirjat/edktunnus/EDK-2024-AK-60288",
+      "reason": {
+        "fi": "Jaa kannatti aloitteen hylkäävää mietintöä. Ei tuki vastaehdotusta, joka olisi edellyttänyt valvotun käyttötilakokeilun lainsäädännön valmistelua. Vertailun kohteena on kokeilu.",
+        "sv": "Ja stödde betänkandet som förkastade initiativet. Nej stödde motförslaget att bereda lagstiftning för ett försök med övervakade brukarrum. Jämförelsen gäller försöket.",
+        "en": "Yes backed the report rejecting the initiative. No backed the alternative that called for preparing legislation for a supervised consumption room pilot. The comparison concerns that pilot."
+      }
+    }
+  ],
+  "consistencyPairs": [
+    {
+      "name": {"fi": "Bensiinin ja dieselin veronalennukset", "sv": "Skattesänkningar på bensin och diesel", "en": "Petrol and diesel tax cuts"},
+      "votes": [
+        {"voteId": "2023-71-30", "document": "HE 36/2023 vp", "supportVote": "yes", "source": "https://www.finlex.fi/fi/hallituksen-esitykset/2023/36"},
+        {"voteId": "2025-112-10", "document": "HE 132/2025 vp", "supportVote": "yes", "source": "https://www.finlex.fi/fi/hallituksen-esitykset/2025/132"}
+      ],
+      "reason": {
+        "fi": "Molemmat lopulliset äänestykset koskivat bensiinin ja dieselin valmisteveron alentamista hiilidioksidiveron kautta. Alennusten suuruus ja perustelut erosivat.",
+        "sv": "Båda slutomröstningarna gällde sänkt punktskatt på bensin och diesel genom koldioxidskatten. Sänkningarnas storlek och motiv skilde sig.",
+        "en": "Both final votes concerned cuts to petrol and diesel excise through the carbon tax component. The amounts and reasons differed."
+      }
+    },
+    {
+      "name": {"fi": "Välineellistetyn maahantulon torjuntaa koskeva poikkeuslaki", "sv": "Undantagslagen för bekämpning av instrumentaliserad inresa", "en": "Temporary law on instrumentalised migration"},
+      "votes": [
+        {"voteId": "2024-77-2", "document": "HE 53/2024 vp", "supportVote": "yes", "source": "https://www.finlex.fi/fi/hallituksen-esitykset/2024/53"},
+        {"voteId": "2025-60-11", "document": "HE 18/2025 vp", "supportVote": "yes", "source": "https://www.finlex.fi/fi/hallituksen-esitykset/2025/18"}
+      ],
+      "reason": {
+        "fi": "Ensimmäisessä äänestyksessä hyväksyttiin väliaikainen laki ja toisessa päätettiin jatkaa sen voimassaoloa.",
+        "sv": "Den första omröstningen gällde antagandet av den temporära lagen och den andra gällde förlängningen av giltighetstiden.",
+        "en": "The first vote concerned adoption of the temporary law. The second concerned extending its duration."
+      }
+    }
+  ],
+  "partyPromises": [
+    {
+      "party": "kok",
+      "title": {"fi": "Paikallisen sopimisen lisääminen", "sv": "Fler möjligheter till lokala avtal", "en": "Expand local bargaining"},
+      "campaign": {
+        "url": "https://www.kokoomus.fi/wp-content/uploads/2023/02/vaaliohjelma_2023_11.pdf#page=5",
+        "text": {"fi": "Kokoomus lupasi lisätä työpaikkojen sopimisvapautta.", "sv": "Samlingspartiet lovade större avtalsfrihet på arbetsplatserna.", "en": "The National Coalition Party pledged to expand freedom to reach agreements at workplaces."}
+      },
+      "programme": {
+        "status": "included",
+        "text": {"fi": "Hallitusohjelma linjasi paikallisen sopimisen mahdollisuuksien laajentamisesta yrityksen järjestäytymisestä riippumatta.", "sv": "Regeringsprogrammet föreskrev fler möjligheter till lokala avtal oavsett arbetsgivarens organisering.", "en": "The government programme committed to expanding local bargaining regardless of whether an employer is organised."}
+      },
+      "delivery": {
+        "status": "enacted",
+        "url": "https://www.eduskunta.fi/lakihankkeiden-tietopaketit/paikallisen-sopimisen-edistaminen",
+        "voteId": "2024-135-13",
+        "text": {"fi": "Eduskunta hyväksyi paikallisen sopimisen lainsäädännön (HE 85/2024). Lait tulivat voimaan 1.1.2025.", "sv": "Riksdagen antog lagstiftningen om lokala avtal (RP 85/2024). Den trädde i kraft den 1 januari 2025.", "en": "Parliament passed legislation expanding local bargaining (HE 85/2024). It entered into force on 1 January 2025."}
+      }
+    },
+    {
+      "party": "ps",
+      "title": {"fi": "Liikennepolttoaineiden veron alentaminen", "sv": "Sänkt skatt på trafikbränslen", "en": "Cut road-fuel taxes"},
+      "campaign": {
+        "url": "https://www.perussuomalaiset.fi/wp-content/uploads/2023/03/LOW_PS-3_2023-tabloid.pdf#page=4",
+        "text": {"fi": "Perussuomalaiset esitti vaalien alla polttoaineveron asteittaista alentamista kohti EU:n vähimmäistasoa.", "sv": "Inför valet föreslog Sannfinländarna att bränsleskatten gradvis skulle sänkas mot EU:s miniminivå.", "en": "Before the election, the Finns Party proposed gradually lowering fuel tax towards the EU minimum."}
+      },
+      "programme": {
+        "status": "partial",
+        "text": {"fi": "Hallitusohjelma sitoutui liikennepolttoaineiden veron keventämiseen. Kirjattu toimi oli asteittaista EU:n vähimmäistasoon siirtymistä suppeampi.", "sv": "Regeringsprogrammet innehöll en sänkning av bränsleskatten. Åtagandet omfattade en smalare åtgärd än en stegvis sänkning mot EU:s miniminivå.", "en": "The government programme committed to fuel-tax cuts. Its commitment was narrower than a gradual path towards the EU minimum."}
+      },
+      "delivery": {
+        "status": "partial",
+        "url": "https://www.finlex.fi/fi/lainsaadanto/1994/1472",
+        "voteId": "2023-71-30",
+        "text": {"fi": "Vuoden 2024 alennus tuli voimaan lailla 1224/2023. Vuoden 2026 alussa astui voimaan uusi alennus. Tämä on näyttöä veron laskusta, mutta EU:n vähimmäistason saavuttamista ei tässä todeta.", "sv": "Sänkningen 2024 trädde i kraft genom lag 1224/2023. En ny sänkning trädde i kraft i början av 2026. Detta belägger sänkt skatt. EU:s miniminivå bedöms inte här.", "en": "The 2024 cut took effect under Act 1224/2023. A further cut took effect in early 2026. This shows lower taxes. Reaching the EU minimum is outside the documented evidence."}
+      }
+    },
+    {
+      "party": "rkp",
+      "title": {"fi": "Nuorten terapiatakuu", "sv": "Terapigaranti för unga", "en": "Therapy guarantee for young people"},
+      "campaign": {
+        "url": "https://sfp.fi/fi/politiikka/paatokset-ja-poliittiset-ohjelmat/rkpn-eduskuntavaaliohjelma-2023/",
+        "text": {"fi": "RKP sisällytti nuorisopaketin tavoitteisiin terapiatakuun.", "sv": "SFP inkluderade en terapigaranti i sina förslag till ett ungdomspaket.", "en": "The Swedish People’s Party included a therapy guarantee in its proposed youth package."}
+      },
+      "programme": {
+        "status": "included",
+        "text": {"fi": "Hallitusohjelma linjasi lasten ja nuorten pääsystä lyhytpsykoterapiaan ja muihin psykososiaalisiin hoitoihin.", "sv": "Regeringsprogrammet åtog sig att förbättra barns och ungas tillgång till korttidspsykoterapi och annan psykosocial behandling.", "en": "The government programme committed to access to short-term psychotherapy and other psychosocial treatment for children and young people."}
+      },
+      "delivery": {
+        "status": "enacted",
+        "url": "https://valtioneuvosto.fi/-/1271139/lapsille-ja-nuorille-terapiatakuu",
+        "text": {"fi": "Toukokuussa 2025 tuli voimaan alle 23-vuotiaita koskeva 28 vuorokauden määräaika laissa määriteltyihin hoitoihin.", "sv": "I maj 2025 infördes en tidsgräns på 28 dygn för vissa behandlingar för personer under 23 år.", "en": "A 28-day time limit for specified treatments for people under 23 took effect in May 2025."}
+      }
+    },
+    {
+      "party": "kd",
+      "title": {"fi": "Lapsivähennys verotukseen", "sv": "Barnavdrag i beskattningen", "en": "Introduce a child tax deduction"},
+      "campaign": {
+        "url": "https://www.kd.fi/files/2023/01/KD_vaaliohjelma_EKV2023-WEB.pdf#page=4",
+        "text": {"fi": "KD esitti lapsivähennyksen käyttöönottoa verotuksessa.", "sv": "KD föreslog ett barnavdrag i beskattningen.", "en": "The Christian Democrats proposed introducing a child deduction in the tax system."}
+      },
+      "programme": {
+        "status": "included",
+        "text": {"fi": "Hallitusohjelma sisälsi linjauksen 50 euron lapsikohtaisesta työtulovähennyksen korotuksesta.", "sv": "Regeringsprogrammet föreslog ett tillägg på 50 euro per barn till arbetsinkomstavdraget.", "en": "The government programme specified a €50 per child increase in the earned-income tax credit."}
+      },
+      "delivery": {
+        "status": "enacted",
+        "url": "https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/2024/702",
+        "text": {"fi": "Työtulovähennyksen lapsikorotus tuli voimaan vuoden 2025 alussa. Vähennys kohdistuu työtulovähennykseen oikeuttaviin tuloihin.", "sv": "Barntillägget trädde i kraft i början av 2025 och gäller inkomster som berättigar till arbetsinkomstavdrag.", "en": "The child increase took effect in early 2025 and applies to income eligible for the earned-income tax credit."}
+      }
+    }
+  ]
+}

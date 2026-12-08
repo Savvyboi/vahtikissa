@@ -1,0 +1,1976 @@
+{
+  "schemaVersion": 1,
+  "source": "https://old-vaalikone.yle.fi/vaalikone/eduskuntavaalit2023/api/public/constituencies",
+  "attribution": "Yle, eduskuntavaalit 2023",
+  "elected": 200,
+  "questions": [
+    {
+      "id": 12,
+      "text": {
+        "fi": "Suomeen ei pidä avata huumeiden käyttöhuoneita.",
+        "sv": "Finland bör inte öppna injiceringsrum för bruk av narkotika.",
+        "en": "Drug use rooms should not be available in Finland."
+      }
+    },
+    {
+      "id": 15,
+      "text": {
+        "fi": "Bensan ja dieselin verotusta on alennettava.",
+        "sv": "Beskattningen av bensin och diesel måste sänkas.",
+        "en": "The tax on petrol and diesel should be lowered."
+      }
+    }
+  ],
+  "entries": [
+    {
+      "districtId": 1,
+      "candidateId": 2124,
+      "number": 220,
+      "mpId": "118",
+      "answers": {
+        "12": 2,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 847,
+      "number": 154,
+      "mpId": "301",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 1718,
+      "number": 86,
+      "mpId": "351",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 1845,
+      "number": 6,
+      "mpId": "358",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 867,
+      "number": 2,
+      "mpId": "451",
+      "answers": {
+        "12": 5,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 144,
+      "number": 247,
+      "mpId": "464",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 1685,
+      "number": 100,
+      "mpId": "499",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 1119,
+      "number": 21,
+      "mpId": "511",
+      "answers": {
+        "12": 5,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 1494,
+      "number": 174,
+      "mpId": "538",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 1056,
+      "number": 69,
+      "mpId": "583",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 1134,
+      "number": 147,
+      "mpId": "612",
+      "answers": {
+        "12": 5,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1966,
+      "number": 372,
+      "mpId": "772",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 1462,
+      "number": 74,
+      "mpId": "778",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 384,
+      "number": 93,
+      "mpId": "784",
+      "answers": {
+        "12": 5,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 390,
+      "number": 31,
+      "mpId": "794",
+      "answers": {
+        "12": 1,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 1312,
+      "number": 108,
+      "mpId": "797",
+      "answers": {
+        "12": 5,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1561,
+      "number": 251,
+      "mpId": "807",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 1521,
+      "number": 89,
+      "mpId": "809",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 1703,
+      "number": 75,
+      "mpId": "846",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 432,
+      "number": 396,
+      "mpId": "913",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1688,
+      "number": 240,
+      "mpId": "926",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 1611,
+      "number": 47,
+      "mpId": "941",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 2056,
+      "number": 188,
+      "mpId": "947",
+      "answers": {
+        "12": 4,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 11,
+      "candidateId": 687,
+      "number": 136,
+      "mpId": "953",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 4,
+      "candidateId": 2326,
+      "number": 57,
+      "mpId": "960",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 26,
+      "number": 122,
+      "mpId": "963",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 503,
+      "number": 80,
+      "mpId": "967",
+      "answers": {
+        "12": 4,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 489,
+      "number": 3,
+      "mpId": "970",
+      "answers": {
+        "12": 5,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 13,
+      "candidateId": 2166,
+      "number": 24,
+      "mpId": "971",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 13,
+      "candidateId": 1774,
+      "number": 88,
+      "mpId": "1089",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 1079,
+      "number": 57,
+      "mpId": "1093",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 664,
+      "number": 2,
+      "mpId": "1094",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 1048,
+      "number": 112,
+      "mpId": "1097",
+      "answers": {
+        "12": 1,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 1403,
+      "number": 166,
+      "mpId": "1099",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 1580,
+      "number": 79,
+      "mpId": "1100",
+      "answers": {
+        "12": 4,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 2019,
+      "number": 74,
+      "mpId": "1106",
+      "answers": {
+        "12": 4,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 917,
+      "number": 193,
+      "mpId": "1109",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 1024,
+      "number": 37,
+      "mpId": "1126",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 2158,
+      "number": 321,
+      "mpId": "1129",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 11,
+      "candidateId": 1112,
+      "number": 16,
+      "mpId": "1131",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 1837,
+      "number": 5,
+      "mpId": "1133",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 1505,
+      "number": 96,
+      "mpId": "1134",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1463,
+      "number": 61,
+      "mpId": "1135",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 1174,
+      "number": 160,
+      "mpId": "1136",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 43,
+      "number": 88,
+      "mpId": "1137",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 1362,
+      "number": 108,
+      "mpId": "1141",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 1042,
+      "number": 79,
+      "mpId": "1142",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 1708,
+      "number": 106,
+      "mpId": "1144",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 2104,
+      "number": 254,
+      "mpId": "1147",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 13,
+      "candidateId": 746,
+      "number": 82,
+      "mpId": "1149",
+      "answers": {
+        "12": 5,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 502,
+      "number": 132,
+      "mpId": "1155",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 1739,
+      "number": 60,
+      "mpId": "1157",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 2020,
+      "number": 400,
+      "mpId": "1189",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 1111,
+      "number": 189,
+      "mpId": "1202",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 1516,
+      "number": 192,
+      "mpId": "1219",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 4,
+      "candidateId": 1075,
+      "number": 88,
+      "mpId": "1265",
+      "answers": {
+        "12": 5,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 1173,
+      "number": 152,
+      "mpId": "1279",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 121,
+      "number": 208,
+      "mpId": "1282",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 2037,
+      "number": 16,
+      "mpId": "1297",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 2080,
+      "number": 150,
+      "mpId": "1298",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1394,
+      "number": 68,
+      "mpId": "1299",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 350,
+      "number": 69,
+      "mpId": "1300",
+      "answers": {
+        "12": 4,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 109,
+      "number": 65,
+      "mpId": "1301",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 2007,
+      "number": 18,
+      "mpId": "1302",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1249,
+      "number": 399,
+      "mpId": "1306",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 103,
+      "number": 60,
+      "mpId": "1308",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 1339,
+      "number": 66,
+      "mpId": "1310",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1666,
+      "number": 263,
+      "mpId": "1311",
+      "answers": {
+        "12": 4,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 1548,
+      "number": 130,
+      "mpId": "1312",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 765,
+      "number": 164,
+      "mpId": "1314",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 1823,
+      "number": 12,
+      "mpId": "1316",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 1513,
+      "number": 58,
+      "mpId": "1318",
+      "answers": {
+        "12": 2,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 1887,
+      "number": 176,
+      "mpId": "1323",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 1796,
+      "number": 204,
+      "mpId": "1325",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 1702,
+      "number": 175,
+      "mpId": "1326",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 148,
+      "number": 97,
+      "mpId": "1327",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1962,
+      "number": 125,
+      "mpId": "1328",
+      "answers": {
+        "12": 5,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 11,
+      "candidateId": 206,
+      "number": 135,
+      "mpId": "1331",
+      "answers": {
+        "12": 4,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 4,
+      "candidateId": 389,
+      "number": 112,
+      "mpId": "1333",
+      "answers": {
+        "12": 5,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 1778,
+      "number": 77,
+      "mpId": "1334",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 1746,
+      "number": 94,
+      "mpId": "1338",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 13,
+      "candidateId": 436,
+      "number": 79,
+      "mpId": "1340",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 1918,
+      "number": 66,
+      "mpId": "1341",
+      "answers": {
+        "12": 4,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 100,
+      "number": 334,
+      "mpId": "1349",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1539,
+      "number": 63,
+      "mpId": "1379",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 158,
+      "number": 11,
+      "mpId": "1382",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 1381,
+      "number": 70,
+      "mpId": "1383",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 233,
+      "number": 74,
+      "mpId": "1384",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 453,
+      "number": 221,
+      "mpId": "1385",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 1809,
+      "number": 230,
+      "mpId": "1387",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 1509,
+      "number": 207,
+      "mpId": "1388",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 224,
+      "number": 138,
+      "mpId": "1389",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 2132,
+      "number": 176,
+      "mpId": "1390",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1181,
+      "number": 328,
+      "mpId": "1391",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 627,
+      "number": 338,
+      "mpId": "1392",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1888,
+      "number": 62,
+      "mpId": "1394",
+      "answers": {
+        "12": 4,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 2053,
+      "number": 82,
+      "mpId": "1396",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 592,
+      "number": 252,
+      "mpId": "1398",
+      "answers": {
+        "12": 2,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1156,
+      "number": 114,
+      "mpId": "1400",
+      "answers": {
+        "12": 1,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 545,
+      "number": 198,
+      "mpId": "1401",
+      "answers": {
+        "12": 1,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1738,
+      "number": 202,
+      "mpId": "1402",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 850,
+      "number": 204,
+      "mpId": "1403",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 1378,
+      "number": 130,
+      "mpId": "1406",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 470,
+      "number": 174,
+      "mpId": "1408",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 1883,
+      "number": 87,
+      "mpId": "1409",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 1529,
+      "number": 163,
+      "mpId": "1411",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 4,
+      "candidateId": 1819,
+      "number": 101,
+      "mpId": "1412",
+      "answers": {
+        "12": 5,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 4,
+      "candidateId": 95,
+      "number": 116,
+      "mpId": "1413",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 2097,
+      "number": 26,
+      "mpId": "1415",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 950,
+      "number": 59,
+      "mpId": "1417",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 110,
+      "number": 155,
+      "mpId": "1418",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 1530,
+      "number": 158,
+      "mpId": "1419",
+      "answers": {
+        "12": 4,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 1465,
+      "number": 84,
+      "mpId": "1421",
+      "answers": {
+        "12": 4,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 2000,
+      "number": 36,
+      "mpId": "1422",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 1803,
+      "number": 29,
+      "mpId": "1424",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 1655,
+      "number": 78,
+      "mpId": "1425",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 259,
+      "number": 63,
+      "mpId": "1426",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 895,
+      "number": 107,
+      "mpId": "1428",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 732,
+      "number": 116,
+      "mpId": "1429",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 1768,
+      "number": 19,
+      "mpId": "1430",
+      "answers": {
+        "12": 5,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 1040,
+      "number": 7,
+      "mpId": "1432",
+      "answers": {
+        "12": 2,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 482,
+      "number": 32,
+      "mpId": "1434",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 1963,
+      "number": 41,
+      "mpId": "1435",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 648,
+      "number": 139,
+      "mpId": "1437",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 978,
+      "number": 141,
+      "mpId": "1439",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 1622,
+      "number": 53,
+      "mpId": "1440",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 1309,
+      "number": 54,
+      "mpId": "1441",
+      "answers": {
+        "12": 1,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 1031,
+      "number": 110,
+      "mpId": "1443",
+      "answers": {
+        "12": 2,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 11,
+      "candidateId": 1901,
+      "number": 69,
+      "mpId": "1445",
+      "answers": {
+        "12": 2,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 11,
+      "candidateId": 1764,
+      "number": 27,
+      "mpId": "1447",
+      "answers": {
+        "12": 1,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 2010,
+      "number": 77,
+      "mpId": "1449",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 2107,
+      "number": 158,
+      "mpId": "1450",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 2130,
+      "number": 159,
+      "mpId": "1451",
+      "answers": {
+        "12": 4,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 163,
+      "number": 3,
+      "mpId": "1452",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 29,
+      "number": 161,
+      "mpId": "1454",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 13,
+      "candidateId": 427,
+      "number": 52,
+      "mpId": "1455",
+      "answers": {
+        "12": 5,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 4,
+      "candidateId": 1683,
+      "number": 113,
+      "mpId": "1467",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 1854,
+      "number": 7,
+      "mpId": "1468",
+      "answers": {
+        "12": 4,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 2255,
+      "number": 117,
+      "mpId": "1469",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 1398,
+      "number": 136,
+      "mpId": "1481",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 1917,
+      "number": 196,
+      "mpId": "1483",
+      "answers": {
+        "12": 4,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 525,
+      "number": 76,
+      "mpId": "1485",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 246,
+      "number": 141,
+      "mpId": "1486",
+      "answers": {
+        "12": 5,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 498,
+      "number": 146,
+      "mpId": "1487",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 1563,
+      "number": 173,
+      "mpId": "1488",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 1,
+      "candidateId": 742,
+      "number": 218,
+      "mpId": "1489",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1866,
+      "number": 52,
+      "mpId": "1490",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 920,
+      "number": 65,
+      "mpId": "1491",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1100,
+      "number": 73,
+      "mpId": "1492",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1122,
+      "number": 78,
+      "mpId": "1493",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1345,
+      "number": 79,
+      "mpId": "1494",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1835,
+      "number": 181,
+      "mpId": "1495",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1675,
+      "number": 258,
+      "mpId": "1496",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1327,
+      "number": 259,
+      "mpId": "1497",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 2241,
+      "number": 327,
+      "mpId": "1498",
+      "answers": {
+        "12": 2,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 215,
+      "number": 336,
+      "mpId": "1499",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1166,
+      "number": 341,
+      "mpId": "1500",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 2,
+      "candidateId": 1641,
+      "number": 433,
+      "mpId": "1501",
+      "answers": {
+        "12": 4,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 1728,
+      "number": 69,
+      "mpId": "1502",
+      "answers": {
+        "12": 1,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 1205,
+      "number": 177,
+      "mpId": "1503",
+      "answers": {
+        "12": 1,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 777,
+      "number": 182,
+      "mpId": "1504",
+      "answers": {
+        "12": 4,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 3,
+      "candidateId": 597,
+      "number": 187,
+      "mpId": "1505",
+      "answers": {
+        "12": 5,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 4,
+      "candidateId": 517,
+      "number": 65,
+      "mpId": "1506",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 4,
+      "candidateId": 1547,
+      "number": 85,
+      "mpId": "1507",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 1383,
+      "number": 56,
+      "mpId": "1508",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 1137,
+      "number": 58,
+      "mpId": "1509",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 6,
+      "candidateId": 1270,
+      "number": 81,
+      "mpId": "1510",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 1058,
+      "number": 13,
+      "mpId": "1511",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 98,
+      "number": 17,
+      "mpId": "1512",
+      "answers": {
+        "12": 1,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 1240,
+      "number": 85,
+      "mpId": "1513",
+      "answers": {
+        "12": 2,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 1029,
+      "number": 149,
+      "mpId": "1514",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 7,
+      "candidateId": 977,
+      "number": 165,
+      "mpId": "1515",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 178,
+      "number": 70,
+      "mpId": "1516",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 2239,
+      "number": 86,
+      "mpId": "1517",
+      "answers": {
+        "12": 2,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 639,
+      "number": 92,
+      "mpId": "1518",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 8,
+      "candidateId": 616,
+      "number": 108,
+      "mpId": "1519",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 866,
+      "number": 12,
+      "mpId": "1520",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 663,
+      "number": 30,
+      "mpId": "1521",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 835,
+      "number": 43,
+      "mpId": "1522",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 1426,
+      "number": 101,
+      "mpId": "1523",
+      "answers": {
+        "12": 1,
+        "15": 1
+      }
+    },
+    {
+      "districtId": 9,
+      "candidateId": 1875,
+      "number": 120,
+      "mpId": "1524",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 1325,
+      "number": 78,
+      "mpId": "1525",
+      "answers": {
+        "12": 2,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 394,
+      "number": 142,
+      "mpId": "1526",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 10,
+      "candidateId": 1654,
+      "number": 143,
+      "mpId": "1527",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 11,
+      "candidateId": 933,
+      "number": 15,
+      "mpId": "1528",
+      "answers": {
+        "12": 2,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 11,
+      "candidateId": 2044,
+      "number": 22,
+      "mpId": "1529",
+      "answers": {
+        "12": 5,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 11,
+      "candidateId": 2140,
+      "number": 55,
+      "mpId": "1530",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 11,
+      "candidateId": 666,
+      "number": 57,
+      "mpId": "1531",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 1729,
+      "number": 13,
+      "mpId": "1532",
+      "answers": {
+        "12": 4,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 1592,
+      "number": 16,
+      "mpId": "1533",
+      "answers": {
+        "12": 4,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 375,
+      "number": 24,
+      "mpId": "1534",
+      "answers": {
+        "12": 4,
+        "15": 2
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 168,
+      "number": 146,
+      "mpId": "1535",
+      "answers": {
+        "12": 5,
+        "15": 4
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 564,
+      "number": 153,
+      "mpId": "1536",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 12,
+      "candidateId": 205,
+      "number": 164,
+      "mpId": "1537",
+      "answers": {
+        "12": 5,
+        "15": 5
+      }
+    },
+    {
+      "districtId": 13,
+      "candidateId": 705,
+      "number": 62,
+      "mpId": "1538",
+      "answers": {
+        "12": 4,
+        "15": 5
+      }
+    }
+  ]
+}
