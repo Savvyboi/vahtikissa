@@ -191,8 +191,10 @@ function updateRouteContext(route,{announce=true}={}){
     programmes: ['promise-indices', ui('Lupaukset ja äänestykset', 'Löften och omröstningar', 'Promises and votes')]
   }[route.page];
   if (Array.isArray(toolEntry) && !route.id && !root.querySelector('.load-error,.civic-tool-entry')) {
+    const position = currentScrollPosition();
     root.querySelector('.page-head,.easy-hero')?.insertAdjacentHTML('afterend',
       `<p class="civic-tool-entry"><a href="#/tools/${toolEntry[0]}">${toolEntry[1]} →</a></p>`);
+    window.scrollTo({ left: position.x, top: position.y, behavior: 'instant' });
   }
   if(announce){const status=$('#route-status');status.textContent='';requestAnimationFrame(()=>{status.textContent=ui(label+' avattu',label+' har öppnats',label+' opened')})}
 }
