@@ -7,9 +7,10 @@ export async function checkUI(page, navigate, data) {
   const valid = {
     votes:new Set(data.votes.map(item=>item.id)), members:new Set(data.members.map(item=>item.id)),
     parties:new Set(data.parties.map(item=>item.code)), sessions:new Set(data.sessions.map(item=>item.id)),
-    legislation:new Set(data.legislation.map(item=>item.id))
+    legislation:new Set(data.legislation.map(item=>item.id)),
+    tools:new Set(['vote-match','reports','downloads','promise-indices','budget-game'])
   };
-  const routes = ['overview','votes','members','parties','programmes','sessions','speeches','legislation','stories','budget','elections','influence','about',
+  const routes = ['overview','votes','members','parties','programmes','sessions','speeches','legislation','stories','budget','elections','influence','about','tools',
     `members/${data.members[0].id}`,`votes/${encodeURIComponent(data.votes[0].id)}`,`parties/${data.parties[0].code}`,`sessions/${data.sessions[0].id}`,`legislation/${encodeURIComponent(data.legislation.find(item=>item.voteIds.length).id)}`];
   async function inspectFields() {
     // Open each filter panel so the fields are exercised through visible controls.
