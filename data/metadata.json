@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-09T15:03:02.871Z",
+  "generatedAt": "2026-12-10T17:00:06.763Z",
   "source": "https://api.eduskunta.fi/api/v1",
   "startDate": "2023-04-02",
   "latest": {
-    "vote": "2026-12-09T14:54:12.609+02:00",
-    "speech": "2026-12-09T00:00:40+00:00",
-    "session": "2026-12-09",
-    "matter": "2026-12-09T14:54:13.82+00:00"
+    "vote": "2026-12-10T16:02:09.083+02:00",
+    "speech": "2026-12-10T15:03:34+00:00",
+    "session": "2026-12-10",
+    "matter": "2026-12-10T16:02:09.083+02:00"
   },
   "counts": {
-    "votes": 2944,
-    "ballots": 585856,
-    "speeches": 43102,
+    "votes": 2945,
+    "ballots": 586055,
+    "speeches": 43274,
     "members": 219,
     "parties": 12,
-    "sessions": 466,
-    "legislation": 7991,
-    "amendments": 1965
+    "sessions": 467,
+    "legislation": 8009,
+    "amendments": 1966
   }
 }
