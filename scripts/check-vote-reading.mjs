@@ -28,7 +28,18 @@ try{
   const text=ai.locator('[data-ai-brief-text]');await text.locator('p').first().waitFor();
   assert.equal(await ai.locator('.ai-brief-method').evaluate(node=>node.open),false,'Source details stay collapsed');
   assert.equal(await text.evaluate(node=>node.scrollHeight>node.clientHeight),false,'Brief text expands to its full height');
-  if(width===1440)assert.ok(await text.evaluate(node=>[...node.children].every(p=>p.offsetWidth<=.9*node.offsetWidth),'Brief paragraphs use a narrower reading column'));
+  if(width===1440){
+   const readableMeasure=await text.locator('p').evaluateAll(paragraphs=>paragraphs.every(paragraph=>{
+    const probe=document.createElement('span');
+    probe.style.cssText='position:absolute;visibility:hidden;inline-size:65ch';
+    paragraph.append(probe);
+    const limit=probe.getBoundingClientRect().width+1;
+    probe.remove();
+    const cap=parseFloat(getComputedStyle(paragraph).maxInlineSize);
+    return cap>0&&cap<=limit&&paragraph.getBoundingClientRect().width<=limit;
+   }));
+   assert.ok(readableMeasure,'Brief paragraphs have a maximum reading measure of 65ch');
+  }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.locator(view==='simple'?'[data-easy-voters]':'[data-voter-list]').scrollIntoViewIfNeeded();
   await page.screenshot({path:new URL('../.hermes-tmp.vote-reading/'+view+'-'+width+'.png',import.meta.url).pathname.replace(/^\/(.:)/,'$1')});
