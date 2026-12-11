@@ -60,6 +60,8 @@ const themes = {
   system: ['', 'Automaattinen (Novus)', 'Automatisk (Novus)', 'Automatic (Novus)'],
   art: ['◧', 'Novus', 'Novus', 'Novus'],
   'art-dark': ['◨', 'Novus (tumma)', 'Novus (mörk)', 'Novus (dark)'],
+  brutalist: ['▥', 'Brutalismi', 'Brutalism', 'Brutalism'],
+  'brutalist-dark': ['▨', 'Brutalismi (tumma)', 'Brutalism (mörk)', 'Brutalism (dark)'],
   light: ['☀', 'Vaalea', 'Ljus', 'Light'],
   dark: ['☾', 'Tumma', 'Mörk', 'Dark'],
   dusk: ['◒', 'Hämärä', 'Skymning', 'Dusk'],

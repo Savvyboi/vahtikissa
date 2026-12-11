@@ -15,7 +15,11 @@ const index = emptyInsights();
 index.programmes[programme.id] = { ...programme, party: programmes.parties[0].code, tags: [tag] };
 const files = { votes: 'a'.repeat(64) + '.json', legislation: 'b'.repeat(64) + '.json' };
 for (const [kind, item] of [['votes', vote], ['legislation', law]]) index.records[kind][item.id] = { fingerprint: sourceFingerprint(kind,item), tags:[tag.id], file: files[kind] };
-const brief = { fi: 'Suomenkielinen AI-lyhennelmä.\n\nTässä on toinen kappale.', sv: 'En svensk AI-sammanfattning.', en: 'An English AI brief. <img src=x onerror=alert(1)>' };
+const englishParagraphs = [
+  'The proposal would open a new application period for residents whose previous applications are still pending. The application date and the evidence requirements would apply to everyone in the pilot area, e.g. Helsinki and Espoo.',
+  'The report describes 1.1.2027 as the earliest possible start date. It also recommends publishing the outcome of the pilot. <img src=x onerror=alert(1)>'
+];
+const brief = { fi: 'Suomenkielinen AI-lyhennelmä.\n\nTässä on toinen kappale.', sv: 'En svensk AI-sammanfattning.', en: englishParagraphs.join(' ') };
 let browser;
 try {
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -47,7 +51,8 @@ try {
     assert.equal(await page.locator('[data-ai-brief-text]').innerText(), brief.sv);
     await page.locator('[data-ai-language="sv"]').press('ArrowRight');
     assert.equal(await page.locator('[data-ai-language="en"]').getAttribute('aria-selected'),'true');
-    assert.equal(await page.locator('[data-ai-brief-text]').innerText(),brief.en);
+    assert.deepEqual(await page.locator('[data-ai-brief-text] p').allTextContents(),englishParagraphs,'Cached text wraps at a sentence boundary and keeps its wording');
+    assert.equal(await page.locator('[data-ai-brief-text]').getAttribute('lang'),'en');
     assert.equal(await page.locator('[data-ai-brief-text] img').count(),0,'Model output must never become HTML');
     assert.equal(await page.locator('.ai-brief-method').getAttribute('open'),null);
     await page.locator('.ai-brief-method>summary').click();

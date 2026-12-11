@@ -82,6 +82,29 @@ function briefPanel(kind, item, lang) {
     '</summary><p class="ai-notice">' + notice(lang) + '</p><div data-ai-evidence></div><p class="ai-provenance"></p><a href="' + e(safeURL(item.resultUrl || item.url || item.documentUrl)) + '" target="_blank" rel="noreferrer">' +
     L(lang, 'Alkuperäinen lähde', 'Originalkälla', 'Original source') + ' ↗</a></details></div></details>';
 }
+
+const briefAbbreviation = /(?:^|[^\p{L}.])(?:esim|mm|nk|ns|vrt|ks|nro|mom|jne|t\.ex|bl\.a|m\.m|m\.fl|nr|res|ca|etc|e\.g|i\.e|no|mr|mrs|ms|dr|prof|vs|vp|rd|\p{L})\.$/iu;
+
+function briefParagraphs(text, language) {
+  const paragraphs = text.split(/\r?\n\s*\r?\n/u).map(paragraph => paragraph.trim());
+  if (paragraphs.length > 1 || text.length <= 280 || !Intl.Segmenter) return paragraphs;
+
+  // Cached brief text often has no paragraph breaks. Keep the wording and
+  // use sentence boundaries, avoiding short fragments and abbreviations.
+  const sentences = [...new Intl.Segmenter(language, { granularity: 'sentence' }).segment(text)];
+  const blocks = [];
+  let start = 0;
+  for (let i = 1; i < sentences.length; i++) {
+    const { index, segment } = sentences[i];
+    if (index - start < 195 || text.length - index < 85) continue;
+    if (!/^[\s"'“‘«»„(]*\p{Lu}/u.test(segment) || briefAbbreviation.test(sentences[i - 1].segment.trimEnd())) continue;
+    blocks.push(text.slice(start, index).trim());
+    start = index;
+  }
+  blocks.push(text.slice(start).trim());
+  return blocks;
+}
+
 function mountBrief(holder, kind, item, lang) {
   holder.innerHTML = briefPanel(kind, item, lang);
   const details = holder.querySelector('details'), content = holder.querySelector('[data-ai-brief-content]');
@@ -110,12 +133,12 @@ function mountBrief(holder, kind, item, lang) {
         const uid = 'ai-' + kind + '-' + String(item.id).replace(/[^a-z0-9-]/gi, '-');
         content.removeAttribute('role');
         content.innerHTML = '<div class="ai-language-tabs" role="tablist" aria-label="' + L(lang, 'Lyhennelmän kieli', 'Sammanfattningens språk', 'Brief language') + '">' +
-          [['fi','Suomi'],['sv','Svenska'],['en','English']].map(([key, name]) => '<button type="button" role="tab" id="' + uid + '-tab-' + key + '" data-ai-language="' + key + '" aria-controls="' + uid + '-panel" aria-selected="' + (key === lang) + '" tabindex="' + (key === lang ? '0' : '-1') + '">' + name + '</button>').join('') +
+          [['fi','Suomi'],['sv','Svenska'],['en','English']].map(([key, name]) => '<button type="button" role="tab" id="' + uid + '-tab-' + key + '" lang="' + key + '" data-ai-language="' + key + '" aria-controls="' + uid + '-panel" aria-selected="' + (key === lang) + '" tabindex="' + (key === lang ? '0' : '-1') + '">' + name + '</button>').join('') +
           '</div><div role="tabpanel" id="' + uid + '-panel" aria-labelledby="' + uid + '-tab-' + lang + '" lang="' + lang + '" tabindex="0" data-ai-brief-text></div>';
         const panel = content.querySelector('[role="tabpanel"]');
-        const renderText = language => panel.replaceChildren(...validated.brief[language].split(/\r?\n\s*\r?\n/u).map(text => {
+        const renderText = language => panel.replaceChildren(...briefParagraphs(validated.brief[language], language).map(text => {
           const paragraph = document.createElement('p');
-          paragraph.textContent = text.trim();
+          paragraph.textContent = text;
           return paragraph;
         }));
         renderText(lang);

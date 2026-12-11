@@ -53,6 +53,21 @@ try {
   await ready();
   assert.equal(await themeSelect.inputValue(),'system','Selecting Automatic survives reload');
   await audit('Dark Novus system default');
+  for (const [theme, scheme] of [['brutalist', 'light'], ['brutalist-dark', 'dark']]) {
+    await themeSelect.selectOption(theme);
+    await audit('Brutalism homepage / ' + scheme);
+    assert.equal(await page.locator('html').evaluate(node => getComputedStyle(node).colorScheme), scheme);
+    await page.setViewportSize({width:320,height:740});
+    await audit('Brutalism homepage / 320px / ' + scheme);
+    await page.setViewportSize({width:1440,height:1000});
+    await page.route(appURL,blockApp);
+    await page.reload();
+    assert.equal(await activeTheme(),theme,'An explicit Brutalism choice applies before the app loads');
+    await page.unroute(appURL,blockApp);
+    await page.reload();
+    await ready();
+    assert.equal(await themeSelect.inputValue(),theme,'The picker retains the choice after reload');
+  }
   await page.evaluate(()=>localStorage.setItem('vahtikissa-theme','invalid-theme'));
   await page.reload();
   await ready();
@@ -102,7 +117,7 @@ try {
     await summary.click();await search.fill('');
     assert.equal(await search.inputValue(),'');
     await summary.click();
-    for(const theme of ['art','art-dark','light','dark','contrast']) {
+    for(const theme of ['art','art-dark','brutalist','brutalist-dark','light','dark','contrast']) {
       await page.locator('.theme-select').selectOption(theme);
       await audit(`${view} / collapsed / ${theme}`);
       await summary.click();await audit(`${view} / expanded / ${theme}`);await summary.click();
