@@ -1,0 +1,259 @@
+html[data-theme|="brutalist"] {
+  color-scheme: light;
+  --paper: #e8e5db;
+  --white: #faf8f0;
+  --surface-subtle: #dfdbd0;
+  --ink: #232521;
+  --muted: #56584f;
+  --line: #a9a698;
+  --control-line: #747469;
+  --blue: #873a24;
+  --light-blue: #f0dfd3;
+  --on-blue: #fffaf2;
+  --radius: 0px;
+  --shadow: none;
+  --home-hero-background: #d8d5c9;
+  --home-hero-ink: var(--ink);
+  --brutalist-display: "DM Sans", Arial, sans-serif;
+  --brutalist-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --brutalist-concrete: #c4c0b5;
+  --brutalist-slab: #e3ded2;
+  --brutalist-joint: #968f81;
+  --brutalist-recess: #66685f;
+  --brutalist-grain: #39352d0d;
+  --brutalist-oxide: #a94734;
+  --brutalist-ochre: #c89b3f;
+  --brutalist-ultramarine: #36567d;
+}
+
+@media screen {
+  html[data-theme="brutalist-dark"] {
+    color-scheme: dark;
+    --paper: #20231f;
+    --white: #2a2d28;
+    --surface-subtle: #34372f;
+    --ink: #f5f0e2;
+    --muted: #c9c7b9;
+    --line: #686b60;
+    --control-line: #999d8d;
+    --blue: #ffb79b;
+    --light-blue: #4b352d;
+    --on-blue: #2e2019;
+    --home-hero-background: #31352e;
+    --brutalist-concrete: #45483f;
+    --brutalist-slab: #848275;
+    --brutalist-joint: #535448;
+    --brutalist-recess: #262a24;
+    --brutalist-grain: #f5f0e20d;
+    --brutalist-oxide: #ab523b;
+    --brutalist-ochre: #b58c40;
+    --brutalist-ultramarine: #4a678e;
+  }
+}
+
+html[data-theme|="brutalist"] :is(main h1, main h2, main h3, .brand > span:last-child) {
+  font-family: var(--brutalist-display);
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+
+html[data-theme|="brutalist"] .brand > span:last-child {
+  font-size: 1.3rem;
+}
+
+html[data-theme|="brutalist"] .site-header {
+  background: var(--white);
+  border-bottom: 4px solid var(--ink);
+}
+
+html[data-theme|="brutalist"] :is(.brand-mark, .search-button, .menu-button, .theme-control, .language-select, #main-navigation, #main-navigation a, #main-navigation summary) {
+  border-radius: 0;
+}
+
+html[data-theme|="brutalist"] #main-navigation {
+  background: var(--surface-subtle);
+}
+
+html[data-theme|="brutalist"] #main-navigation a[aria-current="page"] {
+  background: var(--white);
+  box-shadow: inset .28rem 0 var(--blue);
+}
+
+html[data-theme|="brutalist"] :is(.eyebrow, .easy-eyebrow, #main-navigation details > summary) {
+  font-family: var(--brutalist-mono);
+}
+
+html[data-theme|="brutalist"] :is(.home-page .home-hero, .easy-hero-home) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--control-line);
+  border-radius: 0;
+  background: var(--home-hero-background);
+  color: var(--home-hero-ink);
+}
+
+html[data-theme|="brutalist"] .home-hero > div {
+  min-width: 0;
+  padding: clamp(1.15rem, 3.6vw, 3.25rem);
+}
+
+html[data-theme|="brutalist"] :is(.home-page .home-hero h1, .easy-hero-home h1) {
+  max-inline-size: 16ch;
+  font-size: clamp(2.2rem, 5.2vw, 5.25rem);
+  line-height: 1;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+html[data-theme|="brutalist"] .home-hero .home-actions .home-action-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--on-blue);
+}
+
+html[data-theme|="brutalist"] .easy-hero-home {
+  --hero-inset: clamp(1.15rem, 3.6vw, 3.25rem);
+}
+
+html[data-theme|="brutalist"] .easy-hero-home > * {
+  grid-column: 1;
+  margin-inline: var(--hero-inset);
+}
+
+html[data-theme|="brutalist"] .easy-hero-home .easy-eyebrow {
+  margin-block: var(--hero-inset) .55rem;
+}
+
+html[data-theme|="brutalist"] .easy-hero-home .easy-lead {
+  color: inherit;
+  margin-block: .8rem 0;
+}
+
+html[data-theme|="brutalist"] .easy-hero-home .home-actions {
+  margin-block: 1.15rem var(--hero-inset);
+}
+
+/* Three floors of recessed loggias sit between the rooftop volumes and the pilotis. */
+html[data-theme|="brutalist"] :is(.home-hero, .easy-hero-home)::after {
+  --facade: left 37.5% / 100% 64% no-repeat;
+  content: "";
+  min-block-size: clamp(7rem, 27vw, 12rem);
+  border-block-start: 1px solid var(--control-line);
+  background:
+    repeating-linear-gradient(0deg, var(--brutalist-grain) 0 1px, transparent 1px 5px),
+    linear-gradient(var(--brutalist-slab) 0 6%, var(--brutalist-joint) 6% 8%, transparent 8% 32%,
+      var(--brutalist-slab) 32% 38%, var(--brutalist-joint) 38% 40%, transparent 40% 64%,
+      var(--brutalist-slab) 64% 70%, var(--brutalist-joint) 70% 72%, transparent 72% 92%,
+      var(--brutalist-slab) 92% 100%) var(--facade),
+    repeating-linear-gradient(90deg, var(--brutalist-slab) 0 2%, var(--brutalist-joint) 2% 3.2%,
+      transparent 3.2% 16.667%) var(--facade),
+    linear-gradient(90deg, transparent 0 16.667%, var(--brutalist-oxide) 16.667% 33.333%,
+      transparent 33.333% 66.667%, var(--brutalist-ultramarine) 66.667% 83.333%, transparent 83.333%)
+      left 29% / 100% 8% no-repeat,
+    linear-gradient(90deg, transparent 0 33.333%, var(--brutalist-ochre) 33.333% 50%,
+      transparent 50% 83.333%, var(--brutalist-oxide) 83.333%)
+      left 51% / 100% 8% no-repeat,
+    linear-gradient(90deg, var(--brutalist-ultramarine) 0 16.667%, transparent 16.667% 50%,
+      var(--brutalist-ochre) 50% 66.667%, transparent 66.667%)
+      left 71.5% / 100% 8% no-repeat,
+    repeating-linear-gradient(90deg, var(--brutalist-recess) 0 13.5%, var(--brutalist-joint) 13.5% 16.667%)
+      var(--facade),
+    linear-gradient(90deg, var(--brutalist-slab) 0 76%, var(--brutalist-joint) 76%) 15% top / 18% 15% no-repeat,
+    radial-gradient(ellipse at 50% 100%, var(--brutalist-slab) 0 65%, transparent 66%) 82% 5% / 18% 12% no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 9%, var(--brutalist-slab) 9% 13.5%,
+      var(--brutalist-joint) 13.5% 15%, transparent 15% 25%) left 94% / 100% 18% no-repeat,
+    linear-gradient(transparent 0 94.5%, var(--brutalist-joint) 94.5% 96%, var(--brutalist-slab) 96%)
+      var(--brutalist-concrete);
+}
+
+html[data-theme|="brutalist"] :is(.page-head, .easy-hero:not(.easy-hero-home)) {
+  gap: 1rem;
+  padding: clamp(.85rem, 2.4vw, 1.75rem);
+  border: 1px solid var(--control-line);
+  border-block-start: .4rem solid var(--ink);
+  background: var(--white);
+  overflow-wrap: anywhere;
+}
+
+html[data-theme|="brutalist"] :is(.page-head, .easy-hero:not(.easy-hero-home)) h1 {
+  line-height: 1.1;
+}
+
+html[data-theme|="brutalist"] main:is([data-route^="#/votes/"], [data-route^="#/legislation/"], [data-route^="#/speeches/"]) :is(.page-head, .easy-hero) h1 {
+  font-size: clamp(1.75rem, 3.3vw, 3.05rem);
+}
+
+html[data-theme|="brutalist"] :is(.home-featured-story, .home-following, .home-election, .home-vote, .home-data, .vote-summary) {
+  border-color: var(--control-line);
+  border-block-start: .3rem solid var(--ink);
+  border-radius: 0;
+}
+
+html[data-theme|="brutalist"] :is(.home-following, .home-vote) {
+  border-block-start-color: var(--blue);
+}
+
+html[data-theme|="brutalist"] :is(.home-vote-totals dd, .home-data .stat strong) {
+  font-family: var(--brutalist-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme|="brutalist"] .site-footer {
+  border-block-start: 4px solid var(--ink);
+}
+
+html[data-theme|="brutalist"] .bill-stories {
+  --display: var(--brutalist-display);
+  --chrome: #272a24;
+  --chrome-text: #f5f0e2;
+}
+
+html[data-theme|="brutalist"] .bill-stories :is(.reader, .story-chrome, .story-cover, .story-choice) {
+  border-radius: 0;
+}
+
+@media screen {
+  html[data-theme="brutalist-dark"] .bill-stories {
+    --paper: var(--white);
+    --paper-dark: var(--surface-subtle);
+    --ink: inherit;
+    --muted: inherit;
+    --line: inherit;
+    --green: #c6dfac;
+    --green-tint: #384333;
+    --clay: var(--blue);
+    --clay-tint: var(--light-blue);
+    --focus: var(--blue);
+  }
+}
+
+@media screen and (min-width: 850px) {
+  html[data-theme|="brutalist"] :is(.home-page .home-hero, .easy-hero-home) {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  html[data-theme|="brutalist"] :is(.home-hero, .easy-hero-home)::after {
+    min-block-size: 19rem;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--control-line);
+  }
+  html[data-theme|="brutalist"] .easy-hero-home::after {
+    grid-area: 1 / 2 / span 4;
+  }
+}
+
+@media (forced-colors: active), print {
+  html[data-theme|="brutalist"] :is(.home-hero, .easy-hero-home)::after { display: none; }
+  html[data-theme|="brutalist"] :is(.home-page .home-hero, .easy-hero-home) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  html[data-theme|="brutalist"] :is(.home-page .home-hero, .easy-hero-home) {
+    background: none;
+    color: var(--ink);
+  }
+}

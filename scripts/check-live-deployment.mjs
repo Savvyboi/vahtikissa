@@ -7,6 +7,7 @@ export const DEPLOYMENT_FILES = Object.freeze([
   'home-overview.js',
   'home-overview.css',
   'art-theme.css',
+  'brutalist-theme.css',
   'assets/vendor/barlow-condensed-700.woff2',
   'assets/home-rental-housing.webp',
   'bill-stories/catalogue.js',

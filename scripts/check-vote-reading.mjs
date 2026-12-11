@@ -24,8 +24,11 @@ try{
   }
   const ai=page.locator('[data-ai-brief]');await ai.waitFor();
   assert.ok(await page.evaluate(()=>{const ai=document.querySelector('.ai-insights'),context=document.querySelector('.vote-summary,.easy-vote-context');return Boolean(context.compareDocumentPosition(ai)&Node.DOCUMENT_POSITION_FOLLOWING);}));
-  await ai.locator(':scope>summary').click();await page.locator('[data-ai-language="fi"]').waitFor();
-  if(width===1440)assert.ok((await ai.boundingBox()).height<420,'Opened brief stays compact');
+  await ai.locator(':scope>summary').click();
+  const text=ai.locator('[data-ai-brief-text]');await text.locator('p').first().waitFor();
+  assert.equal(await ai.locator('.ai-brief-method').evaluate(node=>node.open),false,'Source details stay collapsed');
+  assert.equal(await text.evaluate(node=>node.scrollHeight>node.clientHeight),false,'Brief text expands to its full height');
+  if(width===1440)assert.ok(await text.evaluate(node=>[...node.children].every(p=>p.offsetWidth<=.9*node.offsetWidth),'Brief paragraphs use a narrower reading column'));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.locator(view==='simple'?'[data-easy-voters]':'[data-voter-list]').scrollIntoViewIfNeeded();
   await page.screenshot({path:new URL('../.hermes-tmp.vote-reading/'+view+'-'+width+'.png',import.meta.url).pathname.replace(/^\/(.:)/,'$1')});
@@ -41,6 +44,6 @@ try{
   }
  }
  await page.setViewportSize({width:320,height:844});await page.goto(base+'/?view=full#/elections');await page.locator('[data-election-tab="candidates"]').click();await page.locator('[data-filter-panel]>summary').click();await page.locator('[data-advanced]>summary').click();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Opened candidate controls fit 320px');
- console.log('Vote reading checks passed: all ballots, party links, compact context/briefs, both views, mobile and unified controls.');
+ console.log('Vote reading checks passed: all ballots, party links, compact context, brief layout, both views, mobile and unified controls.');
 }finally{await browser?.close();server?.kill();}
 
