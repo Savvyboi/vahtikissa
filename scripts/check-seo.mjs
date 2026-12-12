@@ -154,6 +154,29 @@ try {
       await share.getByText('Linkki kopioitu.').waitFor();
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), SITE_URL + 'aanestykset/2025-130-9.html');
     }
+    for (const [theme, scheme] of [['brutalist', 'light'], ['brutalist-dark', 'dark']]) {
+      await page.goto(url + '/#/overview');
+      await ready('#/overview');
+      await page.locator('.theme-select').selectOption(theme);
+      await page.locator('.footer-records').click();
+      await page.waitForURL(new URL('/tietoa.html', url).href);
+      for (const path of ['/tietoa.html', '/aanestykset/2025-130-9.html', '/budjetti.html', '/en/bills.html']) {
+        await page.goto(new URL(path, url).href);
+        assert.equal(await page.locator('html').getAttribute('data-theme'), theme, path + ' retains the theme');
+        const appearance = await page.locator('main h1').evaluate(heading => {
+          const style = getComputedStyle(heading);
+          return { scheme: style.colorScheme, rule: parseFloat(style.borderBlockStartWidth) };
+        });
+        assert.equal(appearance.scheme, scheme, path + ' uses the saved palette');
+        assert.ok(appearance.rule >= 4, path + ' renders the Brutalism heading');
+      }
+    }
+    await page.evaluate(() => localStorage.removeItem('vahtikissa-theme'));
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.reload();
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'art-dark', 'Standalone pages use the device default');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'art');
     assert.deepEqual(errors, [], 'Metadata integration does not cause browser errors');
   } finally { await context.close(); }
   console.log('Static homepage and record pages, structured data, favicon delivery, localized route/detail metadata and canonical URL checks passed.');

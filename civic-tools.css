@@ -11,7 +11,7 @@
   max-width: 100%;
   padding: .5rem .75rem;
   border: 1px solid var(--line);
-  border-radius: .4rem;
+  border-radius: var(--radius);
   background: var(--white);
   color: var(--ink);
   font: inherit;

@@ -109,6 +109,8 @@ test('generated sitemap pages have unique metadata and are reachable through HTM
     assert.ok(!titles.has(title), 'Duplicate page title: ' + title);
     titles.add(title);
     if (!path) continue;
+    assert.match(html, /<script src="\/theme-start\.js" data-follow-system><\/script>/u);
+    assert.match(html, /href="\/brutalist-theme\.css(?:\?[^"]*)?"/u);
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
     assert.equal(graph.find(node => node['@type'] === 'WebPage').url, SITE_URL + path);
     assert.equal(graph.find(node => node['@type'] === 'BreadcrumbList').itemListElement.at(-1).item, SITE_URL + path);
@@ -116,7 +118,7 @@ test('generated sitemap pages have unique metadata and are reachable through HTM
     for (const [lang, url] of alternateLinks) {
       const alternate = pages.get(new URL(url).pathname.slice(1));
       assert.ok(alternate);
-      assert.ok(alternate.includes(`<html lang="${lang === 'x-default' ? 'fi' : lang}">`));
+      assert.ok(alternate.includes(`<html lang="${lang === 'x-default' ? 'fi' : lang}" data-theme="art">`));
       assert.deepEqual([...alternate.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(([, lang, url]) => [lang, url]), alternateLinks);
     }
   }
