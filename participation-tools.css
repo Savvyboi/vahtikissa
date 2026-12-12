@@ -1,5 +1,6 @@
 .participation-page {
   max-width: 1060px;
+  overflow-wrap: anywhere;
 }
 
 .participation-header {
@@ -36,6 +37,10 @@
 .participation-dataset h2,
 .participation-report h2 {
   font-size: clamp(1.45rem, 3.6vw, 2.2rem);
+}
+
+.participation-question h2 {
+  hyphens: auto;
 }
 
 .participation-question fieldset {

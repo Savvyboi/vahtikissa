@@ -125,10 +125,12 @@ function pageHTML({ path, title, description, body, lang = 'fi', parent, variant
     ['title', pageTitle], ['description', description], ['image', image], ['image:alt', meta.imageAlt]
   ];
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${lang}" data-theme="art">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script src="/theme-start.js" data-follow-system></script>
 <title>${e(pageTitle)}</title>
 <meta name="description" content="${e(description)}">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -143,8 +145,10 @@ ${social.map(([key, value]) => `<meta property="og:${key}" content="${e(value)}"
 ${social.map(([key, value]) => `<meta name="twitter:${key}" content="${e(value)}">`).join('\n')}
 <script type="application/ld+json">${json}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/styles.css?v=20261211">
 <link rel="stylesheet" href="/seo.css">
+<link rel="stylesheet" href="/art-theme.css">
+<link rel="stylesheet" href="/brutalist-theme.css?v=coverage">
 </head>
 <body>
 <main class="page record-page">

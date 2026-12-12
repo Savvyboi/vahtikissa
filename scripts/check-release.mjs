@@ -28,6 +28,7 @@ try {
   };
   const themeSelect=page.locator('.theme-select');
   const activeTheme=()=>page.locator('html').getAttribute('data-theme');
+  const recentTools=['tools','tools/vote-match','tools/reports','tools/downloads','tools/promise-indices','tools/budget-game'];
   await page.emulateMedia({colorScheme:'dark'});
   const appURL=target=>target.pathname==='/app.js';
   const blockApp=route=>route.abort();
@@ -67,6 +68,22 @@ try {
     await page.reload();
     await ready();
     assert.equal(await themeSelect.inputValue(),theme,'The picker retains the choice after reload');
+    for (const [view, width] of [['full', 1440], ['simple', 320]]) {
+      await page.setViewportSize({width,height:930});
+      for (const route of recentTools) {
+        await visit(route,view);
+        assert.equal(await activeTheme(),theme,route+' uses the saved theme');
+        const masthead=page.locator('main :is(.page-head,.participation-header)').first();
+        assert.ok(await masthead.evaluate(node=>parseFloat(getComputedStyle(node).borderBlockStartWidth)>=4),route+' uses the Brutalism masthead');
+        await audit(`${view} / ${width}px / ${theme} / ${route}`);
+        if (width===320 && route==='tools/vote-match') {
+          await page.addStyleTag({content:'.participation-question h2 { font-family: monospace !important; }'});
+          assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'Long official vote titles fit wider fonts at 320px');
+        }
+      }
+    }
+    await page.setViewportSize({width:1440,height:1000});
+    await visit('overview');
   }
   await page.evaluate(()=>localStorage.setItem('vahtikissa-theme','invalid-theme'));
   await page.reload();
@@ -74,6 +91,13 @@ try {
   assert.equal(await themeSelect.inputValue(),'system','Unknown stored themes fall back to Automatic');
   await page.emulateMedia({colorScheme:'light'});
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='art');
+  const unavailableAnalytics=route=>route.abort();
+  await page.route('**/data/speech-analytics.json',unavailableAnalytics);
+  await visit('speeches');
+  await page.locator('#speech-list-heading').waitFor();
+  await page.locator('[data-list] .speech').first().waitFor();
+  await audit('Speech results retain heading order without analytics');
+  await page.unroute('**/data/speech-analytics.json',unavailableAnalytics);
   const routes=['overview','votes','members','parties','sessions','speeches','legislation','budget','elections','influence','programmes',`members/${data.members[0].id}`,`sessions/${data.sessions[0].id}`,`parties/${data.parties[0].code}`];
   for(const view of ['full','simple']) {
     for(const route of routes) {

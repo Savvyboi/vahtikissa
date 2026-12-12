@@ -7,15 +7,7 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#e9dfcc">
   <meta name="color-scheme" content="light dark">
-  <script>
-    (() => {
-      let savedTheme;
-      try { savedTheme = localStorage.getItem('vahtikissa-theme'); } catch {}
-      const theme = savedTheme === 'forest' ? 'art' : savedTheme;
-      document.documentElement.dataset.theme = ['art', 'art-dark', 'brutalist', 'brutalist-dark', 'light', 'dark', 'dusk', 'contrast'].includes(theme)
-        ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'art-dark' : 'art';
-    })();
-  </script>
+  <script src="theme-start.js"></script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vahtikissa">
   <meta property="og:title" content="Vahtikissa – eduskunnan äänestykset ja kansanedustajat">
@@ -91,12 +83,12 @@
   <link rel="stylesheet" href="election-2027.css">
   <link rel="stylesheet" href="political-ads.css">
   <link rel="stylesheet" href="art-theme.css">
-  <link rel="stylesheet" href="civic-tools.css">
-  <link rel="stylesheet" href="participation-tools.css">
+  <link rel="stylesheet" href="civic-tools.css?v=theme-coverage">
+  <link rel="stylesheet" href="participation-tools.css?v=theme-coverage">
   <link rel="stylesheet" href="promise-indices.css">
-  <link rel="stylesheet" href="brutalist-theme.css?v=facade">
+  <link rel="stylesheet" href="brutalist-theme.css?v=coverage">
   <noscript><style>.site-introduction .loading{display:none}</style></noscript>
-  <script type="module" src="app.js?v=20261211"></script>
+  <script type="module" src="app.js?v=theme-coverage"></script>
 </head>
 <body>
   <a class="skip" href="#content">Siirry sisältöön</a>

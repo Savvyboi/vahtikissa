@@ -168,7 +168,7 @@ html[data-theme|="brutalist"] :is(.home-hero, .easy-hero-home)::after {
       var(--brutalist-concrete);
 }
 
-html[data-theme|="brutalist"] :is(.page-head, .easy-hero:not(.easy-hero-home)) {
+html[data-theme|="brutalist"] :is(.page-head, .easy-hero:not(.easy-hero-home), .participation-header, .record-page > h1) {
   gap: 1rem;
   padding: clamp(.85rem, 2.4vw, 1.75rem);
   border: 1px solid var(--control-line);
@@ -177,8 +177,17 @@ html[data-theme|="brutalist"] :is(.page-head, .easy-hero:not(.easy-hero-home)) {
   overflow-wrap: anywhere;
 }
 
-html[data-theme|="brutalist"] :is(.page-head, .easy-hero:not(.easy-hero-home)) h1 {
+html[data-theme|="brutalist"] :is(.page-head h1, .easy-hero:not(.easy-hero-home) h1, .participation-header h1, .record-page > h1) {
   line-height: 1.1;
+}
+
+html[data-theme|="brutalist"] .record-page > h1 { max-inline-size: none; }
+
+@media (max-width: 480px) {
+  html[data-theme|="brutalist"] .participation-header h1 {
+    font-size: clamp(1.75rem, 8vw, 2.4rem);
+    hyphens: auto;
+  }
 }
 
 html[data-theme|="brutalist"] main:is([data-route^="#/votes/"], [data-route^="#/legislation/"], [data-route^="#/speeches/"]) :is(.page-head, .easy-hero) h1 {

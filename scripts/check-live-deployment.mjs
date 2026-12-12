@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 export const DEPLOYMENT_FILES = Object.freeze([
   'index.html',
   'app.js',
+  'theme-start.js',
   'home-overview.js',
   'home-overview.css',
   'art-theme.css',
