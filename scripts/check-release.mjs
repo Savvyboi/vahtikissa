@@ -76,6 +76,10 @@ try {
         const masthead=page.locator('main :is(.page-head,.participation-header)').first();
         assert.ok(await masthead.evaluate(node=>parseFloat(getComputedStyle(node).borderBlockStartWidth)>=4),route+' uses the Brutalism masthead');
         await audit(`${view} / ${width}px / ${theme} / ${route}`);
+        if (width===320 && route==='tools/vote-match') {
+          await page.addStyleTag({content:'.participation-question h2 { font-family: monospace !important; }'});
+          assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'Long official vote titles fit wider fonts at 320px');
+        }
       }
     }
     await page.setViewportSize({width:1440,height:1000});
