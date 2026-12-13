@@ -1,4 +1,25 @@
 // Shared calculations for the visual budget explorer.
+export const expenseNames = {
+  '21': ['Eduskunta', 'Riksdagen', 'Parliament'], '22': ['Tasavallan presidentti', 'Republikens president', 'President of the Republic'],
+  '23': ['Valtioneuvosto', 'Statsrådet', 'Government'], '24': ['Ulkoasiat', 'Utrikesfrågor', 'Foreign affairs'],
+  '25': ['Oikeus', 'Rättsväsende', 'Justice'], '26': ['Sisäinen turvallisuus', 'Inre säkerhet', 'Internal security'],
+  '27': ['Puolustus', 'Försvar', 'Defence'], '28': ['Valtiovarainministeriön menot', 'Finansministeriets utgifter', 'Ministry of Finance spending'],
+  '29': ['Koulutus ja kulttuuri', 'Utbildning och kultur', 'Education and culture'], '30': ['Maa- ja metsätalous', 'Jord- och skogsbruk', 'Agriculture and forestry'],
+  '31': ['Liikenne ja viestintä', 'Trafik och kommunikation', 'Transport and communications'], '32': ['Työ ja elinkeinot', 'Arbete och näringsliv', 'Employment and the economy'],
+  '33': ['Sosiaali- ja terveys', 'Social- och hälsovård', 'Social affairs and health'], '35': ['Ympäristö', 'Miljö', 'Environment'],
+  '36': ['Valtionvelan korot ja muut menot', 'Räntor och andra utgifter för statsskulden', 'Interest and other public debt costs']
+};
+
+export function joulurahatLink(L, year, branch) {
+  const params = new URLSearchParams();
+  if (year) params.set('year', year);
+  if (branch && Object.hasOwn(expenseNames, branch)) params.set('branch', branch);
+  return `<a class="joulurahat-link" href="#/budget/joulurahat${params.size ? '?' + params.toString().replaceAll('&', '&amp;') : ''}">
+    <span aria-hidden="true">✷</span><strong>${L('Eduskunnan joulurahat', 'Riksdagens julklappspengar', 'Parliament’s Christmas allocations')}</strong>
+    <span>${L('Hae kohteita ja vertaa vuosia', 'Sök ändamål och jämför år', 'Find projects and compare years')}</span><span aria-hidden="true">→</span>
+  </a>`;
+}
+
 export function budgetLevel(year, type, codes = []) {
   let items = year?.[type] || [], node = null;
   for (const code of codes) {

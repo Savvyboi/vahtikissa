@@ -1,6 +1,43 @@
 import { escapeHTML as e } from './app-utils.js';
 import { gameText } from './games-ui.js';
 
+const gameStyles = new Map();
+
+function loadGameStyle(name) {
+  if (!gameStyles.has(name)) {
+    gameStyles.set(name, new Promise((resolve, reject) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = name;
+      link.onload = resolve;
+      link.onerror = () => {
+        gameStyles.delete(name);
+        link.remove();
+        reject(new Error(`Could not load ${name}`));
+      };
+      document.head.append(link);
+    }));
+  }
+  return gameStyles.get(name);
+}
+
+export function loadGame(page) {
+  const styles = ['games.css'];
+  let module;
+  if (page === 'triathlon') {
+    styles.push('triathlon.css');
+    module = import('./triathlon-app.js');
+  } else if (page === 'political-quiz' || page === 'weekly-quiz') {
+    module = import('./political-quiz-app.js');
+  } else if (page === 'budget-challenge') {
+    styles.push('budget-challenge.css');
+    module = import('./budget-challenge-app.js');
+  } else {
+    module = Promise.resolve({ mountGames });
+  }
+  return Promise.all([module, ...styles.map(loadGameStyle)]).then(([game]) => game);
+}
+
 const activities = [
   {
     id: 'triathlon',

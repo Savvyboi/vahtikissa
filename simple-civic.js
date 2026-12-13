@@ -1,7 +1,7 @@
 import { programmeAITags, decorateAI } from './ai-insights-app.js';
 import { foldFilterToolbars } from './filter-panels.js';
 import { escapeHTML as e, fetchJSONWithTimeout } from './app-utils.js';
-import { budgetLevel, budgetClosestPath, budgetTotals, budgetEntries, searchBudgetEntries } from './budget-utils.js';
+import { budgetLevel, budgetClosestPath, budgetTotals, budgetEntries, searchBudgetEntries, expenseNames, joulurahatLink } from './budget-utils.js';
 import { filterElectionCandidates, programmePartyFromHash } from './civic-utils.js';
 import { influenceSelection, readInfluenceURL, syncInfluenceURL, influenceControls, bindInfluenceControls, influenceConfig, selectInfluence, memberNameLink, influenceTargetLink } from './influence-controls.js';
 import { financeEntry } from './campaign-finance-app.js';
@@ -72,16 +72,6 @@ function bindFilters(root, state, draw) {
     });
   });
 }
-const expenseNames = {
-  '21': ['Eduskunta', 'Riksdagen', 'Parliament'], '22': ['Tasavallan presidentti', 'Republikens president', 'President of the Republic'],
-  '23': ['Valtioneuvosto', 'Statsrådet', 'Government'], '24': ['Ulkoasiat', 'Utrikesfrågor', 'Foreign affairs'],
-  '25': ['Oikeus', 'Rättsväsende', 'Justice'], '26': ['Sisäinen turvallisuus', 'Inre säkerhet', 'Internal security'],
-  '27': ['Puolustus', 'Försvar', 'Defence'], '28': ['Valtiovarainministeriön menot', 'Finansministeriets utgifter', 'Ministry of Finance spending'],
-  '29': ['Koulutus ja kulttuuri', 'Utbildning och kultur', 'Education and culture'], '30': ['Maa- ja metsätalous', 'Jord- och skogsbruk', 'Agriculture and forestry'],
-  '31': ['Liikenne ja viestintä', 'Trafik och kommunikation', 'Transport and communications'], '32': ['Työ ja elinkeinot', 'Arbete och näringsliv', 'Employment and the economy'],
-  '33': ['Sosiaali- ja terveys', 'Social- och hälsovård', 'Social affairs and health'], '35': ['Ympäristö', 'Miljö', 'Environment'],
-  '36': ['Valtionvelan korot ja muut menot', 'Räntor och andra utgifter för statsskulden', 'Interest and other public debt costs']
-};
 const incomeNames = { '11': ['Verot', 'Skatter', 'Taxes'], '12': ['Muut tulot', 'Övriga inkomster', 'Other income'], '13': ['Korkotulot ja voitot', 'Ränteinkomster och vinster', 'Interest income and profits'], '15': ['Lainat', 'Lån', 'Loans'] };
 const budgetPath = (year, type, codes = []) => '#/budget/' + [year, type, ...codes].join('/');
 function renderBudget(root, snapshot, { lang, route }, isCurrent) {
@@ -120,6 +110,7 @@ function renderBudget(root, snapshot, { lang, route }, isCurrent) {
       }).join('') || (level.node && !searching ? `<p class="easy-note">${L('Tämä on aineiston tarkin taso. Voit palata ylemmäs yllä olevista linkeistä.', 'Detta är materialets mest detaljerade nivå. Länkarna ovan tar dig uppåt.', 'This is the most detailed level in the data. Use the links above to go back up.')}</p>` : empty(L))}</div>${pagination.controls}` : `<p class="easy-empty">${L('Tätä budjettikohtaa ei löytynyt.', 'Budgetposten hittades inte.', 'This budget item was not found.')} <a href="${budgetPath(year.year, type)}">${L('Avaa koko vuosi', 'Öppna hela året', 'Open the whole year')} →</a></p>`}</section>
       ${sourceNote(snapshot.metadata, lang, L, [[L('Valtiokonttorin lähdeaineisto', 'Statskontorets källdata', 'State Treasury source data'), snapshot.metadata.source]], L('Yksityiskohtaiset nimet säilyvät lähteen kielellä. Valtion budjetti ei kata kaikkia kuntien tai muiden julkisten toimijoiden menoja.', 'Detaljerade namn behåller källans språk. Statsbudgeten omfattar inte alla utgifter hos kommuner eller andra offentliga aktörer.', 'Detailed labels retain the source language. The state budget does not cover all spending by municipalities or other public bodies.'))}</div>`;
     bindFilters(root, state, draw); bindPages(root, state, draw);
+    root.querySelector('.easy-hero').insertAdjacentHTML('afterend', joulurahatLink(L, foundYear?.year, type === 'expense' ? codes[0] : ''));
     root.querySelector('[data-easy-budget-year]').onchange = event => {
       const next = years.find(item => String(item.year) === event.target.value);
       location.hash = budgetPath(next.year, type, budgetClosestPath(next, type, codes));

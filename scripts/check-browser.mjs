@@ -61,6 +61,7 @@ try {
     console.log(`${label}: ${violations.length} accessibility findings`);
   }
   for(const route of routes) {await navigate(route);await audit(`fi / desktop / ${route}`);}
+  await navigate('budget/joulurahat');await audit('fi / desktop / joulurahat');
   await navigate('influence');
   for(const tab of ['interests','lobbying']) {await page.locator(`[data-influence-tab="${tab}"]`).click();await audit(`fi / influence / ${tab}`);}
   await navigate('elections');await page.locator('[data-election-tab="candidates"]').click();await audit('fi / elections / candidates');
@@ -134,6 +135,7 @@ try {
   await checkMobileLayouts(page,navigate);
   await checkQuizFocus(page,navigate);
   await page.setViewportSize({width:320,height:740});
+  await navigate('budget/joulurahat');await audit('fi / 320px / joulurahat');
   for(const route of ['overview','votes','members','sessions','speeches','legislation','stories','budget','programmes','elections','elections/polls','elections/simulator','influence',...games]) {await navigate(route);await audit(`fi / 320px / ${route}`);}
   await page.locator('.menu-button').click();await audit('fi / 320px / open menu');await page.keyboard.press('Escape');
   await page.setViewportSize({width:1440,height:1000});
@@ -143,6 +145,7 @@ try {
   for(const route of ['votes','speeches','legislation','budget','programmes','elections','influence']) {await navigate(route);await audit(`sv / desktop / ${route}`);}
   for(const theme of ['dark','art-dark','contrast']) {
     await page.locator('.theme-select').selectOption(theme);
+    await navigate('budget/joulurahat');await audit(`sv / ${theme} / joulurahat`);
     for(const route of ['overview','votes','speeches','legislation','stories','budget','programmes','elections','influence',routes.find(route=>route.startsWith('votes/')),routes.find(route=>route.startsWith('members/')),routes.find(route=>route.startsWith('parties/')),routes.find(route=>route.startsWith('legislation/'))]) {await navigate(route);await audit(`sv / ${theme} / ${route}`);}
   }
   await page.emulateMedia({reducedMotion:'reduce'});
