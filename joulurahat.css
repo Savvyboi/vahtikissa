@@ -9,7 +9,7 @@
   overflow-wrap: anywhere;
   padding-top: 2rem;
 }
-html[data-theme="dark"] .jr-page { --jr-teal: #82e1cb; --jr-gold: #ffbc76; }
+html:is([data-theme="dark"], [data-theme="dusk"], [data-theme$="-dark"]) .jr-page { --jr-teal: #82e1cb; --jr-gold: #ffbc76; }
 html[data-theme="contrast"] .jr-page {
   --jr-panel: #000;
   --jr-primary: #ffe600;

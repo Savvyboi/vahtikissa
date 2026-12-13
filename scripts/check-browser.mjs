@@ -143,6 +143,7 @@ try {
   for(const route of ['votes','speeches','legislation','budget','programmes','elections','influence']) {await navigate(route);await audit(`sv / desktop / ${route}`);}
   for(const theme of ['dark','art-dark','contrast']) {
     await page.locator('.theme-select').selectOption(theme);
+    await navigate('budget/joulurahat');await audit(`sv / ${theme} / joulurahat`);
     for(const route of ['overview','votes','speeches','legislation','stories','budget','programmes','elections','influence',routes.find(route=>route.startsWith('votes/')),routes.find(route=>route.startsWith('members/')),routes.find(route=>route.startsWith('parties/')),routes.find(route=>route.startsWith('legislation/'))]) {await navigate(route);await audit(`sv / ${theme} / ${route}`);}
   }
   await page.emulateMedia({reducedMotion:'reduce'});
