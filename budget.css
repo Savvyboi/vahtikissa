@@ -1,4 +1,28 @@
 /* Budget browsing: the navigation stays with the data, and names never need hover. */
+.joulurahat-link {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: .3rem .9rem;
+  margin: 1rem 0;
+  padding: .8rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.3;
+}
+.joulurahat-link span[aria-hidden] { font-size: 1.5rem; color: var(--blue); }
+.joulurahat-link span:nth-child(3) { color: var(--muted); font-size: .9rem; }
+.joulurahat-link:hover { border-color: var(--blue); }
+.joulurahat-link:hover strong { text-decoration: underline; }
+@media (max-width: 760px) {
+  .joulurahat-link { grid-template-columns: auto minmax(0,1fr) auto; gap: .15rem .65rem; }
+  .joulurahat-link span:nth-child(3) { grid-area: 2 / 2; }
+  .joulurahat-link span[aria-hidden] { grid-row: 1 / 3; }
+  .joulurahat-link strong { overflow-wrap: anywhere; }
+}
 .budget-remade .budget-crumbs {
   padding-top: .35rem;
   margin-bottom: .75rem;

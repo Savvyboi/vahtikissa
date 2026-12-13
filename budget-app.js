@@ -1,5 +1,5 @@
 import { foldFilterToolbars } from './filter-panels.js';
-import { budgetLevel, budgetClosestPath, budgetShare, budgetChange, budgetTotals, budgetTreemap, budgetEntries, searchBudgetEntries } from './budget-utils.js';
+import { budgetLevel, budgetClosestPath, budgetShare, budgetChange, budgetTotals, budgetTreemap, budgetEntries, searchBudgetEntries, joulurahatLink } from './budget-utils.js';
 import { fetchJSONWithTimeout } from './app-utils.js';
 import { preservePageScroll, pushRoute } from './navigation.js';
 import { exportButtons, bindExportButtons } from './data-tools.js';
@@ -87,6 +87,7 @@ export async function renderBudget(root,lang,routeId,escapeHTML) {
     document.title=`${title} ${year.year} | ${L('Vahtikissa','Vaktkatt','Vahtikissa')}`;
     root.innerHTML=`<div class="page budget-page budget-remade">
       <div class="page-head"><div><div class="eyebrow">${L('Valtion talousarvio','Statsbudgeten','State budget')}</div><h1>${L('Tutki budjettia','Utforska budgeten','Explore the budget')}</h1><p class="lead">${L('Mistä valtion rahat tulevat ja mihin ne käytetään? Avaa hallinnonala ja siirry luvuista yksittäisiin momentteihin, tai hae nimellä ja tunnuksella.','Varifrån kommer statens pengar och hur används de? Öppna ett förvaltningsområde och gå från kapitel till enskilda moment, eller sök med namn och kod.','Where does state funding come from and how is it used? Open a ministry, explore chapters and individual items, or search by name and code.')}</p></div><div class="updated">${L('Päivitetty','Uppdaterad','Updated')} ${new Date(snapshot.metadata.generatedAt).toLocaleDateString(locale(lang))}</div></div>
+      ${joulurahatLink(L, foundYear?.year, type === 'expense' ? codes[0] : '')}
       <div class="civic-toolbar budget-toolbar">
         <label class="filter-control"><span>${L('Budjettivuosi','Budgetår','Budget year')}</span><select data-budget-year>${[...years].reverse().map(y=>`<option value="${y.year}" ${y===year?'selected':''}>${y.year}</option>`).join('')}</select></label>
         <div class="segmented" role="group" aria-label="${L('Budjetin puoli','Budgetens sida','Budget side')}">${['expense','income'].map(t=>`<a data-budget-route href="${path(year.year,t)}" class="${t===type?'active':''}" ${t===type?'aria-current="page"':''}>${L(t==='income'?'Tulot':'Menot',t==='income'?'Inkomster':'Utgifter',t==='income'?'Income':'Spending')}</a>`).join('')}</div>
