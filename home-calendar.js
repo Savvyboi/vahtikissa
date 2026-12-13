@@ -34,7 +34,7 @@ function loadCalendar() {
   return calendarRequest;
 }
 
-export function mountHomeCalendar(anchor, lang) {
+export function mountHomeCalendar(anchor, lang, summary) {
   if (!anchor) return;
   const ui = (fi, sv, en) => lang === 'sv' ? sv : lang === 'en' ? en : fi;
   const locale = ui('fi-FI', 'sv-FI', 'en-GB');
@@ -63,6 +63,7 @@ export function mountHomeCalendar(anchor, lang) {
   let events = electionEvents;
   let snapshot;
   let loading = true;
+  let detailState = 'idle';
   const calendar = document.createElement('section');
   calendar.className = 'home-calendar';
   calendar.setAttribute('aria-labelledby', 'home-calendar-title');
@@ -88,8 +89,9 @@ export function mountHomeCalendar(anchor, lang) {
         <ul class="home-calendar-legend" aria-label="${ui('Tapahtumatyypit', 'Typer av evenemang', 'Event types')}" hidden></ul>
       </div>
       <div class="home-calendar-details">
-        <h3 id="home-calendar-selected"></h3>
+        <h3 id="home-calendar-selected" tabindex="-1"></h3>
         <div class="home-calendar-events" aria-live="polite"></div>
+        <button type="button" class="home-calendar-next-event" data-calendar-action="details" hidden></button>
         <button type="button" class="home-calendar-next-event" data-calendar-action="event" hidden></button>
       </div>
     </div>
@@ -107,6 +109,7 @@ export function mountHomeCalendar(anchor, lang) {
   const legend = calendar.querySelector('.home-calendar-legend');
   const eventList = calendar.querySelector('.home-calendar-events');
   const nextEvent = calendar.querySelector('[data-calendar-action="event"]');
+  const moreDetails = calendar.querySelector('[data-calendar-action="details"]');
   const status = calendar.querySelector('.home-calendar-status');
   const previousMonth = calendar.querySelector('[data-calendar-action="previous"]');
   const nextMonth = calendar.querySelector('[data-calendar-action="next"]');
@@ -198,6 +201,11 @@ export function mountHomeCalendar(anchor, lang) {
     nextEventDay = events.find(event => event.date > selected && event.date >= today && inWindow(event.date))?.date;
     nextEvent.hidden = !nextEventDay;
     if (nextEventDay) nextEvent.textContent = ui('Seuraava tapahtuma', 'Nästa evenemang', 'Next event') + ' → ' + shortDate.format(utcDay(nextEventDay));
+    moreDetails.hidden = detailState === 'ready' || !items.some(event => event.id);
+    moreDetails.setAttribute('aria-disabled', String(detailState === 'loading'));
+    moreDetails.textContent = detailState === 'loading' ? ui('Ladataan tietoja…', 'Uppgifterna laddas…', 'Loading details…')
+      : detailState === 'error' ? ui('Yritä ladata tiedot uudelleen', 'Försök ladda uppgifterna igen', 'Retry loading details')
+      : ui('Tapahtumien tiedot', 'Evenemangsuppgifter', 'Event details');
   }
 
   function select(day, focusDay = false) {
@@ -214,6 +222,7 @@ export function mountHomeCalendar(anchor, lang) {
     }
     drawSelection();
     if (focusDay) grid.querySelector('[tabindex="0"]').focus();
+    if (!moreDetails.hidden && detailState === 'idle') void refresh();
   }
 
   calendar.addEventListener('click', event => {
@@ -228,6 +237,7 @@ export function mountHomeCalendar(anchor, lang) {
       if (button.disabled) (action === 'previous' ? nextMonth : previousMonth).focus({ preventScroll: true });
     }
     if (action === 'retry') void refresh(true);
+    if (action === 'details') void refresh();
   });
 
   grid.addEventListener('keydown', event => {
@@ -246,31 +256,45 @@ export function mountHomeCalendar(anchor, lang) {
   });
 
   async function refresh(retrying = false) {
-    loading = true;
-    status.textContent = ui('Kalenteritietoja ladataan…', 'Kalenderuppgifterna laddas…', 'Loading calendar data…');
-    if (retrying) drawSelection();
+    if (detailState === 'loading' || detailState === 'ready') return;
+    detailState = 'loading';
+    loading = !snapshot;
+    if (loading) status.textContent = ui('Kalenteritietoja ladataan…', 'Kalenderuppgifterna laddas…', 'Loading calendar data…');
+    drawSelection();
+    let updated;
     try {
-      snapshot = await loadCalendar();
+      updated = await loadCalendar();
     } catch {
       if (!calendar.isConnected) return;
       loading = false;
-      status.innerHTML = `${ui('Eduskunnan kalenteritietojen lataus epäonnistui.', 'Riksdagens kalender gick inte att ladda.', 'Parliament’s calendar could not be loaded.')}
-        <button type="button" data-calendar-action="retry">${ui('Yritä uudelleen', 'Försök igen', 'Retry')}</button>`;
-      if (retrying) status.querySelector('button').focus({ preventScroll: true });
+      detailState = 'error';
+      if (!snapshot) {
+        status.innerHTML = `${ui('Eduskunnan kalenteritietojen lataus epäonnistui.', 'Riksdagens kalender gick inte att ladda.', 'Parliament’s calendar could not be loaded.')}
+          <button type="button" data-calendar-action="retry">${ui('Yritä uudelleen', 'Försök igen', 'Retry')}</button>`;
+        if (retrying) status.querySelector('button').focus({ preventScroll: true });
+      }
       drawSelection();
       return;
     }
     if (!calendar.isConnected) return;
+    detailState = 'ready';
+    const focusedDay = grid.contains(document.activeElement);
+    const focusedDetails = document.activeElement === moreDetails;
+    showSnapshot(updated);
+    if (focusedDay || retrying) grid.querySelector('[tabindex="0"]').focus({ preventScroll: true });
+    if (focusedDetails) selectedLabel.focus({ preventScroll: true });
+  }
+
+  function showSnapshot(data) {
+    snapshot = data;
     loading = false;
     events = [...snapshot.events, ...electionEvents].sort((a, b) => a.date.localeCompare(b.date)
       || (a.startsAt || '').localeCompare(b.startsAt || ''));
     if (!inWindow(chosenDay)) {
       selected = events.find(event => event.date >= today && event.date.startsWith(currentMonth) && hasNotEnded(event))?.date || today;
     }
-    const focusedDay = grid.contains(document.activeElement);
     drawMonth();
     drawSelection();
-    if (focusedDay || retrying) grid.querySelector('[tabindex="0"]').focus({ preventScroll: true });
     const stale = now - Date.parse(snapshot.updatedAt) > 3 * 86400000;
     status.innerHTML = `${ui('Tarkistettu', 'Kontrollerad', 'Checked')} <time datetime="${e(snapshot.updatedAt)}">${e(checkedAt.format(new Date(snapshot.updatedAt)))}</time>
       · ${ui('Suomen aika', 'Finländsk tid', 'Finnish time')}${stale ? '. ' + ui(
@@ -278,7 +302,9 @@ export function mountHomeCalendar(anchor, lang) {
       ) : ''}`;
   }
 
-  drawMonth();
-  drawSelection();
-  void refresh();
+  if (summary) showSnapshot(summary);
+  else {
+    drawMonth();
+    void refresh();
+  }
 }

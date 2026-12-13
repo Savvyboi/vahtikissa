@@ -62,6 +62,20 @@ test('startup and full lists avoid large collections; repeated and concurrent lo
   assert.deepEqual(overview.ballots, [], 'Scoped data must not leak to another route');
 });
 
+test('homepage calendar includes event dates and titles and defers the full event details', () => {
+  const event = {
+    id: 'event-1', date: '2026-12-14', title: { fi: 'Täysistunto' },
+    description: { fi: 'Päiväjärjestys' }, links: { fi: [{ url: 'https://www.eduskunta.fi/' }] }
+  };
+  const calendar = { updatedAt: '2026-12-13T16:00:00Z', from: '2026-11-01', until: '2027-07-01', events: [event] };
+  const chunks = parliamentChunks(fixture(), committeeIndex, calendar);
+  assert.deepEqual(chunks.get('overview.json').calendar, {
+    ...calendar, events: [{ id: event.id, date: event.date, title: event.title }]
+  });
+  assert.equal(chunks.get('core.json').calendar, undefined);
+  assert.equal(calendar.events[0], event);
+});
+
 test('overview keeps older topic matches without copying the entire vote archive', () => {
   const data = fixture();
   data.votes = Array.from({ length: 18 }, (_, index) => ({

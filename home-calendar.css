@@ -10,6 +10,10 @@
   margin: 0 0 1rem;
   font-size: clamp(1.55rem, 3vw, 2rem);
 }
+.home-calendar-loading {
+  min-height: 21rem;
+  color: var(--muted);
+}
 .home-calendar-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, .86fr);
@@ -219,6 +223,7 @@
 .home-calendar-next-event { margin-top: .5rem; }
 
 @media (max-width: 720px) {
+  .home-calendar-loading { min-height: 28rem; }
   .home-calendar-layout { grid-template-columns: minmax(0, 1fr); }
   .home-calendar-details {
     padding-inline-start: 0;

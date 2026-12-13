@@ -5,6 +5,7 @@ import { helsinkiDay } from '../helsinki-day.js';
 
 const source = new URL('../data/parliament.json', import.meta.url);
 const committees = new URL('../data/committee-index.json', import.meta.url);
+const calendarSource = new URL('../data/home-calendar.json', import.meta.url);
 const output = new URL('../data/parliament/', import.meta.url);
 
 function overviewVotes(votes) {
@@ -27,7 +28,7 @@ function overviewVotes(votes) {
 }
 
 // Keep the original snapshot for validation/exports; derive smaller browser payloads.
-export function parliamentChunks(data, committeeIndex = {}) {
+export function parliamentChunks(data, committeeIndex = {}, calendar) {
   const snapshot = data.metadata.generatedAt;
   const votes = data.votes.map(vote => ({ ...vote, committees: committeeIndex.matters?.[vote.document] || [] }));
   const legislation = data.legislation.map(matter => ({ ...matter, committees: committeeIndex.matters?.[matter.id] || [] }));
@@ -61,7 +62,12 @@ export function parliamentChunks(data, committeeIndex = {}) {
   }
   const mattersById = new Map(legislation.map(matter => [matter.id, matter]));
   const chunks = new Map([
-    ['overview.json', { metadata: data.metadata, votes: overviewVotes(votes) }],
+    ['overview.json', {
+      metadata: data.metadata, votes: overviewVotes(votes),
+      ...(calendar && { calendar: {
+        ...calendar, events: calendar.events.map(({ description, links, ...event }) => event)
+      } })
+    }],
     ['core.json', { metadata: data.metadata, votes: data.votes, members: data.members, parties: data.parties, sessions: data.sessions,
       voteCommittees: Object.fromEntries([...new Set(votes.map(vote => vote.document))].filter(id => committeeIndex.matters?.[id]).map(id => [id, committeeIndex.matters[id]])) }],
     ['speeches.json', { snapshot, speeches: data.speeches }],
@@ -81,16 +87,18 @@ export function parliamentChunks(data, committeeIndex = {}) {
 export async function buildParliamentData({ force = false } = {}) {
   if (!force) {
     try {
-      const [core, overview, raw, committee, builder, topics, dates] = await Promise.all([
+      const [core, overview, raw, committee, builder, topics, dates, calendar] = await Promise.all([
         stat(new URL('core.json', output)), stat(new URL('overview.json', output)), stat(source), stat(committees),
         stat(new URL(import.meta.url)), stat(new URL('../app-utils.js', import.meta.url)),
-        stat(new URL('../helsinki-day.js', import.meta.url))
+        stat(new URL('../helsinki-day.js', import.meta.url)), stat(calendarSource)
       ]);
-      if (Math.min(core.mtimeMs, overview.mtimeMs) >= Math.max(raw.mtimeMs, committee.mtimeMs, builder.mtimeMs, topics.mtimeMs, dates.mtimeMs)) return;
+      if (Math.min(core.mtimeMs, overview.mtimeMs) >= Math.max(raw.mtimeMs, committee.mtimeMs, builder.mtimeMs, topics.mtimeMs, dates.mtimeMs, calendar.mtimeMs)) return;
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  const [data, index] = await Promise.all([readFile(source, 'utf8').then(JSON.parse), readFile(committees, 'utf8').then(JSON.parse)]);
-  const chunks = parliamentChunks(data, index);
+  const [data, index, calendar] = await Promise.all(
+    [source, committees, calendarSource].map(file => readFile(file, 'utf8').then(JSON.parse))
+  );
+  const chunks = parliamentChunks(data, index, calendar);
   await mkdir(output, { recursive: true });
   const entries = [...chunks].filter(([name]) => name !== 'core.json' && name !== 'overview.json');
   for (let start = 0; start < entries.length; start += 32) {
