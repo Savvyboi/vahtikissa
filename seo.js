@@ -25,7 +25,8 @@ const copy = {
       simulator: ['Eduskuntavaalit 2027 · Paikkasimulaattori', 'Muokkaa puolueiden kannatusta, katso paikkajako vaalipiireittäin ja tutki, miten viimeinen paikka jakautuu.'],
       ads: ['Poliittinen mainonta', 'Selaa poliittisen mainonnan avoimuusilmoituksia ja katso, kuka mainontaa rahoittaa.'],
       influence: ['Kansanedustajien sidonnaisuudet, lahjat ja lobbaus', 'Tutki kansanedustajien ilmoitettuja sidonnaisuuksia, lahjoja ja avoimuusrekisteriin ilmoitettuja lobbausyhteydenottoja lähdetietoineen.'],
-      about: ['Tietoa Vahtikissasta ja datan lähteistä', 'Tutustu Vahtikissan virallisiin datalähteisiin, laskentamenetelmiin ja tietojen rajoituksiin. Riippumaton eduskunnan avoimen datan palvelu.']
+      about: ['Tietoa Vahtikissasta ja datan lähteistä', 'Tutustu Vahtikissan virallisiin datalähteisiin, laskentamenetelmiin ja tietojen rajoituksiin. Riippumaton eduskunnan avoimen datan palvelu.'],
+      games: ['Pelit ja visat', 'Testaa tietosi Suomen politiikasta, tunnista kansanedustajia ja kokeile budjettitehtäviä.']
     }
   },
   sv: {
@@ -49,7 +50,8 @@ const copy = {
       simulator: ['Riksdagsvalet 2027 · Mandatsimulator', 'Ändra partiernas väljarstöd, se mandatfördelningen i varje valkrets och undersök vem som får det sista mandatet.'],
       ads: ['Politisk reklam', 'Sök i transparensmeddelanden om politisk reklam och se vem som finansierar reklamen.'],
       influence: ['Ledamöternas bindningar, gåvor och lobbning', 'Utforska ledamöternas redovisade bindningar, gåvor och lobbykontakter som anmälts till öppenhetsregistret, med originalkällor.'],
-      about: ['Om Vaktkatt och datakällorna', 'Läs om Vaktkatts officiella datakällor, beräkningsmetoder och begränsningar. En oberoende tjänst för riksdagens öppna data.']
+      about: ['Om Vaktkatt och datakällorna', 'Läs om Vaktkatts officiella datakällor, beräkningsmetoder och begränsningar. En oberoende tjänst för riksdagens öppna data.'],
+      games: ['Spel och quiz', 'Testa dina kunskaper om finländsk politik, känn igen riksdagsledamöter och prova budgetutmaningar.']
     }
   },
   en: {
@@ -73,7 +75,8 @@ const copy = {
       simulator: ['Finnish parliamentary election 2027 · Seat simulator', 'Edit party vote shares, see how seats are allocated in each constituency, and explore who gets the final seat.'],
       ads: ['Political advertising', 'Browse political advertising transparency notices and see who funds the ads.'],
       influence: ['Finnish MPs’ declared interests, gifts and lobbying', 'Explore MPs’ declared interests, gifts and lobbying contacts reported to Finland’s Transparency Register, with original sources.'],
-      about: ['About Vahtikissa and its data sources', 'Read about Vahtikissa’s official data sources, calculations and limitations. An independent dashboard for Finnish Parliament open data.']
+      about: ['About Vahtikissa and its data sources', 'Read about Vahtikissa’s official data sources, calculations and limitations. An independent dashboard for Finnish Parliament open data.'],
+      games: ['Games and quizzes', 'Test your knowledge of Finnish politics, identify MPs and try state budget challenges.']
     }
   }
 };

@@ -9,7 +9,7 @@ import { checkUI } from './browser-ui-checks.mjs';
 import { checkPageRegressions, checkProgrammeAndFinanceRecovery } from './browser-page-checks.mjs';
 import { checkMobileLayouts } from './browser-mobile-checks.mjs';
 import { checkStartupRecovery, checkSeamlessNavigation, followPrimaryNavigation } from './browser-navigation-checks.mjs';
-import { checkElection2027, checkNewPages } from './check-new-pages.mjs';
+import { checkElection2027, checkNewPages, checkQuizFocus } from './check-new-pages.mjs';
 import { checkResearch } from './check-research.mjs';
 import { siteMetadata } from '../seo.js';
 import { routeFromHash } from '../app-utils.js';
@@ -36,7 +36,8 @@ try {
   page.on('pageerror',error=>{const finding=`JavaScript (${page.url()}): ${error.stack||error.message}`;failures.push(finding);console.error(finding)});
   await page.goto(url);
   await page.locator('main[aria-busy="false"] h1').waitFor();
-  const routes=['overview','votes','members','parties','programmes','sessions','speeches','legislation','stories','budget','elections','influence','about',`votes/${encodeURIComponent(data.votes[0].id)}`,`members/${data.members[0].id}`,`parties/${data.parties[0].code}`,`sessions/${data.sessions[0].id}`,`legislation/${encodeURIComponent(data.legislation.find(item=>item.voteIds.length)?.id)}`];
+  const games=['games','games/triathlon','games/political-quiz','games/weekly-quiz','games/budget-challenge'];
+  const routes=['overview','votes','members','parties','programmes','sessions','speeches','legislation','stories','budget','elections','influence','about',...games,`votes/${encodeURIComponent(data.votes[0].id)}`,`members/${data.members[0].id}`,`parties/${data.parties[0].code}`,`sessions/${data.sessions[0].id}`,`legislation/${encodeURIComponent(data.legislation.find(item=>item.voteIds.length)?.id)}`];
   async function navigate(route) {
     await page.evaluate(route=>{location.hash=`#/${route}`;},route);
     await page.waitForFunction(route=>{const main=document.querySelector('main');return main?.dataset.route===`#/${route}`&&main.getAttribute('aria-busy')==='false'&&main.querySelector('h1');},route);
@@ -132,9 +133,10 @@ try {
   await checkResearch(page,navigate,data,audit);
   await checkUI(page,navigate,data);
   await checkMobileLayouts(page,navigate);
+  await checkQuizFocus(page,navigate);
   await page.setViewportSize({width:320,height:740});
   await navigate('budget/joulurahat');await audit('fi / 320px / joulurahat');
-  for(const route of ['overview','votes','members','sessions','speeches','legislation','stories','budget','programmes','elections','elections/polls','elections/simulator','influence']) {await navigate(route);await audit(`fi / 320px / ${route}`);}
+  for(const route of ['overview','votes','members','sessions','speeches','legislation','stories','budget','programmes','elections','elections/polls','elections/simulator','influence',...games]) {await navigate(route);await audit(`fi / 320px / ${route}`);}
   await page.locator('.menu-button').click();await audit('fi / 320px / open menu');await page.keyboard.press('Escape');
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('.language-select').selectOption('en');

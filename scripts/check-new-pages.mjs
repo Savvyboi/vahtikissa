@@ -329,3 +329,47 @@ export async function checkNewPages(page,navigate) {
   await page.locator('[data-programme-type]').selectOption('all');
   console.log('Budget visible names, tiny-item keyboard navigation, nearby back control, all drill-down levels, history, search resets, bars, actual-period safeguards and programme filters passed.');
 }
+
+export async function checkQuizFocus(page, navigate) {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 390 });
+  const originalSize = await page.evaluate(() => {
+    const root = document.documentElement;
+    const size = root.style.fontSize;
+    root.style.fontSize = '150%';
+    return size;
+  });
+  try {
+    await navigate('games/political-quiz');
+    const quiz = page.locator('.game-quiz');
+    async function checkFocus(step) {
+      const visible = await page.evaluate(async () => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const target = document.activeElement;
+        if (!target.closest('.game-quiz')) return true;
+        const header = document.querySelector('.site-header');
+        return target.getBoundingClientRect().top + 1 >= header.getBoundingClientRect().bottom;
+      });
+      assert(visible, `Quiz focus stays below the header at 320 × 390: ${step}`);
+    }
+    for (let question = 1; question <= 24; question++) {
+      await quiz.locator('.game-option').last().click();
+      await quiz.locator('button[type="submit"]').click();
+      await checkFocus(`feedback ${question}`);
+      await page.keyboard.press('Tab');
+      await checkFocus(`source ${question}`);
+      await page.keyboard.press('Shift+Tab');
+      await quiz.locator('[data-quiz-next]').click();
+      await checkFocus(`after question ${question}`);
+      for (let tab = 0; tab < 3; tab++) {
+        await page.keyboard.press('Tab');
+        await checkFocus(`Tab ${tab + 1} after question ${question}`);
+      }
+    }
+    await quiz.locator('[data-quiz-restart]').click();
+  } finally {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, originalSize);
+    await page.setViewportSize(viewport);
+  }
+  console.log('Quiz feedback, links and controls stay visible with the keyboard on a short mobile screen.');
+}
