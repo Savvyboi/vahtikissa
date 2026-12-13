@@ -1,5 +1,7 @@
 import { fetchJSONWithTimeout, hydrateBallots } from './app-utils.js';
 
+const compactPage = route => route.page === 'overview' || route.page === 'games';
+
 export function createParliamentLoader(fetchJSON = fetchJSONWithTimeout) {
   const cache = new Map();
   const pending = new Map();
@@ -46,9 +48,9 @@ export function createParliamentLoader(fetchJSON = fetchJSONWithTimeout) {
   return {
     loadCore: () => load('core.json'),
     loadSpeeches: async () => { await load('core.json'); return (await load('speeches.json')).speeches; },
-    routeReady: (route, view) => route.page === 'overview' ? cache.has('overview.json') : cache.has('core.json') && resources(route, view).every(name => cache.has(name)),
+    routeReady: (route, view) => compactPage(route) ? cache.has('overview.json') : cache.has('core.json') && resources(route, view).every(name => cache.has(name)),
     async loadRoute(route, view) {
-      if (route.page === 'overview') return { ballots: [], speeches: [], legislation: [], ...await load('overview.json') };
+      if (compactPage(route)) return { ballots: [], speeches: [], legislation: [], ...await load('overview.json') };
       const core = await load('core.json');
       const chunks = await Promise.all(resources(route, view).map(load));
       // Each route gets its own collections: a member's votes must not leak into another page.

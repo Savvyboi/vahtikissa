@@ -3,12 +3,12 @@ import { snapshotNote } from './data-freshness.js';
 import { readingMode, readingModeURL } from './reading-mode.js';
 import { createParliamentLoader } from './parliament-data.js';
 import { setupBackToTop } from './back-to-top.js';
-import { updatePageMetadata } from './seo.js?v=civic-tools';
+import { updatePageMetadata } from './seo.js?v=games';
 import { filterItems, percent, routeFromHash, pageSlice, choiceLabel, formatDate, escapeHTML, localizedSearchFields, memberMatchesQuery, parliamentMatterUrl, isLongSpeech, filterBallots, voteOutcome, filterVotes, filterAndSortMembers, paginationItems, searchSpeeches, voteAlternatives, brandName, decodeSpeechSearchIndex, filterAndSortLegislation, legislationMatterType, legislationStatusTone, legislationPhase, speechParagraphs, filterSpeechesBySpeaker, fetchJSONWithTimeout, policyTopicKeys, policyTopicLabel, policyTopicOptions, committeeOptions } from './app-utils.js';
 import { bindExportButtons, exportButtons, safeFilename } from './data-tools.js';
 import { collectionState, applyCollection, facetOptions, mountCollectionTools, preserveFocus, collapseQuickFilters } from './collection-tools.js';
 import { foldControls } from './filter-panels.js';
-import { currentScrollPosition, preservePageScroll, pushRoute, savedScrollPosition, setupPrimaryNavigation, trackScrollHistory } from './navigation.js?v=civic-tools';
+import { currentScrollPosition, preservePageScroll, pushRoute, savedScrollPosition, setupPrimaryNavigation, trackScrollHistory } from './navigation.js?v=games';
 import { election2027Nav, election2027Page, electionHref } from './election-navigation.js';
 import { homeVoteCards, renderOverview } from './home-overview.js';
 import { loadSpeechVideos, speechVideoLink } from './speech-video.js';
@@ -25,8 +25,11 @@ const isCampaignFinance = route => route.page === 'elections' && /^funding(?:\/|
 const navigationPage = route => election2027Page(route) ? 'election2027' : isCampaignFinance(route) ? 'campaign-finance' : route.page;
 const participationPages = new Set(['vote-match', 'reports', 'downloads']);
 let activeToolDraft;
+const gameDrafts = new Map();
+
 function loadViewModule(route, view) {
   if (isJoulurahat(route)) return import('./joulurahat-app.js');
+  if (route.page === 'games') return import('./games-app.js').then(app => app.loadGame(route.id));
   if (route.page === 'tools') {
     if (participationPages.has(route.id)) return import('./participation-tools-app.js');
     if (route.id === 'promise-indices') return import('./promise-indices-app.js');
@@ -196,8 +199,10 @@ function updateRouteContext(route,{announce=true}={}){
   }[route.page];
   if (Array.isArray(toolEntry) && !route.id && !root.querySelector('.load-error,.civic-tool-entry')) {
     const position = currentScrollPosition();
+    const challenge = route.page === 'budget'
+      ? ` <a href="#/games/budget-challenge">${ui('Ratkaise budjettitehtävä', 'Spela budgetutmaningen', 'Play the budget challenge')} →</a>` : '';
     root.querySelector('.page-head,.easy-hero')?.insertAdjacentHTML('afterend',
-      `<p class="civic-tool-entry"><a href="#/tools/${toolEntry[0]}">${toolEntry[1]} →</a></p>`);
+      `<p class="civic-tool-entry"><a href="#/tools/${toolEntry[0]}">${toolEntry[1]} →</a>${challenge}</p>`);
     window.scrollTo({ left: position.x, top: position.y, behavior: 'instant' });
   }
   if(announce){const status=$('#route-status');status.textContent='';requestAnimationFrame(()=>{status.textContent=ui(label+' avattu',label+' har öppnats',label+' opened')})}
@@ -225,7 +230,11 @@ function applyViewChrome(){
   toggle.setAttribute('aria-checked',String(simple));toggle.setAttribute('aria-label',name);$('[data-view-label]').textContent=name;
   toggle.title=simple?ui('Vaihda tarkkaan näkymään','Byt till detaljerad vy','Switch to the detailed view'):ui('Näytä asiat selkeästi ja lyhyesti','Visa saker enkelt och kort','Show shorter, simpler explanations');
   const names={overview:ui('Aloita tästä','Börja här','Start here'),members:ui('Edustajat','Ledamöter','MPs'),legislation:ui('Lait ja ehdotukset','Lagar och förslag','Laws and proposals'),influence:ui('Lahjat ja lobbaus','Gåvor och lobbning','Gifts and lobbying')};
-  primaryNavigation.localize(simple,page=>page==='tools'?ui('Työkalut','Verktyg','Tools'):simple&&names[page]||t(page));
+  primaryNavigation.localize(simple, page => {
+    if (page === 'games') return ui('Pelit ja visat', 'Spel och quiz', 'Games and quizzes');
+    if (page === 'tools') return ui('Työkalut', 'Verktyg', 'Tools');
+    return simple && names[page] || t(page);
+  });
 }
 function setReadingView(mode){
   readingView=mode;preferences.set('vahtikissa-view',mode);
@@ -653,6 +662,19 @@ function render(position){
     focusNewRoute();
     await viewModule.renderJoulurahat(root, { lang, view, params, current, retry: () => render(currentScrollPosition()) });
     if (current()) updateRouteContext(r);
+    return;
+  }
+  if (r.page === 'games') {
+    if (!gameDrafts.has(r.id)) gameDrafts.set(r.id, {});
+    await viewModule.mountGames(root, {
+      page: r.id, lang, current, draft: gameDrafts.get(r.id), retry: () => render(currentScrollPosition())
+    });
+    if (current()) {
+      if (r.id) root.querySelector('.page')?.insertAdjacentHTML('afterbegin',
+        `<p class="games-back"><a href="#/games">${ui('← Pelit ja visat', '← Spel och quiz', '← Games and quizzes')}</a></p>`);
+      focusNewRoute();
+      updateRouteContext(r);
+    }
     return;
   }
   if (r.page === 'tools') {

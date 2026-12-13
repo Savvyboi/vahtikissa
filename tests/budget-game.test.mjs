@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { playableBudgetYear } from '../budget-challenge-app.js';
 import { spendingScenario } from '../budget-game-app.js';
 
 test('budget game keeps net borrowing and debt interest outside the available cuts', () => {
@@ -12,4 +13,19 @@ test('budget game keeps net borrowing and debt interest outside the available cu
     cuts: [['28', 50]], savings: 50, baseline: -30, revenue: 90, spending: 70, balance: 20
   });
   assert.equal(spendingScenario(year, new Map([['28', 999]])).savings, 100);
+});
+
+test('budget challenge skips incomplete years when choosing the most recent playable budget', () => {
+  const complete = {
+    year: 2026,
+    income: [{ code: '11', budget: 35_000_000_000 }],
+    expense: ['27', '29', '30', '31', '32', '33', '35', '36'].map(code => ({ code, budget: 4_000_000_000 }))
+  };
+  const incomplete = [
+    { ...complete, year: 2029, expense: {} },
+    { ...complete, year: 2028, income: [] },
+    { ...complete, year: 2027, income: [{ code: '11', budget: null }] }
+  ];
+  assert.equal(playableBudgetYear({ years: [complete, ...incomplete] }), complete);
+  assert.equal(playableBudgetYear({ years: incomplete }), undefined);
 });
