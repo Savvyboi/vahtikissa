@@ -3,7 +3,7 @@ name: Daily Eduskunta data sync
 on:
   push:
     branches: [main]
-    paths: ['scripts/http-retry.mjs', 'scripts/sync-data.mjs', 'scripts/lib.mjs', 'scripts/parliament-members.mjs', 'scripts/member-profiles.mjs', 'scripts/sync-member-contacts.mjs', 'scripts/sync-member-portraits.mjs', 'speech-research.js', 'speech-stopwords.js', 'app-utils.js', '.github/workflows/daily-sync.yml']
+    paths: ['scripts/http-retry.mjs', 'scripts/sync-data.mjs', 'scripts/lib.mjs', 'scripts/parliament-members.mjs', 'scripts/member-profiles.mjs', 'scripts/sync-member-contacts.mjs', 'scripts/sync-member-portraits.mjs', 'scripts/sync-home-calendar.mjs', 'home-calendar-data.js', 'speech-research.js', 'speech-stopwords.js', 'app-utils.js', '.github/workflows/daily-sync.yml']
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
@@ -30,6 +30,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run sync
+      - name: Refresh the homepage calendar
+        id: calendar
+        continue-on-error: true
+        run: npm run sync:calendar
       - name: Refresh parliamentary speech video links
         continue-on-error: true
         run: node scripts/sync-speech-videos.mjs --recent
@@ -77,4 +81,9 @@ jobs:
         if: ${{ !cancelled() && (steps.portrait_browser.outcome == 'failure' || steps.portrait_download.outcome == 'failure') }}
         run: |
           echo "Some official portraits could not be refreshed. Available portraits and validated data can still be published." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+      - name: Report calendar refresh failure
+        if: ${{ !cancelled() && steps.calendar.outcome == 'failure' }}
+        run: |
+          echo "The homepage calendar could not be refreshed. The previous calendar snapshot was retained." >> "$GITHUB_STEP_SUMMARY"
           exit 1

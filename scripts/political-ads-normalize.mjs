@@ -7,7 +7,8 @@ export const noticeId = (slug, ...parts) => `${slug}-${hash(parts.map(key)).slic
 
 const namedEntities = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', euro: '€', ndash: '–', mdash: '—',
-  auml: 'ä', ouml: 'ö', aring: 'å', Auml: 'Ä', Ouml: 'Ö', Aring: 'Å', rsquo: '’', ldquo: '“', rdquo: '”'
+  auml: 'ä', ouml: 'ö', aring: 'å', Auml: 'Ä', Ouml: 'Ö', Aring: 'Å', eacute: 'é', Eacute: 'É',
+  sect: '§', rsquo: '’', ldquo: '“', rdquo: '”'
 };
 
 export function decodeHtml(text) {

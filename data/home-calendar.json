@@ -1,0 +1,1711 @@
+{
+  "updatedAt": "2026-12-13T18:25:10.523Z",
+  "from": "2026-11-01",
+  "until": "2027-07-01",
+  "events": [
+    {
+      "id": "content_12267",
+      "date": "2026-11-03",
+      "startsAt": "2026-11-03T12:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Ainoassa käsittelyssä välikysymys tavallisten suomalaisten pärjäämisestä arjen kustannusten noustessa.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_14345",
+      "date": "2026-11-04",
+      "through": "2026-11-06",
+      "startsAt": "2026-11-04T07:00:00.000Z",
+      "endsAt": "2026-11-06T14:00:00.000Z",
+      "kind": "event",
+      "title": {
+        "fi": "EU-maiden ulkoasiain- ja puolustusvaliokunnat kokoontuvat Irlannin Dublinissa"
+      },
+      "description": {
+        "fi": "EU-maiden ulkoasiain- ja puolustusvaliokunnat kokoontuvat Irlannin Dublinissa 4.–6.11. puolivuosittaiseen yhteistapaamiseensa Euroopan parlamentin kanssa. Eduskunnasta kokoukseen osallistuu kuusi kansanedustajaa."
+      },
+      "location": {},
+      "links": {}
+    },
+    {
+      "id": "content_12268",
+      "date": "2026-11-04",
+      "startsAt": "2026-11-04T12:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Äänestykset välikysymyksestä tavallisten suomalaisten pärjäämisestä arjen kustannusten noustessa. Lähetekeskustelussa mm. esitykset poliisilain ja siviilitiedustelua koskevan lainsäädännön muuttamisesta, järjestäytyneen rikollisuuden hallinnollisesta torjunnasta, ulosottokaaren muuttamisesta, vesilaista ja rikoslain muuttamisesta. Ensimmäisessä käsittelyssä mm. esitys tasa-arvolain muuttamisesta. Toisessa käsittelyssä mm. esitykset kolmansien maiden kansalaisten maahantulosta ja oleskelusta, tuloverolain muuttamisesta, lapsiin liittyvien rikosepäilyjen selvittämisessä avustavista terveydenhuollon yksiköistä sekä digitaalisten…",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12269",
+      "date": "2026-11-05",
+      "startsAt": "2026-11-05T14:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Suullinen kyselytunti. Lähetekeskustelussa mm. esitys nestemäisten polttoaineiden valmisteverotusta koskevan lainsäädännön muuttamisesta sekä lakialoitteet toimeentulotuen, rikoslain ja yhteistoimintalain muuttamisesta. Ainoassa käsittelyssä vuoden 2026 kolmas lisätalousarvio sekä perusopetuksen oppimistuloksia, mahdollisuuksien tasa-arvoa ja rahoitusta koskeva asia.",
+        "sv": "Närmare uppgifter publiceras senare. Riksdagen och statsrådets kansli har kommit överens om att brådskande propositioner som avses bli behandlade under denna valperiod ska lämnas till riksdagen senast torsdag 5.11.2026.",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12270",
+      "date": "2026-11-06",
+      "startsAt": "2026-11-06T11:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Äänestykset esityksestä naisten ja miesten välisestä tasa-arvosta annetun lain muuttamisesta sekä esityksistä kolmansien maiden kansalaisten maahantulon ja oleskelun edellytyksistä ja tuloverolainsäädännön muuttamisesta.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12271",
+      "date": "2026-11-10",
+      "startsAt": "2026-11-10T12:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Lähetekeskustelussa muun muassa esitykset laeiksi sotilastiedustelusta, tutkinnon suorittamisesta avoimena korkeakouluopetuksena, varhaiskasvatuslain 31 ja 75 §:n muuttamisesta sekä huumausainelain ja sähköisestä lääkemääräyksestä annetun lain 3 §:n muuttamisesta. Ensimmäisessä käsittelyssä muun muassa esitykset laeiksi rakentamislain, ampuma-aselain ja kirkkolain muuttamisesta. Toisessa käsittelyssä muun muassa esitykset laeiksi naisten ja miesten välisestä tasa-arvosta annetun lain muuttamisesta, menettämisseuraamuksia koskevan lainsäädännön muuttamisesta, eläintenpitokieltoa koskevan lainsäädännön muuttamisesta, digitaalisten…",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_14411",
+      "date": "2026-11-11",
+      "startsAt": "2026-11-11T09:30:00.000Z",
+      "endsAt": "2026-11-11T11:00:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: Kahden työn loukusta toimivaan omaishoitoarkeen"
+      },
+      "description": {
+        "fi": "Keskustan sosiaali- ja terveysvaliokuntaryhmä järjestää yhteistyössä Omaishoitajaliiton kanssa tilaisuuden: Kahden työn loukusta toimivaan omaishoitoarkeen. Väestön ikääntyessä ja julkisen talouden ollessa kireässä tilanteessa sosiaali- ja terveydenhuollon palvelut nojaavat yhä enemmän omaisten ja läheisten antamaan apuun ja hoivaan. Moni vaikeasti vammaista tai pitkäaikaissairasta läheistään hoitava käy samalla ansiotyössä. Työn ja hoivavastuun yhteensovittaminen voi olla haastavaa ja vaikuttaa sekä omaishoitajan jaksamiseen että työelämässä pysymiseen. Kansalaisinfon tilaisuuksiin saapuvia pyydetään varautumaan turvatarkastukseen."
+      },
+      "location": {
+        "fi": "Kansalaisinfo, Arkadiankatu 3"
+      },
+      "links": {}
+    },
+    {
+      "id": "content_12272",
+      "date": "2026-11-11",
+      "startsAt": "2026-11-11T12:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Ensimmäisen ja toisen käsittelyn äänestyksiä. Lähetekeskustelussa muun muassa esitykset ympäristönsuojelulaeiksi, yhdyskuntarakentamista koskevaksi laiksi, valmiuslaiksi sekä rikoslain 46 luvun muuttamisesta.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12273",
+      "date": "2026-11-12",
+      "startsAt": "2026-11-12T14:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Suullinen kyselytunti. Lähetekeskustelussa muun muassa esitykset laeiksi pelastuslain, ajoneuvolain 30 §:n ja autoverolain 14 §:n muuttamisesta, sähkön vähittäismyynnin hintasääntelystä sähkön hintakriisin aikana sekä vesilain muuttamisesta.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_14499",
+      "date": "2026-11-13",
+      "startsAt": "2026-11-13T08:00:00.000Z",
+      "kind": "event",
+      "title": {
+        "fi": "Kolmen sukupolven EU-keskustelu"
+      },
+      "description": {
+        "fi": "Suuren valiokunnan työjaosto järjestää perjantaina 13.11. klo 10–12 kolmen sukupolven EU-keskustelun yhdessä Suomen EU-nuorisodelegaattien kanssa. Tilaisuudessa kohtaavat kolme EU sukupolvea: entiset EU-päättäjät, nykyiset päätöksentekijät sekä tulevat vaikuttajat eli nuoret. Keskustelun teemana on EU digitaalisessa ajassa."
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/tiedotteet/kenen-ehdoilla-digitaalista-euta-rakennetaan-suuri-valiokunta-kokoaa-kolme-sukupolvea-keskustelemaan-eduskuntaan",
+            "label": "Lue lisää tiedotteesta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12274",
+      "date": "2026-11-13",
+      "startsAt": "2026-11-13T11:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Toisessa käsittelyssä muun muassa esitykset laeiksi ampuma-aselain ja kirkkolain muuttamisesta.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_14904",
+      "date": "2026-11-16",
+      "through": "2026-11-17",
+      "startsAt": "2026-11-16T07:00:00.000Z",
+      "endsAt": "2026-11-17T14:00:00.000Z",
+      "kind": "event",
+      "title": {
+        "fi": "Britannian alahuoneen ulkoasiainvaliokunta vierailee Suomessa"
+      },
+      "description": {
+        "fi": "Britannian alahuoneen ulkoasiainvaliokunta vierailee Suomessa ja tapaa vierailunsa aikana muun muassa eduskunnan ulkoasiainvaliokunnan ja eduskunnan puhemiehen."
+      },
+      "location": {},
+      "links": {}
+    },
+    {
+      "id": "content_14928",
+      "date": "2026-11-17",
+      "startsAt": "2026-11-17T09:00:00.000Z",
+      "endsAt": "2026-11-17T11:00:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: Vallankumous lastensuojelussa - Järjestelmän kukkaset"
+      },
+      "description": {
+        "fi": "Europarlamentaarikko Maria Guzenina ja Osallisuuden aika ry järjestävät Kansalaisinfossa avoimen yleisötapahtuman, jossa lastensuojelun kokemusasiantuntijanuoret, kansanedustajat ja asiantuntijat keskustelevat lastensuojelun kipukohdista ja järjestelmän kehittämistarpeista. Tämän vuoden teemana ovat ”järjestelmän kukkaset” eli lastensuojeluun muodostuneet väliinputoamisen paikat ja käytännöt, jotka voivat olla nuorten näkökulmasta haitallisia, vaikka niitä ei ole tarkoitettu sellaisiksi. Paneelikeskustelussa käsitellään kolmea kokemusasiantuntijanuorten esiin nostamaa teemaa: sijaishuollon asiakkaiden lääkitsemistä, alaikäisten…"
+      },
+      "location": {
+        "fi": "Kansalaisinfo, Arkadiankatu 3"
+      },
+      "links": {}
+    },
+    {
+      "id": "content_12275",
+      "date": "2026-11-17",
+      "startsAt": "2026-11-17T12:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Istunnossa esitetään välikysymys terveys- ja vanhuspalveluiden vaarantumisesta ja hyvinvointialueiden kestämättömästä tilanteesta. Lähetekeskustelussa muun muassa esitykset laeiksi kuntalain, kaksikäyttötuotteiden vientivalvonnasta annetun lain, ratalain, liikennejärjestelmästä ja maanteistä annetun lain sekä merenkulkua koskevan lainsäädännön muuttamisesta. Lisäksi esitykset hyvinvointialueesta annetun lain, passilain, maataloustuotteiden markkinajärjestelystä annetun lain ja elintarvikelain muuttamisesta. Ensimmäisessä käsittelyssä mm. esitys laiksi metsityksen määräaikaisesta tukemisesta annetun lain muuttamisesta. Toisessa…",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_14221",
+      "date": "2026-11-17",
+      "startsAt": "2026-11-17T12:30:00.000Z",
+      "endsAt": "2026-11-17T14:00:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: Miten parantaa neurokirjon henkilöiden työllisyyttä?"
+      },
+      "description": {
+        "fi": "Tilaisuuden avaus. Kansanedustaja Hanna Holopainen, Nepsy-verkoston puheenjohtaja Autismiliiton toiminnanjohtaja Satu Taiveaho Erilaisten oppijoiden liiton toiminnanjohtaja Sarianna Reinikainen Työterveyslaitoksen selvitys: Neurovähemmistöt työnhaussa ja rekrytoinnissa - näkökulmia NEMO-hankkeesta Johtava asiantuntija Barbara Bergbom ja tutkija Mirkka Vuorento Suomen Yrittäjien puheenvuoro, Mikko Kinnunen Suomen Autismikirjon Yhdistyksen (ASY) puheenvuoro, Heta Pukki Tietoa, ymmärrystä ja tekoja – TEK neuromoninaisemman työelämän puolesta. Tekniikan Akateemiset, Salli Joutsenoja Eduskuntaryhmien kommenttipuheenvuorot: Millä keinoin…"
+      },
+      "location": {
+        "fi": "Arkadiankatu 3"
+      },
+      "links": {}
+    },
+    {
+      "id": "content_14901",
+      "date": "2026-11-18",
+      "startsAt": "2026-11-18T07:00:00.000Z",
+      "endsAt": "2026-11-18T08:30:00.000Z",
+      "kind": "event",
+      "title": {
+        "fi": "Seminaari: Ulkomainen vaikuttaminen ja vaalit"
+      },
+      "description": {
+        "fi": "Suomen Euroopan neuvoston valtuuskunta järjestää yhteistyössä Ulkopoliittisen instituutin kanssa englanninkielisen seminaarin, jossa keskustellaan ulkomaisesta vaikuttamisesta, muuttuvasta informaatioympäristöstä ja heikkenevän luottamuksen vaikutuksista vaaleihin."
+      },
+      "location": {
+        "fi": "Verkkolähetys"
+      },
+      "links": {
+        "fi": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/seminaarit/2026-11-18-ciqcmajha1",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_14902",
+      "date": "2026-11-18",
+      "startsAt": "2026-11-18T07:00:00.000Z",
+      "kind": "event",
+      "title": {
+        "fi": "Irlannin parlamentin EU-valiokunta vierailee eduskunnassa"
+      },
+      "description": {
+        "fi": "Irlannin parlamentin (Oireachtas) EU-valiokunta vierailee eduskunnassa. Vierailun aikana valiokunta tapaa muun muassa suuren valiokunnan puheenjohtajistoa."
+      },
+      "location": {},
+      "links": {}
+    },
+    {
+      "id": "content_14903",
+      "date": "2026-11-18",
+      "startsAt": "2026-11-18T07:00:00.000Z",
+      "kind": "event",
+      "title": {
+        "fi": "Kiinan kansankongressin valiokunta vierailee eduskunnassa"
+      },
+      "description": {
+        "fi": "Kiinan kansankongressin valvonta- ja oikeusasiainvaliokunta vierailee eduskunnassa. Vierailun aikana valiokunta tapaa varapuhemies Paula Risikon ja lakivaliokunnan edustajia."
+      },
+      "location": {},
+      "links": {}
+    },
+    {
+      "id": "content_12276",
+      "date": "2026-11-18",
+      "startsAt": "2026-11-18T12:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Ensimmäisen ja toisen käsittelyn äänestyksiä. Ainoassa käsittelyssä välikysymys terveys- ja vanhuspalveluiden vaarantumisesta ja hyvinvointialueiden kestämättömästä tilanteesta.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_14197",
+      "date": "2026-11-18",
+      "startsAt": "2026-11-18T15:00:00.000Z",
+      "endsAt": "2026-11-18T17:00:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: Piha täynnä elämää - Kotipuutarhojen merkitys luontokadon torjunnassa"
+      },
+      "description": {
+        "fi": "Omakotitalojen pihat, taloyhtiöiden yhteispihat ja parvekkeet voivat tarjota elinympäristöjä monille lajeille. Miten puutarhoissa voidaan vaalia luonnon monimuotoisuutta ja samalla vahvistaa ihmisten luontosuhdetta ja hyvinvointia? Eduskunnan ympäristö- ja luontoryhmän keskustelutilaisuudessa aihetta tarkastellaan Marttojen ja Suomen luonnonsuojeluliiton asiantuntijoiden johdolla. Tapahtuman järjestäjä: Eduskunnan ympäristö- ja luontoryhmä"
+      },
+      "location": {},
+      "links": {}
+    },
+    {
+      "id": "content_14905",
+      "date": "2026-11-19",
+      "startsAt": "2026-11-18T22:00:00.000Z",
+      "kind": "event",
+      "title": {
+        "fi": "Ulkoasiainvaliokunta tapaa UN Womenin pääjohtajan"
+      },
+      "description": {
+        "fi": "Eduskunnan ulkoasiainvaliokunta tapaa YK tasa-arvojärjestö UN Womenin pääjohtajan Sima Bahousin."
+      },
+      "location": {},
+      "links": {}
+    },
+    {
+      "id": "content_12277",
+      "date": "2026-11-19",
+      "startsAt": "2026-11-19T14:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Suullinen kyselytunti. Lähetekeskustelussa muun muassa esitykset laeiksi valtioneuvostosta annetun lain, ympäristöasioiden käsittelystä Lupa- ja valvontavirastossa annetun lain, asevelvollisuuslain ja puolustusvoimista annetun lain muuttamisesta. Lisäksi esitykset ajoneuvoverolaiksi, kommandiittiyhtiömuotoisia rahastoja koskevan verolainsäädännön uudistamiseksi sekä tullirikostiedustelua ja verotusta koskevan lainsäädännön muuttamisesta. Lähetekeskustelussa myös lakialoitteet, jotka koskevat tulotietojärjestelmää, maataloustuotteiden markkinajärjestelyä sekä sosiaali- ja terveydenhuollon lainsäädäntöä.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12279",
+      "date": "2026-11-20",
+      "through": "2026-11-23",
+      "startsAt": "2026-11-20T07:00:00.000Z",
+      "endsAt": "2026-11-23T14:00:00.000Z",
+      "kind": "event",
+      "title": {
+        "fi": "Naton parlamentaarinen yleiskokous Berliinissä",
+        "sv": "Natos parlamentariska församling i Berlin"
+      },
+      "description": {
+        "fi": "Naton parlamentaarisen yleiskokouksen syysistunto kokoontuu Berliinissä Saksassa viikonloppuna. Suomen Nato-valtuuskunnan Tomi Immonen (pj., ps.) ja Mikko Savola (kesk.) jäävät kokouksen jälkeen kaupunkiin osallistuakseen siellä Berlin Foreign Policy Forumin kokoukseen 23.–24.11.",
+        "sv": "Informationen uppdateras senare."
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/tiedotteet/nato-parlamentaarikot-kokoontuvat-berliinissa/",
+            "label": "Tiedote: Nato-parlamentaarikot kokoontuvat Berliinissä"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12278",
+      "date": "2026-11-20",
+      "startsAt": "2026-11-20T11:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Äänestykset välikysymyksestä terveys- ja vanhuspalveluiden vaarantumisesta ja hyvinvointialueiden kestämättömästä tilanteesta. Ensimmäisen käsittelyn äänestys tuloverolain väliaikaisesta muuttamisesta. Toisessa käsittelyssä muun muassa esitykset laeiksi valtion vahingonkorvaustoiminnasta, huoneistotietojärjestelmää koskevasta lainsäädännöstä, audiovisuaalisen tilausohjelmapalvelun tarjoajan velvollisuudesta investoida audiovisuaaliseen sisältöön sekä yhteistoimintalain muuttamisesta.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12280",
+      "date": "2026-11-24",
+      "startsAt": "2026-11-24T12:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Klo 22 aikaraja ei voimassa. Lähetekeskustelussa mm. - vuoden 2027 talousarvioesityksen täydentäminen, - esitys laiksi poliisilain 5 a luvun muuttamisesta, - esitys laiksi ulkomaalaislain muuttamisesta, - esitys laiksi Suomen perustuslain 25 §:n muuttamisesta, - esitys laiksi esitutkintalain muuttamisesta, esitys ajoneuvoverolaiksi ja - esitys laiksi varhaiskasvatuslain 31 ja 75 §:n muuttamisesta. Ensimmäisessä käsittelyssä mm. - esitys laiksi ammatillisesta koulutuksesta annetun lain muuttamisesta, - esitys laiksi kuntalain muuttamisesta ja - esitys laiksi taiteen perusopetuksesta. Toisessa käsittelyssä mm. - esitys laiksi…",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_14995",
+      "date": "2026-11-25",
+      "startsAt": "2026-11-25T07:00:00.000Z",
+      "endsAt": "2026-11-25T09:00:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: The Secret Reading Club of Kabul -elokuva eduskunnassa"
+      },
+      "description": {
+        "fi": "Eduskunnan tyttöjen oikeudet ja kehitys -ryhmä, eduskunnan afganistanilaisten ystävyysryhmä ja Plan Suomi järjestävät avoimen ja maksuttoman elokuvatilaisuuden naisiin kohdistuvan väkivallan vastaisena päivänä. Tilaisuudessa esitetään Elina Hirvosen ja Shakiba Adilin ohjaama palkittu The Secret Reading Club of Kabul -elokuva, joka kertoo Afganistanin tyttöjen elämästä. Elokuvaan johdattavat lyhyillä puheenvuoroilla eduskunnan afganistanilaisten ystävyysryhmän varapuheenjohtaja Helena Marttila ja eduskunnan tyttöryhmän puheenjohtaja Pihla Keto-Huovinen. Elokuva esitetään suomenkielisillä tekstityksillä. Ikäraja K16. Tilaisuuteen ei…"
+      },
+      "location": {
+        "fi": "Kansalaisinfo, Arkadiankatu 3"
+      },
+      "links": {}
+    },
+    {
+      "id": "content_12281",
+      "date": "2026-11-25",
+      "startsAt": "2026-11-25T12:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Klo 22 aikaraja ei voimassa. Ensimmäisen ja toisen käsittelyn äänestyksiä. Keskustelu sosialidemokraattisen, keskustan, vihreän, vasemmistoliiton ja Liike Nyt -eduskuntaryhmän vaihtoehtobudjeteista. Lähetekeskustelussa talousarvioaloitteet TAA 1–380/2026 vp.",
+        "sv": "Debatt om oppositionens alternativa budgetar.",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12282",
+      "date": "2026-11-26",
+      "startsAt": "2026-11-26T14:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Suullinen kyselytunti. Lähetekeskustelussa esitys laeiksi Ahvenanmaan itsehallintolain muuttamisesta ja kiinteän omaisuuden ja erityisten oikeuksien lunastuksesta kansallisen turvallisuuden varmistamiseksi annetun lain 2 §:n muuttamisesta ja esitys laeiksi valtion rahoituksesta kansallisille taidelaitoksille annetun lain 1 ja 2 §:n sekä esittävän taiteen edistämisestä annetun lain 5 ja 6 §:n muuttamisesta.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_14994",
+      "date": "2026-11-27",
+      "startsAt": "2026-11-27T06:45:00.000Z",
+      "endsAt": "2026-11-27T08:00:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: Vanhemmuus ja hyvinvointi yksilökeskeisessä Suomessa"
+      },
+      "description": {
+        "fi": "Kansanedustaja Lotta Hamari, Suomen Uusperheiden Liitto, Educa ja Unifam järjestävät Kansalaisinfossa avoimen yleisötapahtuman, jossa keskustellaan vanhemmuudesta ja perheiden hyvinvoinnista yksilökeskeisessä ja vaativassa ajassa. Millaista vanhemmuus on nyky-yhteiskunnassa? Miten perheitä kohtaavat ammattilaiset ja päättäjät voivat paremmin ymmärtää vanhempien arkea, perheiden monimuotoisuutta ja tuen tarpeita? Tapahtumassa tarkastellaan tutkimustietoa kestävien perhepalveluiden ja perhepolitiikan tueksi. Kansalaisinfoon saapuvia pyydetään varautumaan turvatarkastukseen."
+      },
+      "location": {
+        "fi": "Kansalaisinfo, Arkadiakatu 3"
+      },
+      "links": {}
+    },
+    {
+      "id": "content_12283",
+      "date": "2026-11-27",
+      "startsAt": "2026-11-27T11:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Toisessa käsittelyssä - esitys laiksi vankeuslain muuttamisesta, esitys saaristolaiksi - esitys laeiksi toimeentulotuesta annetun lain muuttamisesta ja kunnan peruspalvelujen valtionosuudesta annetun lain 29 §:n kumoamisesta, - esitys laiksi kuolinpesän sähköistä asiointia koskevaksi lainsäädännöksi ja - esitys laeiksi sosiaali- ja terveydenhuollon valvonnasta annetun lain muuttamisesta ja väliaikaisesta muuttamisesta sekä Harmaan talouden selvitysyksiköstä annetun lain 6 §:n muuttamisesta.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_15061",
+      "date": "2026-12-01",
+      "startsAt": "2026-12-01T11:30:00.000Z",
+      "endsAt": "2026-12-01T13:00:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: Kylmä totuus tosirikostarinoiden takaa"
+      },
+      "description": {
+        "fi": "Kansanedustajat Pekka Aittakumpu ja Sanna Antikainen järjestävät avoimen yleisötapahtuman, jossa kuullaan luentoja ja keskustellaan ennaltaehkäisevästä päihdetyöstä tosirikostarinoiden näkökulmasta. Kansalaisinfoon saapuvia pyydetään varautumaan turvatarkastukseen."
+      },
+      "location": {
+        "fi": "Kansalaisinfo, Arkadiankatu 3"
+      },
+      "links": {}
+    },
+    {
+      "id": "content_12284",
+      "date": "2026-12-01",
+      "startsAt": "2026-12-01T12:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Ensimmäisessä käsittelyssä mm. - esitys opintoetuuslaiksi ja siihen liittyviksi laeiksi, - esitys varmuusvankeutta ja elinkautisvankien vapauttamismenettelyn muuttamista koskevaksi lainsäädännöksi, - esitys eduskunnalle laiksi rikoslain 2 a luvun 2 §:n muuttamisesta, - esitys laiksi oppivelvollisuuslain muuttamisesta, - esitys laiksi ajoneuvoverolain liitteen muuttamisesta, - esitys laeiksi terveydenhuoltolain, sosiaalihuollon ammattihenkilöistä annetun lain ja terveydenhuollon ammattihenkilöistä, - esitys laiksi asumisoikeusasunnoista - esitys laeiksi rakennuksen energiatodistuksesta annetun lain ja rakentamislain muuttamisesta.…",
+        "sv": "Bordläggning av betänkanden om budgetlagar.",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_15166",
+      "date": "2026-12-01",
+      "startsAt": "2026-12-01T15:00:00.000Z",
+      "endsAt": "2026-12-01T16:30:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Suomi ja muuttuva maailma -seminaarisarja: Kiina"
+      },
+      "description": {
+        "fi": "Kiinan merkitys maailmanpolitiikassa, taloudessa ja teknologiassa kasvaa. Kiina on myös vihreän siirtymän keskeinen toimija: sen osuus aurinkopaneelien valmistuksen kaikista keskeisistä vaiheista on yli 80 prosenttia. Samalla Euroopassa pohditaan, miten riippuvuuksia vähennetään ja mitä Kiinan teknologinen kehitys merkitsee turvallisuudelle. Seminaarissa käsitellään Kiinan ulkopolitiikkaa, taloutta ja teknologiakehitystä sekä geopolitiikan muutoksia ja niiden merkitystä Suomelle ja Euroopalle. Seminaarin avaa Inka Hopsu. Alustajina ovat Turun yliopiston Itä-Aasian politiikan ja oman aikamme historian professori Lauri Paltemaa,…"
+      },
+      "location": {
+        "fi": "Kansalaisinfo, Arkadiankatu 3"
+      },
+      "links": {}
+    },
+    {
+      "id": "content_12285",
+      "date": "2026-12-02",
+      "startsAt": "2026-12-02T12:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Ensimmäisen ja toisen käsittelyn äänestyksiä. Lähetekeskustelussa valtioneuvoston selonteko oikeudenhoidosta. Toisessa käsittelyssä esitys laeiksi yleistukilain, työvoimapalveluiden järjestämisestä annetun lain sekä yleisistä kielitutkinnoista annetun lain muuttamisesta. Ensimmäisen käsittelyn asioita.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12286",
+      "date": "2026-12-03",
+      "startsAt": "2026-12-03T14:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunnot 123 ja 124",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "1. täysistunto (nro 123) Suullinen kyselytunti. Ainoassa käsittelyssä ruokapoliittinen selonteko kansallisesta ruokastrategiasta. Lakialoitteiden lähetekeskusteluja. Tauko 2. täysistunto (nro 124) Ensimmäisessä käsittelyssä hallituksen esitys eduskunnalle laeiksi sosiaalihuoltolain, ikääntyneen väestön toimintakyvyn tukemisesta sekä iäkkäiden sosiaali- ja terveyspalveluista annetun lain ja sosiaali- ja terveydenhuollon asiakasmaksuista annetun lain muuttamisesta annetun hallituksen esityksen (HE 113/2025 vp) täydentämisestä (HE 200/2026 vp). - Valiokunnan mietintö StVM 24/2026 vp",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12287",
+      "date": "2026-12-04",
+      "startsAt": "2026-12-04T11:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Ainoan käsittelyn äänestys (ruokapoliittinen selonteko) ja toisen käsittelyn äänestyksiä. Toisessa käsittelyssä mm. - esitys laeiksi vaalilain ja vaalirahoituslain muuttamisesta, - esitys laiksi tupakkalain muuttamisesta, - esitys laiksi ympäristönsuojelulain muuttamisesta, - esitys laiksi rakennusten energiatodistustietojärjestelmästä, - esitys laiksi autokiinnityslain muuttamisesta - esitys laiksi vesitalouden tietovarannosta.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12299",
+      "date": "2026-12-06",
+      "through": "2026-12-08",
+      "startsAt": "2026-12-06T07:00:00.000Z",
+      "endsAt": "2026-12-08T14:00:00.000Z",
+      "kind": "event",
+      "title": {
+        "fi": "COSAC-kokous Irlannissa",
+        "sv": "Cosac-möte i Irland"
+      },
+      "description": {
+        "fi": "Tiedot tarkentuvat myöhemmin",
+        "sv": "Informationen uppdateras senare"
+      },
+      "location": {},
+      "links": {}
+    },
+    {
+      "id": "content_12294",
+      "date": "2026-12-07",
+      "startsAt": "2026-12-07T12:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Istuntovaraus",
+        "sv": "Eventuellt plenum.",
+        "en": "More detailed information will be published later"
+      },
+      "reserved": true,
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_15264",
+      "date": "2026-12-08",
+      "startsAt": "2026-12-08T12:00:00.000Z",
+      "kind": "event",
+      "title": {
+        "fi": "Ukrainan presidentti Zelenskyin vierailu"
+      },
+      "description": {
+        "fi": "Ukrainan presidentti Volodymyr Zelenskyi vierailee eduskunnassa tiistaina 8.12. Hän pitää puheen täysistuntosalissa klo 14. Zelenskyi tapaa vierailullaan puhemies Jussi Halla-ahon sekä eduskuntaryhmien edustajia. Zelenskyin puhetta voi seurata eduskunnan verkkolähetyspalvelussa klo 14 alkaen."
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi",
+            "label": "Verkkolähetys presidentti Zelenskyin puheesta"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12295",
+      "date": "2026-12-08",
+      "startsAt": "2026-12-08T12:30:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "1. Täysistunto klo 14.30 Lähetekeskustelussa Valtioneuvoston selonteko eduskunnalle Suomen osallistumisen jatkamisesta Ukrainaa tukevaan Euroopan unionin sotilaalliseen avustusoperaatioon (EUMAM Ukraine). Viimeisten budjettilakimietintöjen pöydällepano - StVM 25/2026 vp HE 49/2026 vp Hallituksen esitys eduskunnalle Kansaneläkelaitoksen tietojenvaihtoa koskevan lainsäädännön muuttamiseksi (1 VL:hylky+lausumia) - Muut maanantaina ja tiistaina valmistuvat budjettilakimietinnöt Istuntojen välissä 15-30 minuutin tauko. 2. Täysistunto Viimeisten budjettilakimietintöjen ensimmäiset käsittelyt Ensimmäisessä käsittelyssä mm. - kalastuslain…",
+        "sv": "Bordläggning av betänkanden om budgetlagar.",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_15229",
+      "date": "2026-12-09",
+      "startsAt": "2026-12-09T07:00:00.000Z",
+      "endsAt": "2026-12-09T08:00:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: Naisten terveys Suomessa – missä mennään?"
+      },
+      "description": {
+        "fi": "Eduskunnan seksuaalioikeudet- ja kehitysryhmä järjestää tilaisuuden, jossa keskustellaan naisten terveyden tilasta Suomessa. Naisten terveys jää yhä liian usein katveeseen tutkimuksessa, terveydenhuollossa ja yhteiskunnallisessa keskustelussa, vaikka kyse on yli puolen väestön hyvinvoinnista. Miksi naisten kipuja vähätellään, diagnoosia voi joutua odottamaan vuosia ja moniin naisten terveyteen liittyviin ongelmiin ei vieläkään ole riittävästi tutkittuja hoitoja? Myös naisten ja miesten väliset erot sairauksien oireissa, diagnostiikassa ja lääkehoidossa vaativat lisää tutkimusta ja ymmärrystä. Tilaisuuden puhujina ovat Väestöliiton…"
+      },
+      "location": {
+        "fi": "Kansalaisinfo, Arkadiankatu 3"
+      },
+      "links": {
+        "fi": [
+          {
+            "url": "https://forms.gle/kohA1za4jE7kVDpZ8",
+            "label": "Ilmoittaudu tilaisuuteen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12296",
+      "date": "2026-12-09",
+      "startsAt": "2026-12-09T12:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Ensimmäisen ja toisen käsittelyn äänestyksiä. Ainoassa käsittelyssä välikysymys hallituksen vastuuttomasta luontopolitiikasta.",
+        "sv": "Bordläggning av budgetbetänkandet.",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          },
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_15251",
+      "date": "2026-12-10",
+      "startsAt": "2026-12-10T10:00:00.000Z",
+      "endsAt": "2026-12-10T12:00:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: Rasvamaksan sairaustaakka ja kustannukset karkaavat käsistä – tilanne vaatii poliittisia päätöksiä"
+      },
+      "description": {
+        "fi": "Kansanedustaja Ville Väyrynen ja Munuais- ja maksaliitto järjestävät Kansalaisinfossa keskustelutilaisuuden rasvamaksasta ja sen kasvavista vaikutuksista suomalaisten terveyteen, työkykyyn ja terveydenhuollon kuormitukseen. Yli miljoona suomalaista sairastaa rasvamaksaa, usein tietämättään. Euroopassa rasvamaksan aiheuttamien kustannusten arvioidaan ylittävän 35 miljardia euroa vuodessa, pääosin sydän- ja verisuonisairauksien ja edenneen maksasairauden vuoksi. WHO on julistanut rasvamaksan kansantaudiksi – olisiko Suomenkin aika? Tilaisuudessa tarkastellaan rasvamaksan vaikutuksia kansanterveyteen- ja talouteen sekä työ- ja…"
+      },
+      "location": {
+        "fi": "Arkadiankatu 3"
+      },
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.webcasting.fi/muma/mX4ZZ1uR/",
+            "label": "Seuraa tilaisuutta etänä"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12297",
+      "date": "2026-12-10",
+      "startsAt": "2026-12-10T14:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Suullinen kyselytunti. Lähetekeskustelussa esitys laiksi Kansallisgalleriasta annetun lain muuttamisesta. Ensimmäisessä käsittelyssä esitys ympäristörikosdirektiivin täytäntöönpanoa koskevaksi lainsäädännöksi. Toisessa käsittelyssä esitys laeiksi verontilityslain muuttamisesta sekä tuloverolain muuttamisesta. Lakialoitteiden lähetekeskusteluja.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12298",
+      "date": "2026-12-11",
+      "startsAt": "2026-12-11T11:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Välikysymysäänestykset. Ensimmäisen käsittelyn äänestys. Toisessa käsittelyssä mm. jätelain muuttaminen, asuntokauppalain muuttaminen ja rajavartiolain muuttaminen.",
+        "sv": "Närmare uppgifter publiceras senare",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12301",
+      "date": "2026-12-14",
+      "startsAt": "2026-12-14T10:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Ensimmäisen käsittelyn äänestys (MmVM 25/2026 vp, HE 236/2026 vp - Hallituksen esitys eduskunnalle laiksi EU:n metsäkatoasetuksen velvoitteiden valvonnasta ja seuraamuksista sekä siihen liittyviksi laeiksi) Klo 12–16 ainoassa käsittelyssä esitys valtion talousarvioksi vuodelle 2027. (Budjettimietinnön esittely, ryhmäpuheenvuorot ja debatti, jonka jälkeen yleiskeskustelu.) Klo 16–22 toisessa käsittelyssä mm. esitys laiksi Suomen perustuslain 10 §:n muuttaminen, lastensuojelulaki, kunnan peruspalvelujen valtionosuudet ja kalastuslain muuttaminen. Budjetin yleiskeskustelu jatkuu viimeistään klo 22 ja käydään loppuun, jonka jälkeen…",
+        "sv": "Responsdebatt om budgeten",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          },
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://www.eduskunta.fi/fi/eduskunta-ja-sen-toiminta/miten-eduskunta-toimii/eduskunta-paattaa-valtion-talousarviosta/budjetti/",
+            "label": "Katso tarkemmat tiedot talousarvioesityksen käsittelystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12300",
+      "date": "2026-12-15",
+      "startsAt": "2026-12-15T08:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Toisen käsittelyn äänestyksiä. Ainoassa käsittelyssä esitys valtion talousarvioksi vuodelle 2027, pääluokkien yleiskeskusteluja erillisen aikataulun mukaisesti.",
+        "sv": "Responsdebatt om budgeten",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          },
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://www.eduskunta.fi/fi/eduskunta-ja-sen-toiminta/miten-eduskunta-toimii/eduskunta-paattaa-valtion-talousarviosta/budjetti/",
+            "label": "Katso tarkemmat tiedot talousarvioesityksen käsittelystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_15167",
+      "date": "2026-12-16",
+      "startsAt": "2026-12-16T07:00:00.000Z",
+      "endsAt": "2026-12-16T08:00:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Pitkäaikaisen kivun hoidon ja kuntoutuksen tilanne ja kehittäminen Suomessa"
+      },
+      "description": {
+        "fi": "Krooninen kipu koskettaa satojatuhansia suomalaisia, mutta kuuluuko heidän äänensä päätöksenteossa? Tilaisuudessa nostetaan esiin kipupotilaiden kokemukset, hoidon haasteet ja ratkaisut, joilla voidaan rakentaa inhimillisempää ja yhdenvertaisempaa hoitoa. OHJELMA Avaussanat kansanedustaja Maaret Castrén Pitkäaikaisen kivun hoidon ja kuntoutuksen kansallisen kehittämisohjelman käynnistämisestä vuosille 2027–2031 Vera Leo, puheenjohtaja Suomen Kivuntutkimusyhdistys ry Vertaistuen merkitys kroonisen kivun hoidossa Ritva Kotisaari, puheenjohtaja Suomen Kipu ry Kommenttipuheenvuoro: Tutkimus, koulutus ja yhteistyö potilaiden hoidon…"
+      },
+      "location": {
+        "fi": "Kansalaisinfo, Arkadiankatu 3"
+      },
+      "links": {}
+    },
+    {
+      "id": "content_12302",
+      "date": "2026-12-16",
+      "startsAt": "2026-12-16T08:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Ainoassa käsittelyssä esitys valtion talousarvioksi vuodelle 2027, pääluokkien yleiskeskusteluja erillisen aikataulun mukaisesti. Klo 16.30–17.30 valtioneuvoston selonteko eduskunnalle Suomen osallistumisen jatkamisesta Ukrainaa tukevaan Euroopan unionin sotilaalliseen avustusoperaatioon (EUMAM Ukraine) (palautekeskusteluun varataan ensi vaiheessa enintään 1 tunti, mikäli keskustelu jää kesken sitä jatketaan pääluokkien keskustelujen jälkeen).",
+        "sv": "Responsdebatt om budgeten",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          },
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://www.eduskunta.fi/fi/eduskunta-ja-sen-toiminta/miten-eduskunta-toimii/eduskunta-paattaa-valtion-talousarviosta/budjetti/",
+            "label": "Katso tarkemmat tiedot talousarvioesityksen käsittelystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12305",
+      "date": "2026-12-17",
+      "startsAt": "2026-12-17T07:00:00.000Z",
+      "kind": "event",
+      "title": {
+        "fi": "Eurooppa-neuvosto kokoontuu",
+        "sv": "Europeiska rådet"
+      },
+      "description": {
+        "fi": "Tiedot tarkentuvat myöhemmin",
+        "sv": "Informationen uppdateras senare"
+      },
+      "location": {},
+      "links": {}
+    },
+    {
+      "id": "content_15383",
+      "date": "2026-12-17",
+      "startsAt": "2026-12-17T07:00:00.000Z",
+      "endsAt": "2026-12-17T07:55:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: Eläinten huomioiminen politiikassa: tutkimuksesta suosituksiksi"
+      },
+      "description": {
+        "fi": "Eduskunnan eläinsuojeluryhmä järjestää yhteistyössä Tampereen yliopiston ANIMA-tutkimushankkeen kanssa eläinaiheisten politiikkasuositusten julkaisutilaisuuden eduskunnan Kansalaisinfossa torstaina 17.12. klo 9.00–9.55. Tilaisuudessa julkaistaan tutkimushankkeessa laaditut politiikkasuositukset, joissa tarkastellaan, miten eläimet voitaisiin huomioida nykyistä johdonmukaisemmin politiikan eri sektoreilla, lainsäädännössä, julkisessa hallinnossa ja kuntien toiminnassa. Suosituksissa tunnistetaan eläinten huomioimiseen liittyviä kehittämistarpeita ja esitetään toimenpiteitä, joilla voidaan vähentää eläimille aiheutuvia haittoja sekä…"
+      },
+      "location": {
+        "fi": "Kansalaisinfo, Arkadiankatu 3"
+      },
+      "links": {}
+    },
+    {
+      "id": "content_12303",
+      "date": "2026-12-17",
+      "startsAt": "2026-12-17T08:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Ainoassa käsittelyssä esitys valtion talousarvioksi vuodelle 2027, pääluokkien yleiskeskusteluja erillisen aikataulun mukaisesti. Täysistunnossa tauko klo 13–16. Suullinen kyselytunti klo 16–17, jonka jälkeen jatketaan budjetin pääluokkien yleiskeskusteluja ja ne käydään loppuun. Toisessa käsittelyssä: MmVM 25/2026 vp, HE 236/2026 vp - Hallituksen esitys eduskunnalle laiksi EU:n metsäkatoasetuksen velvoitteiden valvonnasta ja seuraamuksista sekä siihen liittyviksi laeiksi",
+        "sv": "Responsdebatt om budgeten. Muntlig frågestund kl.16.00–17.00, därefter fortsätter responsdebatten om budgeten.",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          },
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://www.eduskunta.fi/fi/eduskunta-ja-sen-toiminta/miten-eduskunta-toimii/eduskunta-paattaa-valtion-talousarviosta/budjetti/",
+            "label": "Katso tarkemmat tiedot talousarvioesityksen käsittelystä"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12304",
+      "date": "2026-12-18",
+      "startsAt": "2026-12-18T08:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Toisen käsittelyn äänestys ( MmVM 25/2026 vp, HE 236/2026 vp - Hallituksen esitys eduskunnalle laiksi EU:n metsäkatoasetuksen velvoitteiden valvonnasta ja seuraamuksista sekä siihen liittyviksi laeiksi) Budjettiäänestykset",
+        "sv": "Budgetomröstningar",
+        "en": "More detailed information will be published later"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Seuraa suoraa verkkolähetystä"
+          },
+          {
+            "url": "https://www.eduskunta.fi/fi/eduskunta-ja-sen-toiminta/miten-eduskunta-toimii/eduskunta-paattaa-valtion-talousarviosta/miten-budjetista-aanestetaan/",
+            "label": "Lue lisää budjettiäänesyksistä"
+          },
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_12306",
+      "date": "2026-12-21",
+      "startsAt": "2026-12-21T08:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto",
+        "sv": "Plenum",
+        "en": "Plenary session"
+      },
+      "description": {
+        "fi": "Istuntovaraus",
+        "sv": "Eventuellt plenum",
+        "en": "Reserved session"
+      },
+      "reserved": true,
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ],
+        "sv": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
+            "label": "Webbsändning"
+          }
+        ],
+        "en": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Webbcast"
+          }
+        ]
+      }
+    }
+  ]
+}

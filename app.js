@@ -604,11 +604,12 @@ function render(position){
   try {
   root.setAttribute('aria-busy','true');
   if(!parliamentLoader.routeReady(r,view))loadingView();
-  const [routeData,viewModule,,followingControls,homeStories]=await Promise.all([
+  const [routeData,viewModule,,followingControls,homeStories,homeCalendar]=await Promise.all([
     parliamentLoader.loadRoute(r,view),loadViewModule(r,view),
     ['votes','legislation','programmes','following'].includes(r.page)?loadAIInsights():null,
     r.page==='members'&&r.id?import('./following-controls.js'):null,
     r.page==='overview'?import('./bill-stories/home.js'):null,
+    r.page==='overview'?import('./home-calendar.js'):null,
     r.page === 'speeches' || (r.id && ['members', 'sessions'].includes(r.page)) ? loadSpeechVideos() : null
   ]);
   if(!current())return;
@@ -692,6 +693,7 @@ function render(position){
   };
   if(readingView==='simple'){
     const pending=viewModule.renderSimple(root,{data,lang,route:r,loadSpeechTexts,speechTexts,titleFor});
+    homeCalendar?.mountHomeCalendar(root.querySelector('[data-easy-latest]')?.closest('section'),lang);
     if(homeStories) {
       root.querySelector('[data-home-stories]')?.insertAdjacentHTML('beforebegin',homeStories.renderHomeFeaturedStory(lang));
       homeStories.mountHomeStoryTray(root,lang);
@@ -708,7 +710,10 @@ function render(position){
   homeStories?.mountHomeStoryTray(root,lang);
   if(r.page==='votes'&&r.id&&data.votes.some(vote=>vote.id===r.id))bindVoteFilters(r.id);
   if(r.page==='legislation'&&r.id){const item=data.legislation.find(matter=>matter.id===r.id);if(item)decorateLegislationDetail(item)}
-  if(r.page==='overview')decorateOverviewVotes(current);
+  if(r.page==='overview'){
+    homeCalendar.mountHomeCalendar(root.querySelector('.home-editorial-grid'),lang);
+    decorateOverviewVotes(current);
+  }
   if(r.page==='sessions'&&r.id&&data.sessions.find(item=>item.id===r.id)?.voteIds.length){const session=data.sessions.find(item=>item.id===r.id),ids=new Set(session?.voteIds||[]);decorateTableCollection('session-votes',data.votes.filter(vote=>ids.has(vote.id)),voteTools(data.votes.filter(vote=>ids.has(vote.id))),items=>table([t('day'),t('matter'),t('result')],voteRows(items)),voteExportRows,`vahtikissa-istunto-${r.id}`)}
   if(r.page==='parties'&&r.id){const items=data.members.filter(member=>member.party===r.id);decorateTableCollection('party-members',items,memberTools(items),items=>table([t('members'),t('participation'),t('partyLine'),t('speeches')],memberRows(items)),items=>items.map(member=>({id:member.id,name:memberName(member),party:titleFor(member.party),...member.stats})),`vahtikissa-${r.id}-kansanedustajat`)}
   if(['sessions','parties'].includes(r.page)&&!r.id)decorateCards(r.page);
