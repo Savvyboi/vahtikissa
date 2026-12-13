@@ -102,6 +102,20 @@ try {
         assert.ok(!requests.includes('/data/parliament/core.json'), 'Changing the home topic must stay local');
       }
     }
+    for (const route of ['budget', 'budget/joulurahat']) {
+      await page.goto('about:blank');
+      requests.length = 0;
+      await page.goto(`${url}/?view=full#/${route}`);
+      await page.locator('main[aria-busy="false"] ' + (route === 'budget' ? '.joulurahat-link' : '.jr-list')).waitFor();
+      if (route === 'budget') {
+        assert.ok(!requests.includes('/data/joulurahat.json'), 'Budget keeps the allocations lazy');
+      } else {
+        assert.ok(!requests.some(path => /\/data\/(parliament\/core|budget)\.json$/.test(path)));
+        const bytes = await page.evaluate(() => performance.getEntriesByType('resource')
+          .filter(entry => entry.name.includes('/data/')).reduce((n, entry) => n + entry.decodedBodySize, 0));
+        assert.ok(bytes < 400_000, `Joulurahat data payload: ${bytes}`);
+      }
+    }
     // Details must request their own small shard, without pulling all ballots/speech metadata.
     for (const route of [`votes/${encodeURIComponent(source.votes[0].id)}`, `members/${encodeURIComponent(source.members[0].id)}`]) {
       requests.length = 0;

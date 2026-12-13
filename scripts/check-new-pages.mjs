@@ -177,7 +177,51 @@ export async function checkElection2027(page, navigate) {
   await checkTabs('2023');
 }
 
+export async function checkJoulurahat(page, navigate) {
+  await navigate('budget');
+  await page.locator('.joulurahat-link').click();
+  const field = key => page.locator(`[data-jr-field="${key}"]`);
+  await field('year').waitFor();
+  await field('year').selectOption('2027');
+  await field('compare').selectOption('2026');
+  const bar = page.locator('[data-jr-year="2026"]');
+  await bar.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await bar.getAttribute('aria-pressed'), 'true');
+  assert.equal(await field('compare').inputValue(), '2027');
+  await page.locator('[data-jr-group="31"]').click();
+  await field('measure').selectOption('share');
+  await page.locator('[data-jr-group="31.10.20"]').click();
+  assert.match(await page.locator('.jr-bar').first().innerText(), /%/u);
+  await field('q').fill('asfaltointi');
+  assert.equal(await field('q').evaluate(input => input === document.activeElement), true);
+  await page.locator('[data-jr-list="all"]').click();
+  await field('sort').selectOption('asc');
+  const hash = new URL(page.url()).hash;
+  assert.ok(hash.includes('item=31.10.20') && hash.includes('q=asfaltointi'));
+  const download = page.waitForEvent('download');
+  await page.locator('[data-export-key="joulurahat"][data-export-format="json"]').click();
+  const rows = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  assert.ok(rows.length > 8, 'Export includes results beyond the visible page');
+  assert.ok(rows.every((r, i) => r.code === '31.10.20' && /asfaltointi/iu.test(r.target)
+    && (!i || r.amount >= rows[i - 1].amount)));
+  await page.locator('[data-jr-step="1"]').click();
+  assert.equal(await page.locator('.jr-list').getAttribute('start'), '9');
+  await navigate('budget');
+  await navigate(hash.slice(2));
+  assert.equal(await field('q').inputValue(), 'asfaltointi');
+  assert.equal(await field('measure').inputValue(), 'share');
+  await field('q').fill('zzzz-unmatched');
+  assert.equal(await page.locator('.jr-list').count(), 0);
+  await page.locator('.jr-records [data-jr-clear]').click();
+  assert.equal(await field('branch').inputValue(), '');
+  await page.locator('[data-jr-list="year"]').click();
+  await page.locator('.jr-list a[href^="#/budget/"]').first().click();
+  await page.locator('.budget-item-metrics').waitFor();
+}
+
 export async function checkNewPages(page,navigate) {
+  await checkJoulurahat(page, navigate);
   const budget=JSON.parse(await readFile(new URL('../data/budget.json',import.meta.url),'utf8'));
   const programmes=JSON.parse(await readFile(new URL('../data/programmes.json',import.meta.url),'utf8'));
   const latest=budget.years.at(-1), type='expense';

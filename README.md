@@ -18,6 +18,7 @@ The visual and information hierarchy is inspired by the public-facing `mijnkamer
 - Parliamentary matter pages connecting matters, votes and amendments
 - Plenary session index covering published votes and speeches, including sessions without roll-call votes
 - State budget explorer for 2020 onward, with clickable treemaps, bar charts, ministry/chapter/moment drill-down, original/current budgets, actuals and year comparisons
+- **Eduskunnan joulurahat** at `#/budget/joulurahat` compares the Finance Committee’s earmarked additions for budget years 2020–2027. Search in Finnish by project, organisation, place or budget code. Compare two years in euros or as shares of each year’s total, then download the matching rows as CSV or JSON.
 - Parliamentary party programmes from Pohtiva’s 2023 election collection, with document type/language search, verified current representation and original source links
 - Official 2023 parliamentary election results by party, district and elected candidate
 - 2027 parliamentary election poll trends and a district seat simulator with shareable scenarios
@@ -161,6 +162,16 @@ Schedules are requested times, not guaranteed delivery times. GitHub can delay s
 Application code: MIT. Parliament data remains subject to the source provider's terms and attribution requirements. The interface states that this is not an official Parliament service.
 
 ## Budget and programme methods
+
+### Joulurahat
+
+The Budget page in both reading modes opens a separate, manually reviewed [annual snapshot](data/joulurahat.json). Each year links to Parliament’s Finance Committee report (VaVM) from the preceding December. For instance, [VaVM 39/2026 vp](https://www.eduskunta.fi/asiat-ja-aanestykset/valtiopaivaasiat/asiakirjat/edktunnus/EDK-2026-AK-75479) contains proposals for **2027**. The series follows that same proposal stage for all years. The figures describe intended uses in nominal euros. A budget item can cover other spending as well, so adding this series to the Treasury totals would double count funds.
+
+The compilation uses the committee majority’s item-specific additions. It excludes dissenting proposals, transfers between items, technical corrections and adjustments for pending government bills. Some descriptions condense the Finnish text. One row can cover several projects, and mentions of organisations in an open grant process do not establish that they received money. Annual totals are sums of the rows. The reports round some totals, including €39,550,000 for 2022 and €50,057,000 for 2027. For [2021](https://www.eduskunta.fi/asiat-ja-aanestykset/valtiopaivaasiat/asiakirjat/edktunnus/EDK-2020-AK-341438), the recreation list in 35.10.52 sums to €1.6 million against a €1.7 million subtotal. The €100,000 difference has `unitemised: true`.
+
+To extend the series each December, append the budget year, report identifier, permanent URL and items to the snapshot. Check item codes and narrative additions against the report. Record each allocation once, retaining joint amounts where the report gives no split. Reconcile lists with their subtotals and document any gaps. Update the totals in `tests/joulurahat.test.mjs`, then run `node --test tests/joulurahat.test.mjs`. Advance `budgetThrough` once the Treasury snapshot includes the corresponding item paths. This series is independent of the daily Treasury sync.
+
+### Annual budget and party programmes
 
 The budget view uses the treemap and bar-chart interactions demonstrated in the Ministry of Finance’s Tutki budjettia video. Areas show monetary proportions; original and current budgets are distinct. Revenue excludes only net borrowing (budget moment 15.03.01) when calculating the deficit; repayments of loans to the state remain revenue. Actuals show their source month, and percentage comparisons of actuals are suppressed if the years cover different numbers of months. Small chart blocks have equivalent, readable links in the complete table.
 

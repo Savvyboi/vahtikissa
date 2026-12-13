@@ -20,11 +20,13 @@ const e = escapeHTML;
 let data;
 const parliamentLoader = createParliamentLoader();
 let routeRenderSequence = 0;
+const isJoulurahat = route => route.page === 'budget' && route.id === 'joulurahat';
 const isCampaignFinance = route => route.page === 'elections' && /^funding(?:\/|$)/u.test(route.id || '');
 const navigationPage = route => election2027Page(route) ? 'election2027' : isCampaignFinance(route) ? 'campaign-finance' : route.page;
 const participationPages = new Set(['vote-match', 'reports', 'downloads']);
 let activeToolDraft;
 function loadViewModule(route, view) {
+  if (isJoulurahat(route)) return import('./joulurahat-app.js');
   if (route.page === 'tools') {
     if (participationPages.has(route.id)) return import('./participation-tools-app.js');
     if (route.id === 'promise-indices') return import('./promise-indices-app.js');
@@ -603,9 +605,11 @@ function render(position){
   return preservePageScroll(root,async()=>{
   try {
   root.setAttribute('aria-busy','true');
-  if(!parliamentLoader.routeReady(r,view))loadingView();
+  // The allocations have their own dataset and only need the small overview for site metadata.
+  const dataRoute = isJoulurahat(r) ? { page: 'overview' } : r;
+  if(!parliamentLoader.routeReady(dataRoute,view))loadingView();
   const [routeData,viewModule,,followingControls,homeStories]=await Promise.all([
-    parliamentLoader.loadRoute(r,view),loadViewModule(r,view),
+    parliamentLoader.loadRoute(dataRoute,view),loadViewModule(r,view),
     ['votes','legislation','programmes','following'].includes(r.page)?loadAIInsights():null,
     r.page==='members'&&r.id?import('./following-controls.js'):null,
     r.page==='overview'?import('./bill-stories/home.js'):null,
@@ -618,17 +622,26 @@ function render(position){
   updateFooterTimestamp();
   applyViewChrome();
   const previousView=root.dataset.route;
+  const focusNewRoute = () => {
+    if (previousView !== undefined && previousView !== routeKey) root.focus({ preventScroll: true });
+  };
   root.dataset.route=location.hash;
   root.setAttribute('aria-busy','true');
   const electionPage = election2027Page(r);
   const params = new URLSearchParams(routeKey.split('?')[1]);
+  if (isJoulurahat(r)) {
+    focusNewRoute();
+    await viewModule.renderJoulurahat(root, { lang, view, params, current, retry: () => render(currentScrollPosition()) });
+    if (current()) updateRouteContext(r);
+    return;
+  }
   if (r.page === 'tools') {
     if (activeToolDraft?.route !== routeKey) activeToolDraft = { route: routeKey, values: {} };
     const options = { page: r.id, lang, data, current, loader: parliamentLoader, draft: activeToolDraft.values,
       retry: () => render(currentScrollPosition()),
       loadVoteDetail: id => parliamentLoader.loadRoute({ page: 'votes', id }, 'full') };
     const mount = viewModule.mountParticipationTools || viewModule.mountPromiseIndices || viewModule.mountCivicTool;
-    if (previousView !== undefined && previousView !== routeKey) root.focus({ preventScroll: true });
+    focusNewRoute();
     await mount(root, options);
     if (current()) {
       if (r.id) root.querySelector('.page,.easy-page')?.insertAdjacentHTML('afterbegin',
@@ -645,7 +658,7 @@ function render(position){
     const pending = electionPage === 'ads'
       ? viewModule.renderPoliticalAds(root, { lang, view, params, navigation: election2027Nav(lang, 'ads'), isCurrent })
       : viewModule.renderElection2027(root, { lang, view, page: electionPage, params, href: electionHref, isCurrent });
-    if (previousView !== undefined && previousView !== routeKey) root.focus({ preventScroll: true });
+    focusNewRoute();
     await pending;
     if (isCurrent()) updateRouteContext(r);
     return;
@@ -668,14 +681,14 @@ function render(position){
   if(r.page==='following'){
     const ai = aiInsightsState();
     const pending = viewModule.renderFollowing(root,{data,lang,view,parliamentLoader,aiIndex:ai.loadFailed?null:ai.index,current,refresh:async()=>{parliamentLoader.clear();await loadAIInsights({refresh:true});return render(currentScrollPosition())}});
-    if(previousView!==undefined&&previousView!==routeKey)root.focus({preventScroll:true});
+    focusNewRoute();
     await pending;
     if(current())updateRouteContext(r);
     return;
   }
   if(isCampaignFinance(r)){
     const pending=viewModule.renderCampaignFinance(root,{lang,view,route:r,current,members:data.members,titleFor});
-    if(previousView!==undefined&&previousView!==routeKey)root.focus({preventScroll:true});
+    focusNewRoute();
     await pending;
     if(current())updateRouteContext(r);
     return;
@@ -696,7 +709,7 @@ function render(position){
       root.querySelector('[data-home-stories]')?.insertAdjacentHTML('beforebegin',homeStories.renderHomeFeaturedStory(lang));
       homeStories.mountHomeStoryTray(root,lang);
     }
-    if(previousView!==undefined&&previousView!==routeKey)root.focus({preventScroll:true});
+    focusNewRoute();
     const finish=()=>{if(current()){decorateAI(root,{route:r,data,lang,rerender:render});followingControls?.decorateMemberFollowing(root,{route:r,data,lang});decorateRelationshipsEntry(r);mountFinance();mountVoteReference();updateRouteContext(r)}};
     if(pending?.then)return await pending.finally(finish);
     finish();return;
@@ -712,7 +725,7 @@ function render(position){
   if(r.page==='sessions'&&r.id&&data.sessions.find(item=>item.id===r.id)?.voteIds.length){const session=data.sessions.find(item=>item.id===r.id),ids=new Set(session?.voteIds||[]);decorateTableCollection('session-votes',data.votes.filter(vote=>ids.has(vote.id)),voteTools(data.votes.filter(vote=>ids.has(vote.id))),items=>table([t('day'),t('matter'),t('result')],voteRows(items)),voteExportRows,`vahtikissa-istunto-${r.id}`)}
   if(r.page==='parties'&&r.id){const items=data.members.filter(member=>member.party===r.id);decorateTableCollection('party-members',items,memberTools(items),items=>table([t('members'),t('participation'),t('partyLine'),t('speeches')],memberRows(items)),items=>items.map(member=>({id:member.id,name:memberName(member),party:titleFor(member.party),...member.stats})),`vahtikissa-${r.id}-kansanedustajat`)}
   if(['sessions','parties'].includes(r.page)&&!r.id)decorateCards(r.page);
-  if(previousView!==undefined&&previousView!==routeKey)root.focus({preventScroll:true});
+  focusNewRoute();
   if(pending)return await pending.finally(()=>{if(current()){decorateAI(root,{route:r,data,lang,rerender:render});updateRouteContext(r)}});
   decorateAI(root,{route:r,data,lang,rerender:render});
   followingControls?.decorateMemberFollowing(root,{route:r,data,lang});
@@ -756,6 +769,9 @@ function setupSearch(onOpen=()=>{}){
     const members=searchData.members.filter(member=>memberMatchesQuery(member,query,partyNames)).slice(0,5);
     const votes=filterItems(searchData.votes,query,localizedSearchFields(['title','question','document'])).slice(0,5);
     const rows=[...members.map(item=>({href:href('members',item.id),title:memberName(item),type:t('members')})),...votes.map(item=>({href:href('votes',item.id),title:voteText(item,'title')||voteText(item,'question'),type:t('votes')}))];
+    if (query.length >= 3 && ['joulurahat', 'joululahjarahat', 'julklappspengar', 'christmas allocations'].some(term => term.startsWith(query.toLowerCase()))) {
+      rows.unshift({ href: '#/budget/joulurahat', title: ui('Eduskunnan joulurahat', 'Riksdagens julklappspengar', 'Parliament’s Christmas allocations'), type: t('budget') });
+    }
     const showRows=(items,note='')=>{
       status.textContent=ui('Näytetään '+items.length+' tulosta',items.length+' resultat visas',items.length+' results shown')+(note?' · '+note:'');
       preserveFocus(results,()=>{
