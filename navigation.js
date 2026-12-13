@@ -11,6 +11,7 @@ const navigationSwedishEnglish = {
   stories: ['Förklaringar av lagförslag', 'Bills explained in plain language'],
   speeches: ['Anföranden efter ämne', 'Parliamentary speeches by topic'],
   tools: ['Röstjämförelse, rapporter och budgetspel', 'Vote matching, reports and budget game'],
+  games: ['Politiska quiz och budgetutmaning', 'Politics quizzes and budget challenge'],
   people: ['Ledamöter och partier', 'MPs and parties'],
   peopleHint: ['Ledamöter, program och val', 'MPs, platforms and elections'],
   members: ['Ledamöternas profiler och arbete', 'MP profiles and activity'],

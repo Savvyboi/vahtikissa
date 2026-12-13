@@ -1,0 +1,525 @@
+.games-page {
+  max-width: 76rem;
+}
+
+.games-heading {
+  margin-bottom: clamp(1.2rem, 3vw, 2rem);
+}
+
+.games-heading h1 {
+  max-width: 20ch;
+  margin: 0;
+  font: 700 clamp(2.1rem, 5vw, 3.65rem)/1.04 Newsreader, Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.games-heading p {
+  max-width: 63ch;
+  margin-block: .55rem 0;
+  color: var(--muted);
+}
+
+.games-back {
+  margin: 0 0 .8rem;
+  font-size: .88rem;
+  font-weight: 700;
+}
+
+.games-back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue);
+}
+
+.games-catalogue {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.8rem, 2vw, 1.3rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.games-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.games-card:hover {
+  border-color: var(--blue);
+}
+
+.games-card-triathlon {
+  --tri-surface: #003257;
+  --tri-text: #f4f9ff;
+  --tri-soft: #c9dfed;
+  --tri-divider: #8db4d080;
+  grid-column: 1 / -1;
+  grid-template-rows: none;
+  grid-template-columns: 1fr minmax(0, .8fr);
+  align-items: center;
+  min-height: 15rem;
+  background: var(--tri-surface);
+  color: var(--tri-text);
+}
+
+.games-card-copy {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 2.8vw, 1.5rem);
+}
+
+.games-card-triathlon .games-card-copy {
+  grid-row: 1;
+  padding: clamp(1.2rem, 4vw, 2.6rem);
+}
+
+.games-card h2 {
+  margin: 0;
+  font: 700 clamp(1.55rem, 3vw, 2rem)/1.1 Newsreader, Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.games-card-triathlon h2 {
+  font-size: clamp(2rem, 4vw, 3.1rem);
+}
+
+.games-card a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.games-card a:hover {
+  text-decoration: underline;
+}
+
+.games-card a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  content: "";
+}
+
+.games-card a:focus-visible::after {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.games-card p {
+  margin: .55rem 0 .9rem;
+  color: var(--muted);
+}
+
+.games-card-triathlon p {
+  max-width: 45ch;
+  color: var(--tri-soft);
+}
+
+.games-card-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-top: auto;
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.games-card-triathlon .games-card-action {
+  justify-content: start;
+  color: var(--tri-text);
+}
+
+.games-sports {
+  display: grid;
+  gap: .65rem;
+  margin: 0 clamp(1.2rem, 4vw, 2.6rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.games-sports li {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-width: 0;
+  min-height: 2.5rem;
+  border-bottom: 1px solid var(--tri-divider);
+  padding: .3rem .1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.game-sport-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.65rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--tri-divider);
+  border-radius: 50%;
+  color: var(--tri-soft);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.games-card-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  height: 5.3rem;
+  border-radius: 11px 11px 0 0;
+  background: var(--light-blue);
+  color: var(--blue);
+}
+
+.games-card-art i {
+  display: block;
+  background: currentColor;
+}
+
+.games-art-political-quiz {
+  flex-direction: column;
+}
+
+.games-art-political-quiz i {
+  width: 3.8rem;
+  height: .3rem;
+  border-radius: 2px;
+  box-shadow: -1rem 0 currentColor;
+  transform: translateX(.55rem);
+}
+
+.games-art-political-quiz i:nth-child(2) {
+  width: 2.7rem;
+  opacity: .7;
+  transform: none;
+}
+
+.games-art-weekly-quiz {
+  gap: .37rem;
+  background: color-mix(in srgb, var(--white) 87%, var(--blank));
+  color: var(--blank);
+}
+
+.games-art-weekly-quiz i {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: transparent;
+}
+
+.games-art-weekly-quiz i:nth-child(2) {
+  background: currentColor;
+}
+
+.games-art-budget-challenge {
+  align-items: end;
+  box-sizing: border-box;
+  padding-bottom: 1.6rem;
+  background: color-mix(in srgb, var(--white) 87%, var(--yes));
+  color: var(--yes);
+}
+
+.games-art-budget-challenge i {
+  width: .68rem;
+  height: 2rem;
+  border-radius: 3px 3px 0 0;
+}
+
+.games-art-budget-challenge i:nth-child(2) {
+  height: 1.3rem;
+}
+
+.games-art-budget-challenge i:nth-child(3) {
+  height: .75rem;
+}
+
+.game-quiz {
+  max-width: 48rem;
+  min-width: 0;
+  margin-top: .8rem;
+  padding: clamp(.9rem, 3.5vw, 1.8rem);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.game-quiz :is(h2, h3, a, button, input, summary) {
+  scroll-margin-top: calc(var(--site-header-height, 70px) + 1.1rem);
+}
+
+.game-editions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .75rem;
+  color: var(--ink);
+}
+
+.game-editions label {
+  font-weight: 700;
+}
+
+.game-editions select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: .3rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+
+.game-quiz h2 {
+  margin: .55rem 0 .9rem;
+  font: 700 clamp(1.45rem, 4vw, 2.15rem)/1.13 Newsreader, Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.game-progress-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+  justify-content: space-between;
+  font-size: .85rem;
+  color: var(--muted);
+}
+
+.game-progress-label strong {
+  color: var(--blue);
+}
+
+.game-progress {
+  width: 100%;
+  height: .55rem;
+  margin: .3rem 0 .45rem;
+  accent-color: var(--blue);
+}
+
+.game-question-form fieldset {
+  display: grid;
+  gap: .5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.game-placement fieldset {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.game-quiz .game-placement > p {
+  margin-bottom: .45rem;
+  color: var(--muted);
+}
+
+.game-drop-active .game-option {
+  border-style: dashed;
+  border-color: var(--blue);
+}
+
+.game-option {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  padding: .4rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.game-option:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--light-blue);
+}
+
+.game-option[data-quiz-correct] {
+  border-color: var(--blue);
+  background: var(--light-blue);
+}
+
+.game-option:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.game-option input {
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+.game-question-form fieldset:disabled .game-option {
+  cursor: default;
+}
+
+.game-option-copy {
+  flex: 1;
+}
+
+.game-option-copy small {
+  display: block;
+  color: var(--muted);
+}
+
+.game-option-result {
+  color: var(--blue);
+  font-size: .8em;
+  font-weight: 700;
+}
+
+.game-primary {
+  min-height: 44px;
+  margin-top: .8rem;
+  padding: .55rem .85rem;
+  border: 1px solid var(--blue);
+  border-radius: 7px;
+  background: var(--blue);
+  color: var(--on-blue, white);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.game-feedback {
+  margin-top: .9rem;
+  padding: .8rem .85rem;
+  border-inline-start: 3px solid var(--blue);
+  background: var(--paper);
+}
+
+.game-quiz h3,
+.game-quiz p {
+  margin: 0;
+}
+
+.game-quiz p + p,
+.game-quiz h3 + p {
+  margin-top: .35rem;
+}
+
+.game-quiz .game-sources {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+  margin-top: .2rem;
+}
+
+.game-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  min-height: 32px;
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.game-score {
+  color: var(--blue);
+  font: 700 clamp(1.6rem, 5vw, 2.75rem)/1.1 Newsreader, Georgia, serif;
+}
+
+.game-stage-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .5rem;
+  margin: .9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-stage-scores li {
+  display: grid;
+  border-inline-start: 2px solid var(--blue);
+  padding-inline-start: .55rem;
+}
+
+.game-review {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.game-review summary {
+  padding: .65rem .15rem;
+  color: var(--blue);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.game-review ol {
+  padding-inline-start: 1.45rem;
+}
+
+.game-review li + li {
+  margin-top: .9rem;
+}
+
+[data-theme="contrast"] .games-card-triathlon {
+  --tri-surface: var(--white);
+  --tri-text: var(--ink);
+  --tri-soft: var(--ink);
+  --tri-divider: var(--line);
+}
+
+@media (max-width: 740px) {
+  .games-catalogue {
+    grid-template-columns: 1fr;
+  }
+  .games-card:not(.games-card-triathlon) {
+    grid-template-columns: minmax(3.2rem, .22fr) 1fr;
+    grid-template-rows: none;
+  }
+  .games-card-art {
+    height: auto;
+    border-radius: 11px 0 0 11px;
+  }
+  .games-art-political-quiz i {
+    width: 1.45rem;
+    box-shadow: none;
+    transform: none;
+  }
+  .games-art-political-quiz i:nth-child(2) {
+    width: 1rem;
+  }
+  .games-art-weekly-quiz {
+    gap: .15rem;
+  }
+  .games-art-weekly-quiz i {
+    width: .6rem;
+    height: .6rem;
+  }
+  .games-art-budget-challenge {
+    align-items: center;
+    gap: .18rem;
+    padding-bottom: 0;
+  }
+  .games-art-budget-challenge i {
+    width: .45rem;
+    border-radius: 3px;
+  }
+}
+
+@media (max-width: 480px) {
+  .games-card-triathlon {
+    grid-template-columns: 1fr;
+  }
+  .games-sports {
+    margin: 0 1.2rem 1.2rem;
+    gap: .2rem;
+  }
+}
