@@ -605,6 +605,26 @@ function decorateCards(page){
   const redraw=()=>{const filtered=applyCollection(items,extra,config,lang);status.textContent=`${filtered.length} ${t(page).toLocaleLowerCase(lang)}`;target.innerHTML=filtered.map(item=>sessionsPage?`<a class="card" href="${href(page,item.id)}"><time class="date" datetime="${e(item.date)}">${fmtDate(item.date)}</time><h2>${e((lang==='sv'&&item.titleSv)||item.title)}</h2><div class="big">${item.voteIds.length}</div><p>${t('votes')} · ${item.speechCount||0} ${t('speechTurns')}</p></a>`:`<a class="card" href="${href(page,item.code)}"><span class="pill">${e(item.code.toUpperCase())}</span><h2>${e(titleFor(item.code))}</h2><div class="big">${item.stats.participation}%</div><p>${t('participation')}</p></a>`).join('')||`<div class="empty">${t('noData')}</div>`};
   mountCollectionTools(holder,page,extra,config,lang,redraw);redraw();
 }
+function loadOverviewCalendar(anchor, snapshot, current) {
+  if (!anchor) return;
+  const placeholder = document.createElement('p');
+  placeholder.className = 'home-calendar home-calendar-loading';
+  placeholder.setAttribute('role', 'status');
+  placeholder.textContent = ui('Kalenteria ladataan…', 'Kalendern laddas…', 'Loading calendar…');
+  anchor.before(placeholder);
+  // Give the primary homepage content time to paint before starting the calendar module.
+  setTimeout(async () => {
+    if (!current()) return;
+    try {
+      const { mountHomeCalendar } = await import('./home-calendar.js');
+      if (!current()) return;
+      mountHomeCalendar(placeholder, lang, snapshot);
+      placeholder.remove();
+    } catch {
+      if (current()) placeholder.textContent = ui('Kalenteria ei voitu ladata.', 'Kalendern kunde inte laddas.', 'The calendar could not be loaded.');
+    }
+  }, 300);
+}
 function render(position){
   const r=routeFromHash(location.hash);
   primaryNavigation.select(navigationPage(r));
@@ -727,6 +747,7 @@ function render(position){
   };
   if(readingView==='simple'){
     const pending=viewModule.renderSimple(root,{data,lang,route:r,loadSpeechTexts,speechTexts,titleFor});
+    if (r.page === 'overview') loadOverviewCalendar(root.querySelector('[data-easy-latest]')?.closest('section'), data.calendar, current);
     if(homeStories) {
       root.querySelector('[data-home-stories]')?.insertAdjacentHTML('beforebegin',homeStories.renderHomeFeaturedStory(lang));
       homeStories.mountHomeStoryTray(root,lang);
@@ -743,7 +764,10 @@ function render(position){
   homeStories?.mountHomeStoryTray(root,lang);
   if(r.page==='votes'&&r.id&&data.votes.some(vote=>vote.id===r.id))bindVoteFilters(r.id);
   if(r.page==='legislation'&&r.id){const item=data.legislation.find(matter=>matter.id===r.id);if(item)decorateLegislationDetail(item)}
-  if(r.page==='overview')decorateOverviewVotes(current);
+  if(r.page==='overview'){
+    loadOverviewCalendar(root.querySelector('.home-editorial-grid'), data.calendar, current);
+    decorateOverviewVotes(current);
+  }
   if(r.page==='sessions'&&r.id&&data.sessions.find(item=>item.id===r.id)?.voteIds.length){const session=data.sessions.find(item=>item.id===r.id),ids=new Set(session?.voteIds||[]);decorateTableCollection('session-votes',data.votes.filter(vote=>ids.has(vote.id)),voteTools(data.votes.filter(vote=>ids.has(vote.id))),items=>table([t('day'),t('matter'),t('result')],voteRows(items)),voteExportRows,`vahtikissa-istunto-${r.id}`)}
   if(r.page==='parties'&&r.id){const items=data.members.filter(member=>member.party===r.id);decorateTableCollection('party-members',items,memberTools(items),items=>table([t('members'),t('participation'),t('partyLine'),t('speeches')],memberRows(items)),items=>items.map(member=>({id:member.id,name:memberName(member),party:titleFor(member.party),...member.stats})),`vahtikissa-${r.id}-kansanedustajat`)}
   if(['sessions','parties'].includes(r.page)&&!r.id)decorateCards(r.page);

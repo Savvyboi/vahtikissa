@@ -52,6 +52,8 @@ Run `npm run test:seo` for browser checks of static content, icon delivery, loca
 
 ## Data source and caveats
 
+The homepage month calendar uses a static snapshot of Eduskunta’s published events in Finnish, Swedish, and English. The daily Parliament workflow refreshes it with `npm run sync:calendar`. A failed refresh retains the last valid snapshot. Dates and times use Helsinki time. Election dates come from the [City of Helsinki’s 2027 election timetable](https://www.hel.fi/en/decision-making/get-involved/elections-and-voting/parliamentary-elections-2027).
+
 The Parliament importer uses the current structured API at `https://api.eduskunta.fi/api/v1`. It creates asynchronous yearly dataset exports for the `aanestys`, `puheenvuoro` and `valtiopaivaasia` categories, downloads the resulting NDJSON, and publishes a static dataset. The shared member importer reads current MP IDs from `/reference-data/kansanedustajat` and fetches authoritative records from `/kansanedustajat/{id}` for current MPs and former MPs tracked in the dataset, with at most six requests in flight and request starts spaced 400 ms apart to stay below the API limit of 180 GET requests per minute per IP. The API no longer exposes the bulk `/kansanedustajat` route. Finnish and Swedish matter titles, stages, document identifiers and agenda metadata are retained. Speech text is preserved in full and shown in the language in which Parliament publishes the transcript. This avoids thousands of legacy table requests and keeps the scheduled run bounded. The prior low-level table implementation is retained as `scripts/sync-data-legacy.mjs` for reference only.
 
 The additional applications use these official sources:
