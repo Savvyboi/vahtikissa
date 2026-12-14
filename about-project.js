@@ -114,3 +114,42 @@ export function mountAboutProject(container, L) {
     );
   });
 }
+
+export function renderAbout({ ui, header, t, e }) {
+  const sections=ui([
+    ['Osallistuminen','Osallistumisprosentti = (JAA + EI + TYHJÄÄ) / kaikki edustajalle kirjatut nimetyt äänestykset. POISSA ei kerro poissaolon syytä. Taustalla voi olla esimerkiksi äänestyspari eli pariutuminen, sairausloma, ministeritehtävä tai muu hyväksyttävä este.'],
+    ['Ryhmälinja','Ryhmälinja vertaa edustajan JAA-, EI- tai TYHJÄÄ-ääntä oman eduskuntaryhmän saman äänestyksen enemmistövalintaan. Tasatilanteet, poissaolot ja äänestykset ilman selvää ryhmäenemmistöä jätetään laskennan ulkopuolelle. Luku on kuvaileva, ei arvio edustajan työn laadusta.'],
+    ['Luokittelut ja puheanalyysi','Aihealueet luokitellaan automaattisesti otsikoiden ja päiväjärjestysasioiden avainsanoista, joten sama asia voi saada useita tunnisteita. Valiokuntatiedot ovat Eduskunnan aineistosta. Puheen pituus on puhetekstin sanamäärä; esiintymistiheys on puheenvuorojen lukumäärä. Muutosehdotus on hakua helpottava heuristinen luokitus eikä oikeudellinen määritelmä.'],
+    ['Päivitykset ja virheet','Eduskunnan, Valtiokonttorin, Tilastokeskuksen ja Avoimuusrekisterin tiedoista muodostetaan staattiset tilannekuvat päivittäin. Epäonnistunut synkronointi ei korvaa viimeistä hyväksyttyä aineistoa. Jokainen näkymä näyttää aineiston päivityspäivän.']
+  ],[
+    ['Deltagande','Deltagandeprocenten = (JA + NEJ + BLANKT) / alla namnupprop som registrerats för ledamoten. FRÅNVARANDE berättar inte orsaken. Bakgrunden kan vara till exempel kvittning, sjukfrånvaro, ministeruppdrag eller ett annat godtagbart hinder.'],
+    ['Grupplinje','Grupplinjen jämför ledamotens JA-, NEJ- eller BLANKT-röst med den vanligaste rösten i den egna riksdagsgruppen. Oavgjorda gruppresultat, frånvaro och omröstningar utan tydlig gruppmajoritet lämnas utanför. Siffran är beskrivande och bedömer inte arbetets kvalitet.'],
+    ['Klassificeringar och anförandeanalys','Ämnesområden klassificeras automatiskt med nyckelord i rubriker och dagordningsärenden, så samma ärende kan få flera etiketter. Utskottsuppgifterna kommer från riksdagens data. Anförandets längd är ordmängden och frekvensen är antalet anföranden. Ändringsförslag är en heuristisk sökklassificering, inte en juridisk definition.'],
+    ['Uppdateringar och fel','Statiska ögonblicksbilder skapas dagligen av riksdagens, Statskontorets, Statistikcentralens och Öppenhetsregistrets data. En misslyckad synkronisering ersätter inte det senast godkända materialet. Varje vy visar materialets uppdateringsdatum.']
+  ],[
+    ['Participation','The participation rate is the share of recorded roll-call votes in which an MP voted yes, no or abstained. An absence entry can reflect voting pairs, sick leave, ministerial duties or other reasons.'],
+    ['Party alignment','Party alignment compares an MP’s yes, no or abstention vote with the majority choice in their parliamentary group in the same vote. The calculation excludes ties, absences and votes without a clear group majority. The figure describes voting patterns.'],
+    ['Classification and speech analysis','Topics are classified automatically using keywords in titles and agenda items. An item can have several tags. Committee information comes from Parliament’s data. Speech length is measured in words and frequency is measured by the number of speeches. The amendment label is a search aid based on automated classification.'],
+    ['Updates and errors','Daily snapshots draw on data from Parliament, the State Treasury, Statistics Finland and the Transparency Register. If a sync fails, the last approved dataset stays available. Each view shows the date of the data update.']
+  ]);
+  const sources=[
+    ['https://api.eduskunta.fi/',ui('Eduskunnan avoin data','Riksdagens öppna data','Parliament’s open data')],
+    ['https://avoindata.tutkihallintoa.fi/',ui('Valtiokonttorin avoin data','Statskontorets öppna data','State Treasury open data')],
+    ['https://pxdata.stat.fi/',ui('Tilastokeskus','Statistikcentralen','Statistics Finland')],
+    ['https://www.avoimuusrekisteri.fi/',ui('Avoimuusrekisteri','Öppenhetsregistret','Transparency Register')]
+  ];
+  return `<div class="page about-page">
+    ${header(t('parliament'),ui('Tietoa Vahtikissasta','Om Vaktkatt','About Vahtikissa'))}
+    <div data-about-project></div>
+    <section class="section">
+      <h2>${ui('Laskentamenetelmät','Beräkningsmetoder','Methods')}</h2>
+      <p class="lead">${ui('Vahtikissa järjestää viranomaisten avointa dataa helpommin tutkittavaan muotoon. Tilastot ovat kuvailevia eivätkä mittaa poliittisen työn laatua.','Vaktkatt ordnar myndigheternas öppna data i en mer lättillgänglig form. Statistiken är beskrivande och mäter inte kvaliteten på det politiska arbetet.','Vahtikissa makes official open data easier to explore. Its statistics describe recorded parliamentary activity.')}</p>
+      <div class="method-grid">${sections.map(([title,body])=>`<section><h3>${e(title)}</h3><p>${e(body)}</p></section>`).join('')}</div>
+    </section>
+    <section class="section source-register">
+      <h2>${ui('Lähteet ja tarkistaminen','Källor och verifiering','Sources and verification')}</h2>
+      <p>${ui('Äänestyksissä, puheissa ja lakiasioissa näytetään linkki viralliseen lähteeseen aina, kun lähdeaineisto sisältää yksilöivän tunnisteen. Virallinen lähde on ensisijainen, jos palvelun ja lähteen tiedoissa on eroa.','Omröstningar, anföranden och riksdagsärenden länkas till den officiella källan när källmaterialet innehåller en identifierare. Den officiella källan gäller om uppgifterna skiljer sig åt.','Votes, speeches and parliamentary matters link to the official source when the data includes an identifier. If records differ, the official source takes precedence.')}</p>
+      <div class="source-links">${sources.map(([url,label])=>`<a href="${url}" target="_blank" rel="noreferrer">${e(label)} ↗</a>`).join('')}</div>
+    </section>
+  </div>`;
+}

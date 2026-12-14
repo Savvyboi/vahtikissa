@@ -340,13 +340,16 @@ test('critical accessibility, metadata and recovery affordances are present', as
 });
 
 test('transparency footer, methodology and display themes are exposed', async () => {
-  const [html, app, css] = await Promise.all([source('index.html'), source('app.js'), source('styles.css')]);
+  const [html, css, { renderAbout }] = await Promise.all([
+    source('index.html'), source('styles.css'), import('../about-project.js')
+  ]);
+  const about = renderAbout({ ui: fi => fi, t: key => key, header: () => '', e: String });
   assert.match(html, /class="footer-updated"/);
   assert.match(html, /class="footer-repository"/);
   assert.match(html, /class="theme-select"/);
-  assert.match(app, /Osallistumisprosentti =/);
-  assert.match(app, /äänestyspari/);
-  assert.match(app, /Ryhmälinja/);
+  assert.match(about, /Osallistumisprosentti =/);
+  assert.match(about, /äänestyspari/);
+  assert.match(about, /Ryhmälinja/);
   assert.match(css, /data-theme="dark"/);
   assert.match(css, /data-theme="contrast"/);
 });

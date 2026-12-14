@@ -52,7 +52,7 @@ try {
       assert.ok(!requests.some(path => /parliament\.json|speech-search|speech-texts|\/parliament\/(speeches|member-|vote-)/.test(path)), 'The home page must not request complete or scoped detail collections');
       if (view === 'full') {
         assert.ok(metrics.scriptBytes < 230000, `Detailed home JavaScript budget: ${metrics.scriptBytes}`);
-        assert.ok(!requests.some(path => /\/(simple-mode|simple-civic|civic-apps|programmes-app|member-insights|speech-research|reader|current-stories)\.js$/.test(path)), 'Page-specific modules must remain lazy');
+        assert.ok(!requests.some(path => /\/(simple-mode|simple-civic|civic-apps|programmes-app|member-insights|speech-research|reader|current-stories|about-project)\.js$/.test(path)), 'Page-specific modules must remain lazy');
       }
       assert.ok(!requests.some(path => /\/(simple-civic|member-insights|campaign-finance-app)\.js$/.test(path)), 'Both home views defer modules for civic and member pages');
       console.log(JSON.stringify({ viewport: viewport.width, view, ...metrics }));
