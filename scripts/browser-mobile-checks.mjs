@@ -50,6 +50,42 @@ export async function checkMobileLayouts(page, navigate) {
       console.log('Mobile content and grouped speech filters passed: '+label);
     }
   }
+  await page.setViewportSize({width:320,height:720});
+  await page.locator('.language-select').selectOption('fi');
+  await navigate('games/weekly-quiz');
+  const picker = page.locator('#weekly-quiz-edition');
+  const title = page.locator('.game-edition-title');
+  const latest = await title.innerText();
+  await picker.selectOption({index:1});
+  assert.notEqual(await title.innerText(), latest, 'The visible title follows the selected week');
+  await picker.selectOption({index:0});
+  assert.equal(await title.innerText(), latest);
+
+  await navigate('budget');
+  const numbers = page.locator('.budget-tile-number:visible');
+  assert.ok(await numbers.count(), 'The budget map retains its key numbers');
+  assert.ok(await numbers.evaluateAll(items => items.every(item => {
+    const rect = item.getBoundingClientRect(), tile = item.parentElement.getBoundingClientRect();
+    return rect.right <= tile.right && rect.bottom <= tile.bottom;
+  })), 'Tiny tiles never show partial key numbers');
+
+  const previousSize = await page.evaluate(() => {
+    const {style} = document.documentElement;
+    const size = style.fontSize;
+    style.fontSize = '200%';
+    return size;
+  });
+  try {
+    for (const route of ['games','games/triathlon','games/weekly-quiz','tools','tools/budget-game',
+      'tools/reports','tools/promise-indices','about','elections/polls','elections/simulator','elections/ads',
+      'elections/funding','influence','votes','programmes','sessions']) {
+      await navigate(route);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        route + ' fits at 320px with 200% text');
+    }
+  } finally {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, previousSize);
+  }
   await page.setViewportSize({width:1440,height:1000});
   await page.locator('.language-select').selectOption('fi');
   await navigate('legislation');

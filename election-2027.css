@@ -113,7 +113,7 @@ html[data-theme="contrast"] .e27-page .e27-button.e27-primary:hover { color: var
 .e27-poll-source { margin-top: 1.1rem; }
 .e27-metadata {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 45%)), 1fr));
   gap: .6rem .8rem;
   margin-block: .7rem .75rem;
 }
@@ -295,7 +295,7 @@ html[data-theme="contrast"] .e27-page .e27-button.e27-primary:hover { color: var
 .e27-board-result { grid-area: results; }
 .e27-board .e27-panel { padding: clamp(.65rem, 1.25vw, 1.1rem); }
 .e27-board .e27-panel h2 { margin: 0; font-size: clamp(1.25rem, 1.6vw, 1.55rem); }
-.e27-board .e27-result-head { flex-wrap: nowrap; gap: .3rem; }
+.e27-board .e27-result-head { flex-wrap: wrap; gap: .3rem; }
 .e27-board .e27-result-head > strong { white-space: nowrap; font-size: .82rem; }
 .e27-board .e27-select { margin-block: .55rem; }
 .e27-board-input h2 { scroll-margin-block-start: calc(var(--site-header-height, 70px) + 1rem); }

@@ -182,6 +182,23 @@ export async function checkSeamlessNavigation(browser, url) {
     assert.equal(await page.locator('main').evaluate(element=>element===document.activeElement),true);
     await page.locator('.skip').focus();await page.keyboard.press('Enter');
     assert.ok(await page.evaluate(()=>scrollY<120),'The explicit skip link still moves to main content');
+    // Launching an activity is a fresh start. Back still restores the catalogue.
+    await page.setViewportSize({width:320,height:568});
+    for (const [hub, activity] of [['games','weekly-quiz'], ['games','budget-challenge'], ['tools','budget-game']]) {
+      await page.goto(url + '/?view=full#/' + hub);
+      await ready('#/' + hub);
+      const target = '#/' + hub + '/' + activity;
+      const link = page.locator(`main a[href="${target}"]`);
+      await link.evaluate(node => node.scrollIntoView({block:'center', behavior:'instant'}));
+      const y = await page.evaluate(() => scrollY);
+      assert.ok(y > 0, 'Scrolled down to ' + activity);
+      await link.click();
+      await ready(target);
+      await retained(0, activity + ' opens with its instructions visible');
+      await page.goBack();
+      await ready('#/' + hub);
+      await retained(y, 'Back restores the catalogue position');
+    }
     assert.deepEqual(errors,[]);
     console.log('Seamless desktop/mobile navigation, browser history, reload, async loading, pagination, budget, speech links and search passed.');
   } finally { releaseAsync();await context.close(); }

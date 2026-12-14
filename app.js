@@ -787,7 +787,12 @@ document.addEventListener('click',event=>{
   const link=event.target.closest('a[href^="#/"]');
   if(!link||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return;
   event.preventDefault();
-  if(pushRoute(link.getAttribute('href')))render(link.closest('.home-story-tray,.home-featured-story')?{x:0,y:0}:undefined);
+  const href = link.getAttribute('href');
+  if (pushRoute(href)) {
+    const startAtTop = link.closest('.home-story-tray,.home-featured-story')
+      || (root.contains(link) && /^#\/(games|tools)(?:\/|$)/.test(href));
+    render(startAtTop ? {x:0,y:0} : undefined);
+  }
   if(data||link.closest('#main-navigation'))root.focus({preventScroll:true});
 });
 function setupSearch(onOpen=()=>{}){

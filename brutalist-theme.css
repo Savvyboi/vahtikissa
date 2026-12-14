@@ -107,6 +107,13 @@ html[data-theme|="brutalist"] :is(.home-page .home-hero h1, .easy-hero-home h1) 
   text-wrap: balance;
 }
 
+@media (max-width: 360px) {
+  html[data-theme|="brutalist"] :is(.home-page .home-hero h1, .easy-hero-home h1) {
+    font-size: clamp(2rem, 10vw, 2.2rem);
+  }
+  html[data-theme|="brutalist"] .budget-game-cuts h2 { font-size: 1.7rem; }
+}
+
 html[data-theme|="brutalist"] .home-hero .home-actions .home-action-primary {
   background: var(--blue);
   border-color: var(--blue);

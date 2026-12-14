@@ -22,7 +22,7 @@ const copy = {
 function editionDate(lang, edition) {
   const format = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, {
     day: "numeric",
-    month: "long",
+    month: "short",
     year: "numeric",
     timeZone: "UTC",
   });
@@ -45,13 +45,14 @@ function mountWeekly(root, { lang, draft, editions }) {
   const latest = editions[0];
   const selected = editions.find(edition => edition.id === draft.editionId) ?? latest;
   const date = edition => e(editionDate(lang, edition));
-  const option = edition => `<option value="${e(edition.id)}"${edition.id === selected.id ? " selected" : ""}>${date(edition)} · ${e(t(edition.title))}</option>`;
+  const option = edition => `<option value="${e(edition.id)}"${edition.id === selected.id ? " selected" : ""}>${date(edition)}</option>`;
   const picker = root.querySelector("[data-edition-picker]");
   const quizRegion = root.querySelector("[data-quiz-region]");
   draft.editions ??= {};
 
   function show(edition) {
     draft.editionId = edition.id;
+    editionTitle.textContent = t(edition.title);
     const editionDraft = draft.editions[edition.id] ??= {};
     mountQuiz(quizRegion, { lang, draft: editionDraft, questions: edition.questions });
   }
@@ -70,6 +71,9 @@ function mountWeekly(root, { lang, draft, editions }) {
   } else {
     picker.innerHTML = `<p>${date(selected)}</p>`;
   }
+  const editionTitle = document.createElement("p");
+  editionTitle.className = "game-edition-title";
+  picker.after(editionTitle);
   quizRegion.id = "weekly-quiz-questions";
   show(selected);
 }

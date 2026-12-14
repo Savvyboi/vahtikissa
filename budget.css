@@ -177,7 +177,17 @@
   color: #fff;
   font-size: .72rem;
 }
-.budget-remade .budget-tile { padding-top: 2rem; }
+/* Every item is also listed in full in the key. Keep labels inside their own tile. */
+.budget-remade .budget-tile { padding-top: 2rem; container-type: size; }
+@container (width < 6rem) or (height < 5rem) {
+  .budget-remade .budget-tile:not(.compact) > span { display: none; }
+}
+@container (width < 5rem) or (height < 2rem) {
+  .budget-remade .budget-tile > strong { display: none; }
+}
+@container (width < max(20px, 1.35rem)) or (height < max(18px, 1.2rem)) {
+  .budget-remade .budget-tile.compact .budget-tile-number { display: none; }
+}
 .budget-remade .budget-tile.compact { padding: 0; }
 .budget-remade .budget-tile.compact .budget-tile-number { top: 2px; left: 2px; min-width: 16px; min-height: 16px; padding: 0 2px; border: 0; font-size: .6rem; }
 .budget-remade .budget-map-unavailable {

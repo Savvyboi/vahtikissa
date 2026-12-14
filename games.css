@@ -264,7 +264,9 @@
   color: var(--ink);
 }
 
-.game-editions label {
+.game-edition-title { margin: .65rem 0 0; }
+
+.game-editions label, .game-edition-title {
   font-weight: 700;
 }
 

@@ -80,7 +80,7 @@
 .ads-notice-cost strong { font-size: 1.12em; font-variant-numeric: tabular-nums; }
 .ads-notice-cost > span { color: var(--muted); font-size: .82em; }
 .ads-row-arrow { position: absolute; inset-inline-end: .7rem; top: .7rem; color: var(--blue); font-size: 1.35em; line-height: 1; }
-.ads-pagination { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: .75rem 0 0; }
+.ads-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem; margin: .75rem 0 0; }
 
 .ads-reader {
   position: sticky; top: calc(var(--site-header-height, 64px) + .75rem); min-width: 0;
