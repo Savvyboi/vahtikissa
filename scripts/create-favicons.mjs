@@ -22,20 +22,27 @@ try {
     const image = new Image();
     image.src = source;
     await image.decode();
-    return [16, 32, 48, 96, 180].map(size => {
+    function render(size, filename, inset = 0) {
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = size;
       const context = canvas.getContext('2d');
       // Touch icons need an opaque square; browser tabs retain the rounded SVG.
       context.fillStyle = '#f6f3ec';
       context.fillRect(0, 0, size, size);
-      context.drawImage(image, 0, 0, size, size);
-      return { size, png: canvas.toDataURL('image/png').split(',')[1] };
-    });
+      context.drawImage(image, inset, inset, size - 2 * inset, size - 2 * inset);
+      return { size, filename, png: canvas.toDataURL('image/png').split(',')[1] };
+    }
+    return [
+      ...[16, 32, 48, 96].map(size => render(size, `favicon-${size}x${size}.png`)),
+      render(180, 'apple-touch-icon.png'),
+      render(192, 'icon-192.png'),
+      render(512, 'icon-512.png'),
+      // Leave space around the ears and chin for circular launcher masks.
+      render(512, 'icon-maskable-512.png', 90)
+    ];
   }, `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`);
-  const icons = rasters.map(({ size, png }) => ({ size, png: Buffer.from(png, 'base64') }));
-  for (const { size, png } of icons) {
-    const filename = size === 180 ? 'apple-touch-icon.png' : `favicon-${size}x${size}.png`;
+  const icons = rasters.map(({ size, filename, png }) => ({ size, filename, png: Buffer.from(png, 'base64') }));
+  for (const { filename, png } of icons) {
     await writeFile(new URL(filename, root), png);
   }
 
@@ -55,7 +62,7 @@ try {
     offset += png.length;
   });
   await writeFile(new URL('favicon.ico', root), Buffer.concat([header, ...frames.map(({ png }) => png)]));
-  console.log('Created cat favicon SVG, 16/32/48/96px PNGs, multi-size ICO and 180px Apple touch icon.');
+  console.log('Created cat favicons, Apple touch icon and standard and maskable PWA icons.');
 } finally {
   await browser.close();
 }

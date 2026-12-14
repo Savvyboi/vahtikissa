@@ -145,6 +145,8 @@ ${social.map(([key, value]) => `<meta property="og:${key}" content="${e(value)}"
 ${social.map(([key, value]) => `<meta name="twitter:${key}" content="${e(value)}">`).join('\n')}
 <script type="application/ld+json">${json}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/styles.css?v=20261211">
 <link rel="stylesheet" href="/seo.css">
 <link rel="stylesheet" href="/art-theme.css">

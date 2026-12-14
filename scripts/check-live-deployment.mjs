@@ -3,6 +3,13 @@ import { createHash } from 'node:crypto';
 
 export const DEPLOYMENT_FILES = Object.freeze([
   'index.html',
+  'manifest.webmanifest',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable-512.png',
+  'pwa.js',
+  'sw.js',
+  'offline.html',
   'app.js',
   'theme-start.js',
   'home-overview.js',

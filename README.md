@@ -50,6 +50,14 @@ The square cat favicons are derived from `assets/cat-logo.svg`, with SVG, PNG, m
 
 Run `npm run test:seo` for browser checks of static content, icon delivery, localized metadata, route changes and canonical URLs. The dependency-free `npm test` suite also checks the static SEO assets and metadata helpers.
 
+## Installing Vahtikissa
+
+Open the site over HTTPS or on localhost. Use the install button in the footer when the browser offers installation. On iPhone and iPad, open the site in Safari, tap Share, choose Add to Home Screen and enable Open as Web App if shown.
+
+The installed app opens the overview in a standalone window. The service worker saves only the offline retry page. Browsing the data requires a connection. When changing `offline.html`, bump the cache version in `sw.js`. Run `npm run build:favicons` to regenerate the app icons, including the maskable version.
+
+Run `npm run test:pwa` with Playwright Chromium installed to check the manifest, icons, install controls and offline recovery.
+
 ## Data source and caveats
 
 The homepage month calendar uses a static snapshot of Eduskunta’s published events in Finnish, Swedish, and English. The daily Parliament workflow refreshes it with `npm run sync:calendar`. A failed refresh retains the last valid snapshot. Dates and times use Helsinki time. Election dates come from the [City of Helsinki’s 2027 election timetable](https://www.hel.fi/en/decision-making/get-involved/elections-and-voting/parliamentary-elections-2027).

@@ -16,6 +16,7 @@
     "build:speech-analytics": "node scripts/build-speech-analytics.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node scripts/check-browser.mjs",
+    "test:pwa": "node scripts/check-pwa.mjs",
     "test:improvements": "node scripts/check-improvements.mjs",
     "test:simple": "node scripts/check-simple-mode.mjs",
     "test:navigation": "node scripts/check-seamless-navigation.mjs",

@@ -483,6 +483,11 @@ html[data-theme="contrast"] .party-label::before{border:1px solid var(--ink)}
 .member-page .member-profile .research-note,.member-page .member-profile .sub{font-size:.85rem;line-height:1.65}
 .member-page .member-profile .profile-facts{font-size:.9rem}.member-page .member-profile .profile-facts dt{font-size:.8rem}
 .site-footer .brand{color:var(--ink)}
+.install-app:not([hidden]),.install-ios summary{display:flex;align-items:center;gap:.5rem;width:fit-content;max-width:100%;margin-top:1rem;min-height:44px;padding:.55rem .85rem;color:var(--blue);background:var(--white);border:1px solid currentColor;border-radius:var(--radius);font-weight:700;cursor:pointer}
+.install-app:hover,.install-ios summary:hover{background:var(--light-blue)}
+.install-ios summary::after{content:"+";font-size:1.1rem}
+.install-ios[open] summary::after{content:"−"}
+.install-ios p{max-width:42ch;font-size:.95rem;color:var(--ink)}
 /* The owner's ASCII portrait keeps a light canvas; frame it against each theme. */
 .brand-mark:has(img){background:#fff;border:1px solid var(--control-line);border-radius:7px;overflow:hidden}
 html:is([data-theme="dark"],[data-theme="dusk"],[data-theme$="-dark"]) .brand-mark:has(img){border-color:#aab4c5}

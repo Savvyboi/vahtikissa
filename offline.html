@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f5f2ea">
+  <title>Vahtikissa</title>
+  <style>
+    :root { color-scheme: light dark; --paper: #f6f3ec; --ink: #172032; --blue: #003b70; }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #101828; --ink: #f6f3ec; --blue: #b6dcff; }
+    }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--paper); color: var(--ink); font: 1rem/1.6 system-ui, sans-serif; }
+    main { padding: 1.5rem; max-width: 32rem; }
+    strong { font: bold 1.5rem Georgia, serif; }
+    span { color: var(--blue); }
+    h1 { margin: 1.5rem 0 0; font: bold clamp(2rem, 8vw, 3rem)/1.1 Georgia, serif; overflow-wrap: anywhere; }
+    button { padding: .75rem 1.25rem; border: 0; border-radius: 7px; background: var(--blue); color: var(--paper); font: inherit; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <strong>Vahti<span>kissa</span></strong>
+    <h1>Yhteys puuttuu</h1>
+    <p>Vahtikissa tarvitsee verkkoyhteyden tietojen lataamiseen. Tarkista yhteys ja yritä uudelleen.</p>
+    <button type="button">Yritä uudelleen</button>
+  </main>
+  <script>
+    let lang;
+    try { lang = localStorage.getItem('vahtikissa-lang'); } catch {}
+    const button = document.querySelector('button');
+    if (lang === 'sv' || lang === 'en') {
+      const english = lang === 'en';
+      document.documentElement.lang = lang;
+      document.querySelector('h1').textContent = english ? 'Unable to connect' : 'Ingen anslutning';
+      document.querySelector('p').textContent = english
+        ? 'Vahtikissa needs an internet connection to load the data. Check your connection and try again.'
+        : 'Vahtikissa behöver en internetanslutning för att hämta uppgifterna. Kontrollera anslutningen och försök igen.';
+      button.textContent = english ? 'Try again' : 'Försök igen';
+    }
+    button.addEventListener('click', () => location.reload());
+  </script>
+</body>
+</html>

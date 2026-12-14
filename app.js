@@ -215,6 +215,15 @@ function applyChrome(){
   $('[data-search-label]').textContent=t('search');$('.search-button').setAttribute('aria-label',ui('Avaa haku','Öppna sökning','Open search'));
   $('.search-button kbd').textContent=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K';
   $('.site-footer-note').textContent=t('independent');$('.footer-data').textContent=t('data');
+  if ($('.install-app')) {
+    $('.install-app span').textContent = ui('Asenna Vahtikissa','Installera Vahtikissa','Install Vahtikissa');
+    $('.install-ios summary').textContent = ui('Lisää Vahtikissa Koti-valikkoon','Lägg till Vahtikissa på hemskärmen','Add Vahtikissa to your Home Screen');
+    $('.install-ios p').textContent = ui(
+      'Avaa sivu Safarissa. Valitse Jaa ja sitten Lisää Koti-valikkoon. Jos näet valinnan Avaa verkkoappina, ota se käyttöön. Napauta Lisää.',
+      'Öppna sidan i Safari. Välj Dela och sedan Lägg till på hemskärmen. Aktivera Öppna som webbapp om alternativet visas. Tryck på Lägg till.',
+      'Open this page in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if shown, then tap Add.'
+    );
+  }
   $('.footer-cat').setAttribute('aria-label',ui('Avaa tarkempi ASCII-kuva uuteen välilehteen','Öppna ASCII-bilden i full storlek i en ny flik','Open the full-size ASCII cat image in a new tab'));
   $('.footer-cat').title=ui('Avaa tarkempi ASCII-kuva','Öppna en större ASCII-bild','Open the full-size ASCII cat image');
   $('.footer-cat .cat-character').alt=ui('Valokuvasta muunnettu ASCII-kissa korissa lelujen kanssa','ASCII-version av fotografiet med katten och leksakerna i korgen','ASCII version of a photograph of a cat in a basket with toys');
