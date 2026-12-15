@@ -2,7 +2,7 @@ import { speechVideoLink } from './speech-video.js';
 import { aiTagBadges, filterAIItems } from './ai-insights-app.js';
 import { foldFilterToolbars } from './filter-panels.js';
 import { escapeHTML as e, formatDate, policyTopicKeys, policyTopicOptions, voteOutcome, voteAlternatives, choiceLabel, legislationStatusTone, speechParagraphs, parliamentMatterUrl } from './app-utils.js';
-import { homeActions, homeFollowing, homeHeroArt, homeParliamentPhoto, homeVoteCards, shortParliamentTitle } from './home-overview.js?v=parliament-images';
+import { homeActions, homeFollowing, homeHeroArt, homeParliamentPhoto, homeVoteCards, shortParliamentTitle } from './home-overview.js?v=colonnade-lines';
 
 const states = new Map();
 const indexes = new WeakMap();

@@ -56,6 +56,10 @@ try {
       }
       assert.ok(!requests.some(path => /\/(simple-civic|member-insights|campaign-finance-app)\.js$/.test(path)), 'Both home views defer modules for civic and member pages');
       console.log(JSON.stringify({ viewport: viewport.width, view, ...metrics }));
+      if (viewport.width < 600) {
+        const artwork = await page.locator('.home-hero-art').boundingBox();
+        assert.ok(artwork.width <= viewport.width * .7, 'The illustration stays compact in both mobile home views');
+      }
       const arrow = page.locator('.back-to-top');
       assert.equal(await arrow.isVisible(), false, 'Arrow stays hidden at the top');
       for (const [lang, label] of [['fi', 'Takaisin ylös'], ['sv', 'Tillbaka till toppen'], ['en', 'Back to top']]) {
@@ -188,10 +192,14 @@ try {
   const themeSelect = homepage.locator('.theme-select');
   const hero = homepage.locator('.home-hero');
   const artwork = hero.locator('.home-hero-art');
-  assert.equal(await artwork.getAttribute('src'), 'assets/home-parliament-night.svg');
-  await artwork.evaluate(image => image.decode());
+  const artworkSource = await artwork.locator('use').getAttribute('href');
+  assert.match(artworkSource, /^assets\/home-parliament-night\.svg\?[^#]+#colonnade$/u);
+  const waitForIllustration = () => homepage.waitForFunction(() => document.querySelector('.home-hero-art use')?.getBBox().width > 0);
+  await waitForIllustration();
   const heroBackground = () => hero.evaluate(node => getComputedStyle(node).backgroundColor);
+  const artworkColor = () => artwork.evaluate(node => getComputedStyle(node).color);
   const lightBackground = await heroBackground();
+  const lightArtworkColor = await artworkColor();
   await themeSelect.selectOption('art-dark');
   await homepage.reload();
   await editorialHome.waitFor();
@@ -199,7 +207,8 @@ try {
   assert.equal(await homepage.locator('html').evaluate(node => getComputedStyle(node).colorScheme), 'dark');
   assert.match(await hero.locator('h1').evaluate(node => getComputedStyle(node).fontFamily), /Barlow Condensed/);
   assert.notEqual(await heroBackground(), lightBackground, 'Dark Novus has its own hero background');
-  await artwork.evaluate(image => image.decode());
+  assert.notEqual(await artworkColor(), lightArtworkColor, 'The illustration follows the theme palette');
+  await waitForIllustration();
   await homepage.emulateMedia({ media: 'print' });
   assert.equal(await homepage.locator('html').evaluate(node => getComputedStyle(node).colorScheme), 'light');
   assert.equal(await artwork.isVisible(), true, 'The illustration is visible in print');

@@ -57,9 +57,11 @@ export function homeActions(lang) {
 }
 
 export function homeHeroArt(lang) {
-  const alt = local(lang, 'Eduskuntatalon valaistu pylväikkö yöllä',
-    'Riksdagshusets upplysta pelargång på natten', 'The illuminated colonnade of Parliament House at night');
-  return `<img class="home-hero-art" src="assets/home-parliament-night.svg" width="760" height="500" fetchpriority="high" alt="${alt}">`;
+  const alt = local(lang, 'Eduskuntatalon pylväikön viivapiirros',
+    'Linjeteckning av riksdagshusets pelargång', 'Line drawing of the Parliament House colonnade');
+  return `<svg class="home-hero-art" viewBox="0 88 760 372" width="760" height="372" role="img" aria-label="${alt}">
+    <use href="assets/home-parliament-night.svg?v=colonnade-lines#colonnade"></use>
+  </svg>`;
 }
 
 export function homeParliamentPhoto(lang) {
