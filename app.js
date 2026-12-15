@@ -718,7 +718,7 @@ function render(position){
   };
   if(readingView==='simple'){
     const pending=viewModule.renderSimple(root,{data,lang,route:r,loadSpeechTexts,speechTexts,titleFor});
-    if (r.page === 'overview') loadOverviewCalendar(root.querySelector('[data-easy-latest]')?.closest('section'), data.calendar, current);
+    if (r.page === 'overview') loadOverviewCalendar(root.querySelector('[data-home-data]'), data.calendar, current);
     if(homeStories) {
       root.querySelector('[data-home-stories]')?.insertAdjacentHTML('beforebegin',homeStories.renderHomeFeaturedStory(lang));
       homeStories.mountHomeStoryTray(root,lang);
@@ -736,7 +736,7 @@ function render(position){
   if(r.page==='votes'&&r.id&&data.votes.some(vote=>vote.id===r.id))bindVoteFilters(r.id);
   if(r.page==='legislation'&&r.id){const item=data.legislation.find(matter=>matter.id===r.id);if(item)decorateLegislationDetail(item)}
   if(r.page==='overview'){
-    loadOverviewCalendar(root.querySelector('.home-editorial-grid'), data.calendar, current);
+    loadOverviewCalendar(root.querySelector('[data-home-data]'), data.calendar, current);
     decorateOverviewVotes(current);
   }
   if(r.page==='sessions'&&r.id&&data.sessions.find(item=>item.id===r.id)?.voteIds.length){const session=data.sessions.find(item=>item.id===r.id),ids=new Set(session?.voteIds||[]);decorateTableCollection('session-votes',data.votes.filter(vote=>ids.has(vote.id)),voteTools(data.votes.filter(vote=>ids.has(vote.id))),items=>table([t('day'),t('matter'),t('result')],voteRows(items)),voteExportRows,`vahtikissa-istunto-${r.id}`)}
