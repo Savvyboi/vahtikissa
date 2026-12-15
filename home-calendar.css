@@ -1,23 +1,24 @@
 .home-calendar {
-  margin-block: 1.5rem;
-  padding: clamp(.85rem, 2.8vw, 1.5rem);
+  max-inline-size: 58rem;
+  margin-block: 1.25rem;
+  padding: clamp(.75rem, 2vw, 1.125rem);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--white);
   color: var(--ink);
 }
 .home-calendar > h2 {
-  margin: 0 0 1rem;
+  margin: 0 0 .75rem;
   font-size: clamp(1.55rem, 3vw, 2rem);
 }
 .home-calendar-loading {
-  min-height: 21rem;
+  min-height: 20rem;
   color: var(--muted);
 }
 .home-calendar-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, .86fr);
-  gap: clamp(.9rem, 2.8vw, 1.7rem);
+  gap: clamp(.8rem, 2vw, 1.25rem);
   align-items: start;
 }
 .home-calendar-toolbar, .home-calendar-month-controls {
@@ -83,7 +84,7 @@
   font-size: .72rem;
   text-align: center;
 }
-.home-calendar-grid button {
+.home-calendar .home-calendar-grid button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -142,7 +143,7 @@
 .home-calendar-type::before { content: ''; }
 .home-calendar-details {
   min-width: 0;
-  padding-inline-start: clamp(.9rem, 2.8vw, 1.7rem);
+  padding-inline-start: clamp(.8rem, 2vw, 1.25rem);
   border-inline-start: 1px solid var(--line);
 }
 .home-calendar-details > h3 {
@@ -159,7 +160,7 @@
   list-style: none;
 }
 .home-calendar-event {
-  padding: .65rem 0;
+  padding: .5rem 0;
   border-top: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
@@ -208,8 +209,8 @@
   text-underline-offset: .17em;
 }
 .home-calendar-source {
-  margin-top: 1rem;
-  padding-top: .55rem;
+  margin-top: .75rem;
+  padding-top: .45rem;
   border-top: 1px solid var(--line);
 }
 .home-calendar-status {
