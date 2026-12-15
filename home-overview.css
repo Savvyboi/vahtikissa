@@ -2,6 +2,15 @@ html[data-theme="dark"] { --home-hero-background: #203652; }
 html[data-theme="dusk"] { --home-hero-background: #3a2846; }
 html[data-theme="contrast"] { --home-hero-background: #000; --home-hero-ink: #fff; --home-hero-action-ink: #000; }
 
+html[data-theme="light"] .home-hero { --colonnade-ink: #edce9c; --colonnade-detail: #b0c9e8; }
+html[data-theme="dark"] { --colonnade-ink: #a4d5ff; --colonnade-detail: #c4b8df; }
+html[data-theme="dusk"] { --colonnade-ink: #e0c3fa; --colonnade-detail: #edb6c1; }
+html[data-theme="contrast"] { --colonnade-ink: var(--ink); --colonnade-detail: var(--blue); }
+html[data-theme="art"] { --colonnade-ink: var(--art-ochre); --colonnade-detail: #d4a0a9; }
+html[data-theme="art-dark"] { --colonnade-ink: var(--art-linen); --colonnade-detail: #f2a0a2; }
+html[data-theme="brutalist"] { --colonnade-ink: var(--blue); --colonnade-detail: #475854; }
+html[data-theme="brutalist-dark"] { --colonnade-ink: var(--blue); --colonnade-detail: #a6c4a8; }
+
 .home-page, .easy-home { overflow-wrap: anywhere; }
 .home-page { padding-top: clamp(1rem, 3vw, 2rem); }
 .home-page h2, .easy-home .home-featured-story h2 { font-size: clamp(1.45rem, 2.4vw, 2rem); }
@@ -32,8 +41,10 @@ html[data-theme="contrast"] { --home-hero-background: #000; --home-hero-ink: #ff
 .home-hero-art {
   display: block;
   align-self: center;
-  width: 100%;
-  height: auto;
+  justify-self: center;
+  inline-size: 100%;
+  block-size: auto;
+  color: var(--colonnade-ink, var(--blue));
 }
 .home-parliament-photo {
   max-inline-size: 58rem;
@@ -196,6 +207,12 @@ html[data-theme="contrast"] { --home-hero-background: #000; --home-hero-ink: #ff
   .home-featured-story img { aspect-ratio: 1.7; }
   .home-parliament-photo img { aspect-ratio: 1.65; }
   .home-actions { gap: .45rem; }
+}
+@media screen and (max-width: 899px) {
+  .home-hero-art { inline-size: min(78%, 65vw, 28rem); }
+}
+@media (forced-colors: active), print {
+  .home-hero-art { color: CanvasText; --colonnade-detail: CanvasText; }
 }
 @media print {
   .home-actions, [data-home-vote-tools] { display: none; }
