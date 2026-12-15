@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" role="img" aria-labelledby="title description">
+  <title id="title">Eduskuntatalo — night colonnade</title>
+  <desc id="description">A dark architectural study with the fourteen Parliament House columns outlined in amber above its stairs.</desc>
+  <metadata>
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:cc="http://creativecommons.org/ns#">
+      <cc:Work rdf:about="">
+        <cc:license rdf:resource="https://creativecommons.org/publicdomain/zero/1.0/"/>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#1b1b2b"/>
+      <stop offset="1" stop-color="#28243a"/>
+    </linearGradient>
+    <linearGradient id="walls" x2="0" y2="1">
+      <stop stop-color="#272238"/>
+      <stop offset="1" stop-color="#433042"/>
+    </linearGradient>
+    <linearGradient id="pillar" x2="1" y2="0">
+      <stop stop-color="#b87468"/>
+      <stop offset=".46" stop-color="#eec58d"/>
+      <stop offset="1" stop-color="#7d5057"/>
+    </linearGradient>
+    <g id="bay" fill="none" stroke="#b17471" stroke-width="1.1">
+      <path d="M-6 197H6V219H-6ZM-6 233H6V285H-6ZM-8 350V316a8 8 0 0 1 16 0v34"/>
+      <path d="M0 197v22m0 15v50m-6-24H6m-12 72H6m-6-16v32" opacity=".55"/>
+    </g>
+    <g id="column" stroke="#eac08a" stroke-width="1.15" stroke-linejoin="round">
+      <path d="M-10 182H10l-2 7H-8ZM-7 189H7l1 154H-8ZM-11 343H11v7H-11Z" fill="url(#pillar)"/>
+      <path d="M-3 194l-1 143" stroke="#fce2ac" opacity=".65"/>
+      <path d="M4 194l1 143" stroke="#6b4454" opacity=".65"/>
+    </g>
+    <circle id="oculus" cy="156" r="5.8" fill="#242033" stroke="#db9f79" stroke-width="1.1"/>
+  </defs>
+
+  <path d="M0 0H760V500H0Z" fill="url(#sky)"/>
+  <path d="M51 352V148h20v-22h40v-10h538v10h40v22h20v204Z" fill="url(#walls)" stroke="#b97b6a" stroke-width="1.5"/>
+  <path d="M75 132H685M53 147H707M51 166H709l8 6H43ZM50 176H710M52 182H708"
+        fill="none" stroke="#d39a79" stroke-width="1.35"/>
+  <path d="M103 182H657V351H103Z" fill="#32283a"/>
+  <path d="M63 195H104m-41 24h41m-41 24h41m-41 24h41m-41 24h41m-41 24h41m-41 24h41
+           m552-144h41m-41 24h41m-41 24h41m-41 24h41m-41 24h41m-41 24h41m-41 24h41"
+        fill="none" stroke="#a26970" stroke-width="1" opacity=".55"/>
+    <use href="#oculus" x="117.5"/>
+    <use href="#oculus" x="152.5"/>
+    <use href="#oculus" x="187.5"/>
+    <use href="#oculus" x="222.5"/>
+    <use href="#oculus" x="257.5"/>
+    <use href="#oculus" x="292.5"/>
+    <use href="#oculus" x="327.5"/>
+    <use href="#oculus" x="362.5"/>
+    <use href="#oculus" x="397.5"/>
+    <use href="#oculus" x="432.5"/>
+    <use href="#oculus" x="467.5"/>
+    <use href="#oculus" x="502.5"/>
+    <use href="#oculus" x="537.5"/>
+    <use href="#oculus" x="572.5"/>
+    <use href="#oculus" x="607.5"/>
+    <use href="#oculus" x="642.5"/>
+    <use href="#bay" x="146"/>
+    <use href="#bay" x="185"/>
+    <use href="#bay" x="224"/>
+    <use href="#bay" x="263"/>
+    <use href="#bay" x="302"/>
+    <use href="#bay" x="341"/>
+    <use href="#bay" x="380"/>
+    <use href="#bay" x="419"/>
+    <use href="#bay" x="458"/>
+    <use href="#bay" x="497"/>
+    <use href="#bay" x="536"/>
+    <use href="#bay" x="575"/>
+    <use href="#bay" x="614"/>
+    <use href="#column" x="126.5"/>
+    <use href="#column" x="165.5"/>
+    <use href="#column" x="204.5"/>
+    <use href="#column" x="243.5"/>
+    <use href="#column" x="282.5"/>
+    <use href="#column" x="321.5"/>
+    <use href="#column" x="360.5"/>
+    <use href="#column" x="399.5"/>
+    <use href="#column" x="438.5"/>
+    <use href="#column" x="477.5"/>
+    <use href="#column" x="516.5"/>
+    <use href="#column" x="555.5"/>
+    <use href="#column" x="594.5"/>
+    <use href="#column" x="633.5"/>
+
+  <path d="M112 351H648l70 74H42Z" fill="#392f43" stroke="#c48471" stroke-width="1.2"/>
+  <path d="M106 358H654M98 366H662M90 374H670M82 382H678M75 390H685M67 398H693M59 406H701M52 414H708M46 421H714"
+        fill="none" stroke="#ae7580" stroke-width="1.2" opacity=".72"/>
+  <path d="M302 352l-31 73m51-73-23 73m139-73 23 73m-3-73 31 73"
+        fill="none" stroke="#f2ba84" stroke-opacity=".78" stroke-width="1.25"/>
+  <path d="M32 425H728M50 432H710" fill="none" stroke="#c48471" stroke-width="1.4"/>
+</svg>

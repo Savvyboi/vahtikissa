@@ -10,7 +10,7 @@ import { collectionState, applyCollection, facetOptions, mountCollectionTools, p
 import { foldControls } from './filter-panels.js';
 import { currentScrollPosition, preservePageScroll, pushRoute, savedScrollPosition, setupPrimaryNavigation, trackScrollHistory } from './navigation.js?v=games';
 import { election2027Nav, election2027Page, electionHref } from './election-navigation.js';
-import { homeVoteCards, renderOverview } from './home-overview.js';
+import { homeVoteCards, renderOverview } from './home-overview.js?v=parliament-images';
 import { loadSpeechVideos, speechVideoLink } from './speech-video.js';
 
 const $ = selector => document.querySelector(selector);
@@ -42,7 +42,7 @@ function loadViewModule(route, view) {
   if (isCampaignFinance(route)) return import('./campaign-finance-app.js');
   if (election2027Page(route) === 'ads') return import('./political-ads-app.js');
   if (election2027Page(route)) return import('./election-2027-app.js?v=2');
-  if (view === 'simple') return import('./simple-mode.js?v=civic-tools');
+  if (view === 'simple') return import('./simple-mode.js?v=parliament-images');
   if (route.page === 'about') return import('./about-project.js?v=methods');
   if (route.page === 'members' && route.id) return import('./member-insights.js');
   if (route.page === 'speeches') return import('./speech-research-app.js?v=novus');

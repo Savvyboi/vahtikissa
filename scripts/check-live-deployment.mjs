@@ -22,6 +22,8 @@ export const DEPLOYMENT_FILES = Object.freeze([
   'brutalist-theme.css',
   'assets/vendor/barlow-condensed-700.woff2',
   'assets/home-rental-housing.webp',
+  'assets/home-parliament-night.svg',
+  'assets/home-parliament-1980.jpg',
   'bill-stories/catalogue.js',
   'bill-stories/home.js',
   'bill-stories/reader.js',

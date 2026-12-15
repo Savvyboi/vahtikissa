@@ -11,8 +11,12 @@ html[data-theme="contrast"] { --home-hero-background: #000; --home-hero-ink: #ff
   outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
+:is(.home-page .home-hero, .easy-home .easy-hero-home) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2rem);
+}
 .home-page .home-hero {
-  display: block;
   padding: clamp(1.15rem, 3.2vw, 2.35rem);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -25,6 +29,42 @@ html[data-theme="contrast"] { --home-hero-background: #000; --home-hero-ink: #ff
   line-height: 1.02;
 }
 .home-page .home-hero .lead { max-width: 54ch; color: inherit; margin: .65rem 0 0; font-size: 1rem; }
+.home-hero-art {
+  display: block;
+  align-self: center;
+  width: 100%;
+  height: auto;
+}
+.home-parliament-photo {
+  max-inline-size: 58rem;
+  margin: clamp(1.5rem, 4vw, 3rem) 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.home-parliament-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  object-fit: cover;
+  object-position: center 26%;
+  border-radius: max(0px, var(--radius) - 1px) max(0px, var(--radius) - 1px) 0 0;
+  background: var(--surface-subtle);
+}
+.home-parliament-photo figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .2rem .9rem;
+  padding: .55rem .85rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.home-parliament-photo figcaption strong { color: var(--ink); }
+.home-parliament-photo figcaption a { color: var(--blue); text-decoration: underline; text-underline-offset: .2em; }
+.home-parliament-photo a[rel="license"] { white-space: nowrap; }
 .home-actions, .home-link-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; }
 .home-actions { margin-top: 1rem; }
 .home-actions a {
@@ -142,12 +182,19 @@ html[data-theme="contrast"] { --home-hero-background: #000; --home-hero-ink: #ff
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+@media screen and (min-width: 900px) {
+  :is(.home-page .home-hero, .easy-home .easy-hero-home) {
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
 @media (min-width: 920px) {
   .home-editorial-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .home-editorial-grid .home-featured-story img { aspect-ratio: 2.35; }
 }
 @media (max-width: 600px) {
   .home-featured-story img { aspect-ratio: 1.7; }
+  .home-parliament-photo img { aspect-ratio: 1.65; }
   .home-actions { gap: .45rem; }
 }
 @media print {

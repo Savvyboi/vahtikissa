@@ -56,6 +56,28 @@ export function homeActions(lang) {
   </div>`;
 }
 
+export function homeHeroArt(lang) {
+  const alt = local(lang, 'Eduskuntatalon valaistu pylväikkö yöllä',
+    'Riksdagshusets upplysta pelargång på natten', 'The illuminated colonnade of Parliament House at night');
+  return `<img class="home-hero-art" src="assets/home-parliament-night.svg" width="760" height="500" fetchpriority="high" alt="${alt}">`;
+}
+
+export function homeParliamentPhoto(lang) {
+  const alt = local(lang, 'Mustavalkoinen valokuva Eduskuntatalosta ja autoista Mannerheimintiellä',
+    'Svartvitt foto av riksdagshuset och bilar på Mannerheimvägen',
+    'Black-and-white photo of Parliament House and cars on Mannerheimintie');
+  const museum = local(lang, 'Helsingin kaupunginmuseo', 'Helsingfors stadsmuseum', 'Helsinki City Museum');
+  return `<figure class="home-parliament-photo">
+    <img src="assets/home-parliament-1980.jpg" width="1200" height="1165" loading="lazy" decoding="async" alt="${alt}">
+    <figcaption>
+      <strong>${local(lang, 'Eduskuntatalo vuonna 1980', 'Riksdagshuset 1980', 'Parliament House in 1980')}</strong>
+      <span><a href="https://www.finna.fi/Record/hkm.00DADD32-029D-409A-A008-0841FFAB1466">Volker von Bonin / ${museum}</a>
+        · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>
+        · ${local(lang, 'Rajattu', 'Beskuren', 'Cropped')}</span>
+    </figcaption>
+  </figure>`;
+}
+
 export function homeFollowing(lang) {
   return `<section class="home-following" aria-labelledby="home-following-title">
     <h2 id="home-following-title">${translated(lang, 'following')}</h2>
@@ -134,11 +156,12 @@ export function renderOverview({ lang, title, lead, story, votes, programme, sou
   </section>`;
   return `<div class="page home-page">
     <header class="hero home-hero"><div><h1>${e(title)}</h1><p class="lead">${e(lead)}</p>
-      ${homeActions(lang)}</div></header>
+      ${homeActions(lang)}</div>${homeHeroArt(lang)}</header>
     <div class="home-editorial-grid">${story}${latest}</div>
     <div class="home-tools">${homeFollowing(lang)}${electionCard(lang)}</div>
     <div data-home-stories></div>
     <div class="home-programmes">${programme}</div>
+    ${homeParliamentPhoto(lang)}
     <section class="home-data" data-home-data aria-labelledby="home-data-title">
       <h2 id="home-data-title">${local(lang, 'Aineisto ja kattavuus', 'Material och täckning', 'Data and coverage')}</h2>
       ${sourceSummary}
