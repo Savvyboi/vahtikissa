@@ -2,7 +2,7 @@ import { speechVideoLink } from './speech-video.js';
 import { aiTagBadges, filterAIItems } from './ai-insights-app.js';
 import { foldFilterToolbars } from './filter-panels.js';
 import { escapeHTML as e, formatDate, policyTopicKeys, policyTopicOptions, voteOutcome, voteAlternatives, choiceLabel, legislationStatusTone, speechParagraphs, parliamentMatterUrl } from './app-utils.js';
-import { homeActions, homeFollowing, homeVoteCards, shortParliamentTitle } from './home-overview.js';
+import { homeActions, homeFollowing, homeHeroArt, homeParliamentPhoto, homeVoteCards, shortParliamentTitle } from './home-overview.js?v=parliament-images';
 
 const states = new Map();
 const indexes = new WeakMap();
@@ -76,7 +76,16 @@ function createView(context) {
   const source = (url, text = label.official) => url && /^(https?:)?\/\//i.test(url) ? `<a class="easy-link" href="${e(url)}" target="_blank" rel="noreferrer">${e(text)} ↗</a>` : '';
   const languageNote = () => `<p class="easy-note">${ui('Otsikot ja puhetekstit ovat Eduskunnan alkuperäistä aineistoa. Aihemerkit muodostetaan automaattisesti ja voivat olla epätarkkoja.', 'Rubriker och taltexter kommer från riksdagens originalmaterial. Ämnesetiketter skapas automatiskt och kan vara inexakta.', 'Official titles and speech transcripts are shown in their original Finnish. Topic labels are assigned automatically and may be imprecise.')}</p>`;
   const breadcrumb = page => `<nav class="easy-breadcrumb" aria-label="${ui('Murupolku', 'Brödsmulor', 'Breadcrumb')}"><a href="${href('overview')}">${e(label.overview)}</a>${page && page !== 'overview' ? ` <span aria-hidden="true">/</span> <a href="${href(page)}">${e(label[page] || page)}</a>` : ''}</nav>`;
-  const header = (page, title, lead, eyebrow = '') => `${breadcrumb(page)}<header class="easy-hero${page === 'overview' ? ' easy-hero-home' : ''}"><p class="easy-eyebrow">${e(eyebrow || ui('Eduskunta selkeästi', 'Riksdagen enkelt', 'Parliament, made clear'))}</p><h1>${e(title)}</h1>${lead ? `<p class="easy-lead">${e(lead)}</p>` : ''}</header>`;
+  const header = (page, title, lead, eyebrow = '') => {
+    const copy = `<p class="easy-eyebrow">${e(eyebrow || ui('Eduskunta selkeästi', 'Riksdagen enkelt', 'Parliament, made clear'))}</p>
+      <h1>${e(title)}</h1>${lead ? `<p class="easy-lead">${e(lead)}</p>` : ''}`;
+    if (page === 'overview') {
+      return `${breadcrumb(page)}<header class="easy-hero easy-hero-home">
+        <div>${copy}${homeActions(lang)}</div>${homeHeroArt(lang)}
+      </header>`;
+    }
+    return `${breadcrumb(page)}<header class="easy-hero">${copy}</header>`;
+  };
   const empty = () => `<div class="easy-empty"><h3>${ui('Ei osumia tällä haulla', 'Inga träffar för sökningen', 'No matches for this search')}</h3><p>${ui('Kokeile toista sanaa tai poista rajauksia.', 'Prova ett annat ord eller ta bort filter.', 'Try another word or clear the filters.')}</p></div>`;
   const shortened = text => shortParliamentTitle(text, lang);
   const outcome = vote => voteOutcome(vote) === 'tie' ? ui('Yhtä paljon JAA- ja EI-ääniä', 'Lika många JA- och NEJ-röster', 'Equal YES and NO votes')
@@ -183,6 +192,7 @@ function overview(root, view) {
     ['programmes', ui('Mitä puolueet lupaavat?', 'Vad lovar partierna?', 'What do the parties promise?'), ui('Lue vuoden 2023 vaalikokoelman ohjelmat. Jokaisen asiakirjan vuosi, kieli ja lähde näkyvät erikseen.', 'Läs programmen i valsamlingen för 2023. År, språk och källa visas för varje dokument.', 'Read the 2023 election collection. Each document shows its year, language and source.')],
     ['parties', ui('Ketkä toimivat yhdessä?', 'Vilka arbetar tillsammans?', 'Who works together?'), ui('Tutustu eduskuntaryhmiin ja niiden edustajiin.', 'Lär känna riksdagsgrupperna och deras ledamöter.', 'Explore parliamentary groups and their MPs.')]
   ].map(([page, title, text]) => `<article class="easy-card"><h3><a href="${href(page)}"${['speeches', 'legislation'].includes(page) ? ` data-easy-topic-target="${page}"` : ''}>${e(title)}</a></h3><p>${e(text)}</p><a class="easy-link" href="${href(page)}"${['speeches', 'legislation'].includes(page) ? ` data-easy-topic-target="${page}"` : ''}>${ui('Tutustu', 'Utforska', 'Explore')} <span aria-hidden="true">→</span></a></article>`).join('')}</div></section><section class="easy-section"><h2>${ui('Tutki lisää', 'Utforska mer', 'Explore more')}</h2><div class="easy-choices"><a href="${href('sessions')}">${ui('Istunnot', 'Plenum', 'Sessions')} →</a><a href="${href('elections')}">${ui('Vaalit 2023', 'Valet 2023', '2023 election')} →</a><a href="${href('programmes')}">${ui('Puolueohjelmat', 'Partiprogram', 'Party programmes')} →</a><a href="${href('about')}">${ui('Tietoa palvelusta', 'Om tjänsten', 'About this service')} →</a></div></section>
+    ${homeParliamentPhoto(lang)}
     <section class="easy-section" data-home-data>
       <h2>${ui('Aineisto ja kattavuus', 'Material och täckning', 'Data and coverage')}</h2>
       <div class="easy-stats">
@@ -193,7 +203,6 @@ function overview(root, view) {
       <p class="easy-note">${ui('Seuranta', 'Uppföljning sedan', 'Coverage from')} ${e(date(data.metadata?.startDate || '2023-04-02'))}. ${ui('Mukana on myös entisiä edustajia.', 'Även tidigare ledamöter ingår.', 'Includes former MPs.')}</p>
     </section>
     <p class="easy-note">${ui('Haluatko kaikki taulukot ja hakutyökalut?', 'Vill du se alla tabeller och sökverktyg?', 'Want all tables and search tools?')} ${view.fullButton()}</p></div>`;
-  root.querySelector('.easy-hero').insertAdjacentHTML('beforeend', homeActions(lang));
   const redraw = () => {
     const latest = newest(data.votes || []).filter(vote => state.topic === 'all' || policyTopicKeys(vote).includes(state.topic)).slice(0, 3);
     root.querySelector('[data-easy-latest]').innerHTML = homeVoteCards(latest, lang);
