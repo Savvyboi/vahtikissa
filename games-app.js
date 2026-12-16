@@ -73,11 +73,11 @@ const activities = [
   },
   {
     id: 'budget-challenge',
-    name: ['Budjettitehtävä', 'Budgetutmaningen', 'Budget Challenge'],
+    name: ['Budjettihaaste', 'Budgetutmaning', 'Budget challenge'],
     intro: [
-      'Etsi säästöjä valtion budjetista ja pidä tehtävässä suojatut määrärahat ennallaan.',
-      'Hitta besparingar i statsbudgeten och behåll de skyddade anslagen i uppgiften.',
-      'Find savings in the state budget while protecting the spending areas in your mission.'
+      'Valitse tavoitteesi. Saatko budjetin läpi ja säilytätkö eduskunnan luottamuksen?',
+      'Välj dina mål. Kan du få igenom budgeten och behålla riksdagens förtroende?',
+      'Choose your priorities. Can you pass a budget and survive a confidence vote?'
     ]
   }
 ];

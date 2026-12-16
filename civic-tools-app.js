@@ -7,10 +7,10 @@ const tools = [
     ['Koosta raportti valitsemastasi aiheesta tai ajanjaksosta.', 'Skapa en rapport för ett ämne eller en period.', 'Build a report for your topic or date range.']],
   ['downloads', ['Aineistoluettelo', 'Datakatalog', 'Data catalogue'],
     ['Lataa aineistoja ja tarkista sarakkeet ja yhdistämisavaimet.', 'Ladda ned data och se kolumnbeskrivningar och kopplingsnycklar.', 'Download datasets with column definitions and join keys.']],
-  ['promise-indices', ['Lupaukset ja äänestykset', 'Löften och omröstningar', 'Promises and votes'],
+  ['promise-index', ['Lupausindeksi', 'Löftesindex', 'Promise index'],
     ['Tutki vaalikonevastausten, äänestysten ja hallitusohjelman yhteyksiä.', 'Undersök sambanden mellan svar i valkompassen, omröstningar och regeringsprogrammet.', 'Explore election questionnaire answers, voting records and the government programme.']],
-  ['budget-game', ['Budjettipeli', 'Budgetspelet', 'Budget game'],
-    ['Kokeile menoleikkauksia ja katso, miten valtion budjetin tasapaino muuttuu.', 'Prova utgiftsminskningar och se hur budgetbalansen ändras.', 'Try spending cuts and see how they change the state budget balance.']]
+  ['budget-game', ['Budjettikokeilu', 'Budgetlaboratorium', 'Budget sandbox'],
+    ['Muuta valtion tuloja ja menoja vapaasti ja tutki, miten budjetti muuttuu.', 'Ändra statens inkomster och utgifter fritt och se hur budgeten påverkas.', 'Explore Finland’s state budget by changing revenue and spending.']]
 ];
 
 export function mountCivicTool(root, { page, lang }) {

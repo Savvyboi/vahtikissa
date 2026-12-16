@@ -22,11 +22,11 @@ try {
   assert.ok(ready, 'The preview server starts successfully');
   const context = await browser.newContext({ viewport: { width: 1440, height: 1100 }, reducedMotion: 'reduce', acceptDownloads: true });
   const page = await context.newPage(); page.on('pageerror', error => errors.push(error.message));
-  await page.goto(`${url}/?view=full#/relationships`);
+  await page.goto(`${url}/?view=full#/relationships?feature=transparency`);
   await page.locator('[data-sna-canvas] canvas').first().waitFor({ timeout: 30000 });
-  assert.equal(new URL(page.url()).hash, '#/relationships', 'Default navigation keeps the primary route stable');
-  assert.equal(await page.locator('.relationship-subnav a').count(), 2, 'Both relationship views stay in the local navigation');
-  assert.equal(await page.locator('.relationship-subnav [aria-current="page"]').getAttribute('href'), '#/relationships', 'The network map is the current view');
+  assert.equal(new URL(page.url()).hash, '#/relationships?feature=transparency', 'Default navigation keeps the primary route stable');
+  assert.equal(await page.locator('.relationship-subnav a').count(), 3, 'All three relationship views stay in the local navigation');
+  assert.equal(await page.locator('.relationship-subnav [aria-current="page"]').getAttribute('href'), '#/relationships?feature=transparency', 'The network map is the current view');
   const focusedMp = localGraph.edges.find(edge => edge.details.some(detail => !detail.inferred)).target.split(':')[1];
   await page.goto(`${url}/?view=full#/relationships?actors=2&mp=${focusedMp}`);
   const actorLimit = page.locator('[data-sna-actor-limit]');
@@ -40,7 +40,7 @@ try {
   assert.equal(actorParams().get('actors'), null, 'Moving focus must not save the default as a custom count');
   await page.locator('[data-sna-picker="mp"] [data-sna-picker-clear]').click();
   assert.equal(await actorLimit.inputValue(), '100', 'Clearing the MP restores the overview default');
-  assert.equal(new URL(page.url()).hash, '#/relationships');
+  assert.equal(new URL(page.url()).hash, '#/relationships?feature=transparency');
   if (!await page.locator('.sna-map-tools').evaluate(details => details.open)) await page.locator('.sna-map-tools > summary').click();
   await page.locator('[data-sna-canvas] canvas').first().waitFor();
   async function download(format) {
@@ -229,13 +229,13 @@ try {
   if (await speechPanel.count() && !await speechPanel.evaluate(element => element.open)) await speechPanel.locator(':scope > summary').click();
   await page.locator('.speech-filters [data-filter]').waitFor();
   assert.equal(await page.locator('.speech-filters [data-filter]').inputValue(), speechQuery, 'The speech link retains the exact HE query');
-  await page.goto(`${url}/?view=full#/relationships`); await page.locator('[data-sna-canvas] canvas').first().waitFor();
+  await page.goto(`${url}/?view=full#/relationships?feature=transparency`); await page.locator('[data-sna-canvas] canvas').first().waitFor();
   await page.locator('[data-sna-stage]').screenshot({ path: '.hermes-tmp.sna/desktop.png' });
   await page.locator('.theme-select').selectOption('dark'); await page.locator('[data-sna-stage]').screenshot({ path: '.hermes-tmp.sna/dark.png' });
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const phone = await mobile.newPage(), mobileRequests = [];
   phone.on('pageerror', error => errors.push(error.message)); phone.on('request', request => mobileRequests.push(request.url()));
-  await phone.goto(`${url}/?view=full#/relationships`); await phone.locator('[data-sna-records] .sna-ego-cards').waitFor();
+  await phone.goto(`${url}/?view=full#/relationships?feature=transparency`); await phone.locator('[data-sna-records] .sna-ego-cards').waitFor();
   assert.equal(await phone.locator('[data-sna-stage]').isVisible(), false);
   assert.equal(mobileRequests.some(path => path.includes('cytoscape.esm') || path.includes('transparency-canvas.js')), false, 'Mobile avoids downloading the graph renderer until requested');
   assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Mobile has no horizontal page overflow');
@@ -257,13 +257,13 @@ try {
   assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   await phone.locator('[data-sna-open]').tap(); assert.equal(await phone.locator('[data-sna-stage]').isVisible(), false);
   await phone.locator('[data-sna-close]').tap(); assert.equal(await phone.locator('.sna-standalone-drawer').count(), 0);
-  await phone.goto(`${url}/?view=simple#/relationships`); await phone.locator('[data-sna-records] .sna-ego-cards article').first().waitFor();
+  await phone.goto(`${url}/?view=simple#/relationships?feature=transparency`); await phone.locator('[data-sna-records] .sna-ego-cards article').first().waitFor();
   assert.equal(await phone.locator('[data-sna-stage]').isVisible(), false);
   await phone.screenshot({ path: '.hermes-tmp.sna/mobile.png', fullPage: false });
   for (const width of [320, 390]) {
     await phone.setViewportSize({ width, height: 844 });
     for (const view of ['full', 'simple']) {
-      await phone.goto(`${url}/?view=${view}#/relationships`); await phone.locator('[data-sna-records] .sna-ego-cards article').first().waitFor();
+      await phone.goto(`${url}/?view=${view}#/relationships?feature=transparency`); await phone.locator('[data-sna-records] .sna-ego-cards article').first().waitFor();
       for (const lang of ['fi', 'sv', 'en']) {
         await phone.locator('.language-select').selectOption(lang); await phone.locator('[data-sna-page]').waitFor();
         for (const theme of ['light', 'dark', 'contrast']) {
@@ -278,7 +278,7 @@ try {
   const failureContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const failure = await failureContext.newPage();
   await failure.route('**/transparency-*/graph.json', route => route.fulfill({ body: '{"snapshotId":"damaged"}', contentType: 'application/json' }));
-  await failure.goto(`${url}/?view=full#/relationships`); await failure.locator('[data-sna-retry]').waitFor();
+  await failure.goto(`${url}/?view=full#/relationships?feature=transparency`); await failure.locator('[data-sna-retry]').waitFor();
   assert.match(await failure.locator('[role="alert"]').innerText(), /Aineistoa ei voitu ladata/);
   await failure.unroute('**/transparency-*/graph.json'); await failure.locator('[data-sna-retry]').click();
   await failure.locator('[data-sna-records] .sna-ego-cards article').first().waitFor();

@@ -156,7 +156,7 @@ export async function renderTransparencyExplorer(root, { lang = 'fi', view = 'fu
     // Keep the primary route stable until a meaningful setting is selected.
     // Rewriting the default link made repeat navigation add duplicate history
     // entries and broke the shared route/reading-position contract.
-    const p = new URLSearchParams();
+    const p = new URLSearchParams({ feature: 'transparency' });
     if (preset !== 'backbone') p.set('preset', preset);
     if (layout !== 'force') p.set('layout', layout);
     if (metric !== 'degree') p.set('size', metric);

@@ -22,6 +22,11 @@ const arr=x=>Array.isArray(x)?x:x&&typeof x==='object'?Object.values(x):[];
 
 export async function renderRelationships(root,{lang='fi',view='full',current=()=>true}={}) {
   const explorerParams = new URLSearchParams(location.hash.split('?')[1] || '');
+  if (!explorerParams.size || explorerParams.get('feature') === 'dashboard') {
+    const { renderDashboard } = await import('./network-dashboard.js');
+    if (current()) return renderDashboard(root, { lang, current, loader });
+    return;
+  }
   if (!explorerParams.has('feature') || explorerParams.get('feature') === 'transparency') {
     const { renderTransparencyExplorer } = await import('./transparency-explorer.js');
     if (current()) return renderTransparencyExplorer(root, { lang, view, current });

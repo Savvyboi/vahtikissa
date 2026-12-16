@@ -1,3 +1,4 @@
+import { dashboardLobbying, dashboardOpposition, dashboardSpeeches, dashboardEgo } from './network-dashboard.mjs';
 import { readFile, writeFile, mkdir, rename, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -15,7 +16,7 @@ export const NETWORK_FEATURES = ['topic-profiles','vote-neighbours','keyword-com
 const config = { version: 'relationships-1', minCommon: 30, contestedMinority: 0.1, graphLayer: 'voting', comparisonLayers: ['voting','committees'], features: NETWORK_FEATURES };
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const workerPaths=['network-worker.js','network-speech.js','network-institutions.js','speech-research.js','speech-stopwords.js','speech-topics.js','app-utils.js'];
-const methodPaths = ['scripts/build-network-analytics.mjs','scripts/network-reference-review.mjs','network-format.js','network-voting.js','network-graph.js','network-lobbying.js',...workerPaths];
+const methodPaths = ['scripts/network-dashboard.mjs','network-dashboard-model.js','scripts/build-network-analytics.mjs','scripts/network-reference-review.mjs','network-format.js','network-voting.js','network-graph.js','network-lobbying.js',...workerPaths];
 
 export async function buildNetworkAnalytics({ force = false } = {}) {
   const parliamentBytes=await readFile(new URL('data/parliament.json',root));
@@ -63,6 +64,9 @@ export async function buildNetworkAnalytics({ force = false } = {}) {
     organisations.push({...org,file});
   }
   await emit('lobbying-index.json',{organisations,periods:lobbying.periods,coverage:lobbying.coverage,method:lobbying.method,publicationGate:lobbying.publicationGate});
+  const { directory, annual } = dashboardLobbying(lobbying, influence.lobbying);
+  await emit('dashboard-lobby.json',directory);
+  for(const [year,rows] of Object.entries(annual))await emit('dashboard-lobby-'+year+'.json',rows);
   const years=[...new Set(votes.map(v=>v.date.slice(0,4)))].sort();
   const topics=[...new Set(votes.flatMap(policyTopicKeys))].sort();
   const scopes=[{id:'all',label:'All stored votes',from,to},...years.map(year=>({id:`year-${year}`,label:year,from:`${year}-01-01`,to:`${year}-12-31`})),...topics.map(topic=>({id:`topic-${topic}`,label:topic,topic,from,to}))];
@@ -74,6 +78,7 @@ export async function buildNetworkAnalytics({ force = false } = {}) {
   await emit('vote-index.json',votes.map((v,n)=>({id:v.id,date:v.date,document:v.document,title:v.title,topics:policyTopicKeys(v),file:`vote-${n}.json`})));
   const byVoteId=new Map(votes.map(v=>[v.id,v]));
   await emit('party-events.json',buildPartyEvidence({...parliament,votes}).map(event=>({...event,topics:policyTopicKeys(byVoteId.get(event.id))})));
+  await emit('dashboard-opposition.json',dashboardOpposition(votes,ballotsByVote));
   let allVoting;
   const graphVariants=[];
   for(const scope of scopes){
@@ -101,6 +106,7 @@ export async function buildNetworkAnalytics({ force = false } = {}) {
     console.log(`Relationships: ${scope.id}, ${selected.length} votes, ${voting.pairs.length} supported or observed pairs.`);
   }
   const graph=buildVotingGraph(allVoting);
+  await emit('dashboard-ego.json',dashboardEgo(committee,allVoting));
   for(const resample of buildMatterBootstrapAnalyses({...parliament,votes},{baseAnalysis:allVoting,seeds:[11,29,47]})){
     const variant=buildVotingGraph(resample);variant.method.sensitivityScenario=`matter-bootstrap-${resample.method.seed}`;variant.method.resampling=resample.method;variant.method.coverage=resample.coverage.bootstrap;graphVariants.push(variant);
   }
@@ -114,6 +120,7 @@ export async function buildNetworkAnalytics({ force = false } = {}) {
     await emit(`layers-${member.id}.json`,comparison);
   }
   const texts=Object.assign({},...chunks.map(n=>parse(`data/speech-texts-${n}.json`)));
+  await emit('dashboard-speech.json',dashboardSpeeches(parliament.speeches,texts));
   const speech=buildSpeechAnalysis(parliament.speeches,texts,{members:parliament.members,coverageStart:from,coverageEnd:to});
   for(const member of parliament.members){const profile=speech.topicProfiles.find(p=>p.mpId===String(member.id))||{mpId:String(member.id),speeches:0,words:0,topics:[],matters:[]};await emit(`topics-member-${member.id}.json`,{results:profile,coverage:speech.coverage,method:speech.method});}
   for(const feature of ['emerging','phraseUptake'])await emit(`speech-${feature.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}.json`,{results:speech[feature]??[],coverage:speech.coverage,method:speech.method});

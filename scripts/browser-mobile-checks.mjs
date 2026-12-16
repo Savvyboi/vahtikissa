@@ -77,7 +77,7 @@ export async function checkMobileLayouts(page, navigate) {
   });
   try {
     for (const route of ['games','games/triathlon','games/weekly-quiz','tools','tools/budget-game',
-      'tools/reports','tools/promise-indices','about','elections/polls','elections/simulator','elections/ads',
+      'games/budget-challenge','tools/vote-match','relationships','tools/reports','tools/promise-index','about','elections/polls','elections/simulator','elections/ads',
       'elections/funding','influence','votes','programmes','sessions']) {
       await navigate(route);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),

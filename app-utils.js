@@ -16,6 +16,7 @@ export function routeFromHash(hash) {
   if (parts.length === 1 && parts[0] === 'content') return { page: 'overview', id: null };
   let id = parts[1] ? parts.slice(1).join('/') : null;
   try { if (id) id = decodeURIComponent(id); } catch { /* Malformed links still render a recoverable not-found page. */ }
+  if (parts[0] === 'tools' && (id === 'promise-indice' || id === 'promise-indices')) id = 'promise-index';
   return { page: parts[0] || 'overview', id };
 }
 
