@@ -28,6 +28,7 @@ let activeToolDraft;
 const gameDrafts = new Map();
 
 function loadViewModule(route, view) {
+  if (route.page === 'meps') return import('./meps-app.js');
   if (isJoulurahat(route)) return import('./joulurahat-app.js');
   if (route.page === 'games') return import('./games-app.js').then(app => app.loadGame(route.id));
   if (route.page === 'tools') {
@@ -240,6 +241,7 @@ function applyViewChrome(){
   toggle.title=simple?ui('Vaihda tarkkaan näkymään','Byt till detaljerad vy','Switch to the detailed view'):ui('Näytä asiat selkeästi ja lyhyesti','Visa saker enkelt och kort','Show shorter, simpler explanations');
   const names={overview:ui('Aloita tästä','Börja här','Start here'),members:ui('Edustajat','Ledamöter','MPs'),legislation:ui('Lait ja ehdotukset','Lagar och förslag','Laws and proposals'),influence:ui('Lahjat ja lobbaus','Gåvor och lobbning','Gifts and lobbying')};
   primaryNavigation.localize(simple, page => {
+    if (page === 'meps') return ui('Europarlamentti', 'Europaparlamentet', 'European Parliament');
     if (page === 'games') return ui('Pelit ja visat', 'Spel och quiz', 'Games and quizzes');
     if (page === 'tools') return ui('Työkalut', 'Verktyg', 'Tools');
     return simple && names[page] || t(page);
@@ -631,6 +633,12 @@ function render(position){
   root.setAttribute('aria-busy','true');
   const electionPage = election2027Page(r);
   const params = new URLSearchParams(routeKey.split('?')[1]);
+  if (r.page === 'meps') {
+    focusNewRoute();
+    await viewModule.renderMEPs(root, { id: r.id, lang, view, params, current, retry: () => render(currentScrollPosition()) });
+    if (current()) updateRouteContext(r);
+    return;
+  }
   if (isJoulurahat(r)) {
     focusNewRoute();
     await viewModule.renderJoulurahat(root, { lang, view, params, current, retry: () => render(currentScrollPosition()) });
@@ -796,6 +804,9 @@ function setupSearch(onOpen=()=>{}){
     if (query.length >= 3 && ['joulurahat', 'joululahjarahat', 'julklappspengar', 'christmas allocations'].some(term => term.startsWith(query.toLowerCase()))) {
       rows.unshift({ href: '#/budget/joulurahat', title: ui('Eduskunnan joulurahat', 'Riksdagens julklappspengar', 'Parliament’s Christmas allocations'), type: t('budget') });
     }
+    if (query.length >= 2 && ['mep', 'mepit', 'meppi', 'eu', 'europarlamentti', 'europaparlamentet', 'european parliament'].some(term => term.startsWith(query.toLowerCase()))) {
+      rows.unshift({ href: '#/meps', title: ui('Suomen mepit', 'Finlands EU-ledamöter', 'Finnish MEPs'), type: 'EU' });
+    }
     const showRows=(items,note='')=>{
       status.textContent=ui('Näytetään '+items.length+' tulosta',items.length+' resultat visas',items.length+' results shown')+(note?' · '+note:'');
       preserveFocus(results,()=>{
@@ -804,6 +815,13 @@ function setupSearch(onOpen=()=>{}){
     };
     // MP and vote matches are already local; speech loading must not hold them back.
     showRows(rows,ui('Ladataan puheiden hakuindeksi…','Sökindexet laddas…','Loading the speech search index…'));
+    if (query.length >= 3) {
+      const directory = await import('./meps-app.js').then(m => m.loadMEPDirectory(lang)).catch(() => null);
+      if (!current()) return;
+      for (const mep of filterItems(directory?.members || [], query, ['name','partyName']).slice(0,5))
+        rows.push({ href: '#/meps/' + mep.id, title: mep.name, type: 'MEP' });
+      if (directory) showRows(rows);
+    }
     try{
       await loadSpeechSearchIndex();
       if(!current())return;

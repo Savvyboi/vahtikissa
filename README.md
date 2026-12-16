@@ -34,6 +34,15 @@ The visual and information hierarchy is inspired by the public-facing `mijnkamer
 - Netlify configuration as an alternative
 - Node's dependency-free test suite
 
+## Finnish members of the European Parliament
+
+Open `#/meps` for the Finnish delegation in parliamentary term 10. The directory includes former members and limits totals to each mandate. Use the search button to search across profiles, votes, debate transcripts and legislative resolutions. The lists support language-specific links, filters and exports.
+
+- `npm run sync:meps` refreshes the [European Parliament open data](https://data.europarl.europa.eu/en/developer-corner/opendata-api) snapshot. The scheduled civic job revisits 45 days of roll calls and refreshes the other sources in full. Run `node scripts/sync-meps.mjs --full` for older vote corrections.
+- `npm run build:data` produces separate Finnish, Swedish and English indexes and detail files. A vote requires a published subject and ballot label. A speech requires the original transcript and topic in the selected language. Machine translations and mixed-language transcripts are excluded. Legislation requires a legislative resolution with an official title, description and issued PDF in that language.
+- A missing ballot is unrecorded. It does not establish absence. Links between resolutions and votes require the same date and a matching report reference or subject. Some resolutions have no matching published roll call.
+- AI overviews are unofficial. The initial summaries use official English PDFs. The scheduled AI job adds more using up to the first eight pages of each official English resolution and the existing shared request budget. A change to the English PDF issue timestamp hides the previous summary until it is replaced.
+
 ## Interactive civic tools
 
 Run `npm run dev` to preview these routes. The Finnish, Swedish and English interfaces include a methodology drawer and links to the underlying records.

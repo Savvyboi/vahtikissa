@@ -1,6 +1,6 @@
 import { fetchJSONWithTimeout, hydrateBallots } from './app-utils.js';
 
-const compactPage = route => route.page === 'overview' || route.page === 'games';
+const compactPage = route => ['overview', 'games', 'meps'].includes(route.page);
 
 export function createParliamentLoader(fetchJSON = fetchJSONWithTimeout) {
   const cache = new Map();

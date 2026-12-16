@@ -45,13 +45,17 @@ jobs:
         id: programmes
         continue-on-error: true
         run: npm run sync:programmes
+      - name: Refresh the Finnish delegation and EU legislative resolutions
+        id: meps
+        continue-on-error: true
+        run: npm run sync:meps
       - name: Validate generated data
         run: npm run validate-data
       - name: Commit changed snapshots
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/budget.json data/elections-2023.json data/influence.json data/programmes.json
+          git add data/budget.json data/elections-2023.json data/influence.json data/programmes.json data/meps.json
           git diff --cached --quiet && exit 0
           git commit -m "data: daily civic data sync"
           for attempt in 1 2 3; do
@@ -61,7 +65,7 @@ jobs:
           done
           exit 1
       - name: Report upstream failures
-        if: ${{ steps.budget.outcome == 'failure' || steps.elections.outcome == 'failure' || steps.influence.outcome == 'failure' || steps.programmes.outcome == 'failure' }}
+        if: ${{ steps.budget.outcome == 'failure' || steps.elections.outcome == 'failure' || steps.influence.outcome == 'failure' || steps.programmes.outcome == 'failure' || steps.meps.outcome == 'failure' }}
         run: |
           echo "One or more upstream sources failed. Valid successful snapshots were committed; failed sources keep their last published data." >> "$GITHUB_STEP_SUMMARY"
           exit 1

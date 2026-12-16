@@ -2,6 +2,7 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { policyTopicKeys } from '../app-utils.js';
 import { helsinkiDay } from '../helsinki-day.js';
+import { buildMEPData } from './build-meps.mjs';
 
 const source = new URL('../data/parliament.json', import.meta.url);
 const committees = new URL('../data/committee-index.json', import.meta.url);
@@ -85,6 +86,7 @@ export function parliamentChunks(data, committeeIndex = {}, calendar) {
 }
 
 export async function buildParliamentData({ force = false } = {}) {
+  await buildMEPData();
   if (!force) {
     try {
       const [core, overview, raw, committee, builder, topics, dates, calendar] = await Promise.all([

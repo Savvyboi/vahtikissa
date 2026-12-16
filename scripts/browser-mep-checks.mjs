@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+
+export async function checkMEPs(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
+  page.setDefaultTimeout(8000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    let requests = 0;
+    await page.route('**/data/eu/fi.json', route => ++requests === 1 ? route.abort() : route.continue());
+    await page.goto(url + '/#/meps');
+    await page.locator('.ep-person').first().waitFor();
+    assert.equal(requests, 0);
+    await page.locator('.ep-filters input').fill('Aaltola');
+    assert.equal(await page.locator('.ep-person').count(), 1);
+    await page.locator('.ep-person').click();
+    await page.locator('.meps .load-error button').click();
+    await page.locator('.ep-vote').first().waitFor();
+    assert.equal(requests, 2);
+    await page.locator('.ep-filters select[name="choice"]').selectOption('against');
+    assert.equal(await page.locator('.ep-vote .ep-choice').first().textContent(), 'Vastaan');
+    await page.locator('.ep-vote').first().click();
+    await page.locator('.ep-ballots').waitFor();
+    assert.equal(await page.locator('.ep-ballots a').count(), 15);
+    await page.goBack();
+    await page.locator('.ep-vote').first().waitFor();
+    assert.equal(await page.locator('[name="choice"]').inputValue(), 'against');
+    await page.locator('.ep-tabs a[href$="/speeches"]').click();
+    const first = page.locator('.ep-speech').first();
+    await first.locator('summary').click();
+    const text = await first.locator('blockquote').innerText();
+    assert.ok(text.length > 10);
+    await page.locator('.ep-filters input').fill(text.slice(0, 20));
+    assert.ok(await page.locator('.ep-speech').count() > 0);
+    await page.goto(url + '/#/meps');
+    await page.locator('.ep-latest a[href*="/speeches/"]').click();
+    await page.locator('details[open] blockquote[lang="fi"]').waitFor();
+    await page.locator('.language-select').selectOption('sv');
+    await page.locator('main .meps h1').filter({ hasText: 'Sidan finns inte på svenska' }).waitFor();
+    await page.goto(url + '/#/meps/speeches');
+    await page.locator('.ep-speech summary').first().waitFor();
+    assert.equal(await page.locator('.ep-speech summary').first().innerText(), 'Läs anförandet');
+    assert.equal(await page.locator('.ep-speech blockquote:not([lang="sv"])').count(), 0);
+    await page.locator('.language-select').selectOption('en');
+    await page.getByText('Read speech', { exact: true }).first().waitFor();
+    assert.equal(await page.locator('.ep-speech blockquote:not([lang="en"])').count(), 0);
+    await page.locator('.ep-tabs a[href$="/legislation"]').click();
+    await page.locator('#ep-ai').selectOption('1');
+    await page.locator('.ep-law').first().click();
+    await page.locator('.ep-brief').waitFor();
+    assert.match(await page.locator('main a[href$="_en.pdf"]').first().getAttribute('href'), /TA-10-/);
+    await page.goto(url + '/#/meps');
+    await page.locator('.ep-filters input').fill('TA-10-');
+    await page.locator('.ep-filters button[type="submit"]').click();
+    await page.locator('.ep-law').first().waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await page.goto(url + '/#/meps/legislation/TA-10-2026-0427');
+    await page.locator('.ep-vote:not(.ep-law)').first().click();
+    await page.locator('.ep-ballots').waitFor();
+    await page.locator('.ep-law[href$="TA-10-2026-0427"]').waitFor();
+    await page.goto(url + '/#/meps/speeches');
+    await page.locator('.ep-speech').first().waitFor();
+    await page.locator('.view-toggle').click();
+    await page.locator('main[data-view="simple"] .ep-speech').first().waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    assert.deepEqual(errors, []);
+    console.log('MEP directory, roll calls, official languages, AI overviews and EU search passed.');
+  } finally {
+    await page.close();
+  }
+}

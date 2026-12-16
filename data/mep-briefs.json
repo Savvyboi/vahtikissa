@@ -1,0 +1,128 @@
+{
+  "TA-10-2026-0438": {
+    "issued": "2026-12-16T14:36:29+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti hyväksyi komission ehdotuksen Ranskan syrjäisimpien alueiden meriverojärjestelmän muuttamisesta. Se pyysi neuvostoa kuulemaan parlamenttia uudelleen, jos ehdotus muuttuu olennaisesti.",
+      "sv": "Parlamentet godkände kommissionens förslag om ändringar i sjötullen i Frankrikes yttersta randområden. Det bad rådet att höra parlamentet igen vid väsentliga ändringar.",
+      "en": "Parliament endorsed the Commission’s proposed changes to dock dues in France’s outermost regions. It asked the Council to consult Parliament again if it makes substantial changes."
+    }
+  },
+  "TA-10-2026-0437": {
+    "issued": "2026-12-16T14:35:29+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti antoi neuvostolle suostumuksensa siihen, että tietyt jäsenmaat voivat liittyä aikuisten kansainvälistä suojelua koskevaan Haagin yleissopimukseen EU:n edun mukaisesti.",
+      "sv": "Parlamentet gav sitt godkännande till att rådet låter vissa medlemsstater ansluta sig till Haagkonventionen om internationellt skydd för vuxna i EU:s intresse.",
+      "en": "Parliament gave its consent to a Council decision allowing certain member states to join the Hague Convention on the international protection of adults in the EU’s interest."
+    }
+  },
+  "TA-10-2026-0436": {
+    "issued": "2026-12-16T14:35:28+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti antoi suostumuksensa EU:n ja Indonesian investointisuojasopimuksen tekemiseen. Se käsitteli laajempaa talouskumppanuussopimusta erillisessä päätöksessä.",
+      "sv": "Parlamentet godkände att EU ingår ett avtal med Indonesien om investeringsskydd. Det bredare ekonomiska partnerskapet behandlades i ett separat beslut.",
+      "en": "Parliament consented to the EU concluding an investment protection agreement with Indonesia. It considered the wider economic partnership in a separate decision."
+    }
+  },
+  "TA-10-2026-0435": {
+    "issued": "2026-12-16T14:34:29+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti hyväksyi EU:n ja Indonesian kattavan talouskumppanuussopimuksen tekemisen. Päätös perustui kansainvälisen kaupan valiokunnan suositukseen.",
+      "sv": "Parlamentet gav sitt godkännande till att EU ingår ett omfattande ekonomiskt partnerskapsavtal med Indonesien. Beslutet följde rekommendationen från utskottet för internationell handel.",
+      "en": "Parliament consented to the EU concluding a comprehensive economic partnership agreement with Indonesia, following a recommendation from its international trade committee."
+    }
+  },
+  "TA-10-2026-0427": {
+    "issued": "2026-12-15T14:31:30+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti hyväksyi ensimmäisessä käsittelyssä kantansa pakkausten ja pakkausjätteen tuottajavastuuseen. Ehdotuksessa keskeytettäisiin osan velvoitteista soveltaminen ja kevennettäisiin mikroyritysten hallinnollista työtä.",
+      "sv": "Parlamentet antog sin ståndpunkt vid första behandlingen om producentansvar för förpackningar och förpackningsavfall. Förslaget skulle pausa vissa krav och minska det administrativa arbetet för mikroföretag.",
+      "en": "Parliament set out its first-reading position on packaging and packaging waste. The proposed changes would suspend some producer responsibility requirements and reduce paperwork for microenterprises."
+    }
+  },
+  "TA-10-2026-0420": {
+    "issued": "2026-12-16T11:21:29+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti hyväksyi ensimmäisessä käsittelyssä muutoksia lämmön ja polttoaineen vertailuarvoihin vuosiksi 2026–2030. Arvot vaikuttavat siihen, kuinka paljon maksuttomia päästöoikeuksia teollisuuslaitokset saavat EU:n päästökaupassa.",
+      "sv": "Parlamentet antog vid första behandlingen ändringar av riktmärkena för värme och bränsle för 2026–2030. Riktmärkena påverkar hur många gratis utsläppsrätter industrianläggningar får inom EU:s utsläppshandel.",
+      "en": "Parliament’s first-reading position revises the heat and fuel benchmarks for 2026–2030. These benchmarks help determine how many free allowances industrial plants receive under EU emissions trading."
+    }
+  },
+  "TA-10-2026-0419": {
+    "issued": "2026-12-16T12:11:35+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti hyväksyi ensimmäisessä käsittelyssä kantansa lasten suojelemiseen seksuaaliväkivallalta ja riistolta. Tekstissä käsitellään myös tekoälyllä tuotettua tai muokattua materiaalia.",
+      "sv": "Parlamentet antog sin ståndpunkt vid första behandlingen om skydd av barn mot sexuella övergrepp och exploatering. Texten tar också upp material som skapats eller ändrats med AI.",
+      "en": "Parliament adopted its first-reading position on protecting children from sexual abuse and exploitation. The text also addresses material created or altered using AI."
+    }
+  },
+  "TA-10-2026-0415": {
+    "issued": "2026-12-15T13:32:29+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti hyväksyi toisessa käsittelyssä neuvoston kannan maksupalveluasetukseen. Asetus koskee maksupalveluja EU:n sisämarkkinoilla ja muuttaa neljää aiempaa asetusta.",
+      "sv": "Parlamentet godkände vid andra behandlingen rådets ståndpunkt om betaltjänster. Förordningen gäller EU:s inre marknad och ändrar fyra tidigare förordningar.",
+      "en": "Parliament accepted the Council’s position on the payment services regulation at second reading. The regulation covers the EU internal market and amends four existing regulations."
+    }
+  },
+  "TA-10-2026-0414": {
+    "issued": "2026-12-15T13:32:29+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti hyväksyi toisessa käsittelyssä maksupalveludirektiivin neuvoston esittämässä muodossa. Uusi direktiivi korvaa vuosina 2009 ja 2015 annetut kaksi direktiiviä.",
+      "sv": "Parlamentet godkände vid andra behandlingen rådets text om betaltjänster. Det nya direktivet ersätter två tidigare direktiv från 2009 och 2015.",
+      "en": "Parliament approved the Council’s text of the payment services directive at second reading. The new directive replaces two earlier directives from 2009 and 2015."
+    }
+  },
+  "TA-10-2026-0409": {
+    "issued": "2026-11-27T11:01:42+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti kannatti ensimmäisessä käsittelyssä energia-alan metaanipäästöihin liittyvien velvoitteiden lykkäämistä. Muutos koskee muun muassa öljyn, kaasun ja hiilen tuontiin liittyviä vaatimuksia.",
+      "sv": "Parlamentet stödde vid första behandlingen en senareläggning av vissa krav på metanutsläpp i energisektorn. Ändringen berör bland annat import av olja, gas och kol.",
+      "en": "At first reading, Parliament backed postponing some methane emissions obligations for the energy sector. The changes concern requirements for imports of oil, gas and coal."
+    }
+  },
+  "TA-10-2026-0400": {
+    "issued": "2026-11-25T15:32:45+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti ehdotti muutoksia Euratomin tutkimus- ja koulutusohjelmaan vuosiksi 2028–2032. Se painotti säteilysuojelua ja työntekijöiden osaamista. Ohjelma täydentää Horisontti Eurooppaa.",
+      "sv": "Parlamentet föreslog ändringar i Euratoms forsknings- och utbildningsprogram för 2028–2032. Det lyfte fram strålskydd och personalens kompetens. Programmet kompletterar Horisont Europa.",
+      "en": "Parliament proposed changes to Euratom’s 2028–2032 research and training programme, highlighting radiation protection and workforce skills. The programme complements Horizon Europe."
+    }
+  },
+  "TA-10-2026-0399": {
+    "issued": "2026-11-25T15:32:42+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti tuki komission ehdotusta jatkaa kahden arvonlisäveropetosten torjuntakeinon käyttöä. Ne ovat valinnainen käännetty verovelvollisuus ja nopean reagoinnin mekanismi.",
+      "sv": "Parlamentet stödde kommissionens förslag att förlänga användningen av två verktyg mot momsbedrägerier. Det gäller frivillig omvänd betalningsskyldighet och en mekanism för snabba insatser.",
+      "en": "Parliament endorsed extending the period for using two tools against VAT fraud. They are the optional reverse charge and a quick reaction mechanism."
+    }
+  },
+  "TA-10-2026-0398": {
+    "issued": "2026-11-25T15:32:42+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti antoi suostumuksensa EU:n ja Sveitsin sopimuspaketin tekemiseen. Paketti koskee muun muassa lentoliikennettä sekä henkilöiden ja tavaroiden kuljetuksia maanteitse ja rautateitse.",
+      "sv": "Parlamentet godkände att EU ingår ett paket av avtal med Schweiz. Paketet omfattar bland annat flyg samt transporter av resenärer och gods på väg och järnväg.",
+      "en": "Parliament consented to a package of agreements between the EU and Switzerland. It covers areas including aviation and the transport of passengers and goods by road and rail."
+    }
+  },
+  "TA-10-2026-0395": {
+    "issued": "2026-11-25T14:11:46+01:00",
+    "model": "OpenAI GPT-6",
+    "brief": {
+      "fi": "Parlamentti hyväksyi ensimmäisessä käsittelyssä kantansa kriittisten lääkkeiden toimitusvarmuuden parantamiseen. Tavoitteena on ehkäistä saatavuusongelmia ja helpottaa myös muiden yleisen edun kannalta tärkeiden lääkkeiden saantia.",
+      "sv": "Parlamentet antog vid första behandlingen sin ståndpunkt om tryggare leveranser av kritiska läkemedel. Målet är att förebygga brist och förbättra tillgången även till andra läkemedel av gemensamt intresse.",
+      "en": "Parliament set out its first-reading position on securing supplies of critical medicines. The proposal aims to prevent shortages and improve access to other medicines of common interest."
+    }
+  }
+}
