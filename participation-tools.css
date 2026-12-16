@@ -1,6 +1,9 @@
 .participation-page {
   max-width: 1060px;
+  overflow-wrap: anywhere;
 }
+
+.participation-question h2 { hyphens:auto; }
 
 .participation-header {
   margin-bottom: 1.75rem;
@@ -177,6 +180,7 @@
 }
 
 .participation-form-grid :is(input, select) {
+  min-width: 0;
   width: 100%;
 }
 

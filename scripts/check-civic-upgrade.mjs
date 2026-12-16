@@ -120,6 +120,13 @@ try {
   await click('[data-unit="3"]');
   await page.fill('[data-gross]','4111');
   assert.ok(!page.url().includes('4111'));
+  // Simulate denied clipboard access. Test the actual link, without personal tax inputs.
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {value:undefined}));
+  await click('[data-copy-budget-link]');
+  const shared = new URL(await first('[data-link]').inputValue());
+  assert.equal(shared.origin, new URL(url).origin);
+  assert.match(shared.hash, /^#\/tools\/budget-game\?year=\d{4}&d=/);
+  assert.ok(!shared.href.includes('4111'));
   const download = page.waitForEvent('download');
   await click('[data-download]');
   assert.match((await download).suggestedFilename(),/\.png$/);

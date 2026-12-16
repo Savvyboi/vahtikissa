@@ -132,7 +132,7 @@ export async function mountCivicTool(root, { lang = 'fi', current = () => true, 
       <div data-domains></div></section>
     <section class="sb-receipt" tabindex="-1"><h2>${receipt}</h2><div data-receipt></div>
       <div class="sb-row"><button data-download>${L('Lataa kuva','Ladda ner bild','Download image')} ↓</button>
-      <button data-share>${L('Kopioi jakolinkki','Kopiera delningslänk','Copy share link')}</button>
+      <button data-copy-budget-link>${L('Kopioi jakolinkki','Kopiera delningslänk','Copy share link')}</button>
       <span role="status" data-copy></span><input data-link hidden readonly aria-label="URL"></div></section>
   </div>`;
 
@@ -289,7 +289,7 @@ export async function mountCivicTool(root, { lang = 'fi', current = () => true, 
       get('[data-inspector] input:not(:disabled)')?.focus();
     }
     if (button.matches('[data-jump]')) get('.sb-receipt').focus();
-    if (button.matches('[data-share]')) {
+    if (button.matches('[data-copy-budget-link]')) {
       const url = new URL(sandboxLink(model),location.href).href;
       try {
         await navigator.clipboard.writeText(url);
