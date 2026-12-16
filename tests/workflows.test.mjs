@@ -28,7 +28,9 @@ test('scheduled writers serialize and deployments read the current main branch',
   assert.match(civic,/--only=budget --all/);
   assert.match(civic,/--only=elections/);
   assert.match(civic,/--only=influence/);
-  assert.equal((civic.match(/continue-on-error: true/g)||[]).length,4);
+  assert.match(civic,/run: npm run sync:meps/);
+  assert.match(civic,/git add [^\n]*data\/meps\.json/);
+  assert.equal((civic.match(/continue-on-error: true/g)||[]).length,5);
   assert.match(pages,/ref: main/);
   assert.match(pages,/head_branch == 'main'/);
 });

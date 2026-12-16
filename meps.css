@@ -1,0 +1,96 @@
+.meps { overflow-wrap: anywhere; }
+.meps .page-head { margin-bottom: 1.25rem; padding-bottom: 1.25rem; }
+main .meps .page-head h1 { font-size: clamp(2rem,4vw,3.8rem); hyphens: auto; }
+main .meps .ep-back + .page-head h1 { font-size: clamp(1.55rem,3vw,2.7rem); max-inline-size: 42ch; }
+.meps .lead { margin: .75rem 0 0; max-width: 70ch; }
+.meps .updated { white-space: normal; text-wrap: balance; }
+.meps a:hover, .meps summary:hover { color: var(--blue); }
+.meps summary { color: var(--blue); font-weight: 700; cursor: pointer; padding-block: .55rem; }
+.ep-back { display: inline-block; font-weight: 700; margin-bottom: 1rem; color: var(--blue); }
+.ep-info { font-size: .94rem; margin-bottom: 1rem; }
+.ep-tabs, .ep-tools, .ep-filters, .ep-legend { display: flex; align-items: center; flex-wrap: wrap; }
+.ep-tabs { gap: .3rem 1.2rem; margin: 1.2rem 0; border-bottom: 1px solid var(--line); }
+.ep-tabs a { text-decoration: none; padding: .7rem 0; color: var(--muted); font-weight: 700; border-bottom: 3px solid transparent; }
+.ep-tabs a[aria-current], .ep-tabs a:hover { color: var(--blue); border-color: var(--blue); }
+.ep-tabs span { margin-left: .2rem; font-size: .85em; font-variant-numeric: tabular-nums; }
+.ep-filters { align-items: end; gap: .8rem; }
+.ep-filters label { flex: 1 1 10rem; min-width: 0; font-size: .8rem; font-weight: 700; }
+.ep-filters label:first-child { flex: 3 1 18rem; }
+.ep-filters input, .ep-filters select, .ep-filters button, .ep-more {
+  display: block; width: 100%; margin-top: .3rem; padding: .6rem .8rem; min-height: 46px; font-size: 1rem;
+  font-weight: 400; border-radius: var(--radius); background: var(--white); color: var(--ink); border: 1px solid var(--line);
+}
+.ep-filters button, .ep-more { width: auto; font-size: .9rem; font-weight: 700; color: var(--blue); cursor: pointer; }
+.ep-more { margin: 1.25rem auto; }
+.ep-more[hidden] { display: none; }
+.ep-tools { justify-content: space-between; gap: .6rem; margin: 1rem 0; color: var(--muted); font-size: .85rem; }
+.ep-list, .ep-ballots { border-top: 1px solid var(--line); }
+.ep-person, .ep-vote, .ep-ballots a, .ep-speech {
+  border-bottom: 1px solid var(--line); padding: 1rem 1.25rem; background: var(--white); text-decoration: none;
+}
+.ep-person, .ep-vote, .ep-ballots a { display: grid; align-items: center; gap: 1rem; }
+.ep-person { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) minmax(7rem,.45fr) auto; }
+.ep-person h2, .ep-vote h2, .ep-speech h2 { font-size: clamp(1.2rem,2vw,1.5rem); line-height: 1.2; margin-block: .2rem; }
+.ep-person span, .meps small, .ep-speech > a { display: block; color: var(--muted); font-size: .85rem; }
+.ep-activity { max-width: 17rem; }
+.ep-person b, .ep-vote > b { color: var(--blue); font-variant-numeric: tabular-nums; }
+.ep-person > b, .ep-vote > b { font-size: 1.3rem; }
+.ep-person:hover, .ep-vote:hover, .ep-ballots a:hover { background: var(--light-blue); }
+.ep-former { margin: 2rem 0 .8rem; font-size: 1.55rem; }
+.ep-vote { grid-template-columns: minmax(0,1fr) auto auto; }
+.ep-vote .ep-compact { width: 20rem; }
+.ep-strip { display: flex; height: .6rem; overflow: hidden; background: var(--line); border-radius: 6px; margin: .5rem 0; }
+.ep-activity .ep-strip { height: .38rem; margin: .4rem 0 0; }
+.ep-activity .ep-strip span { background: var(--blue); }
+.ep-favor { background: var(--yes); }
+.ep-against { background: var(--no); }
+.ep-abstention { background: var(--blank); }
+.ep-unrecorded { background: var(--absent); }
+.ep-legend { gap: .25rem 1rem; font-size: .9rem; }
+.ep-compact .ep-legend { display: grid; grid-template-columns: 1fr 1fr; font-size: .8rem; }
+.ep-legend span, .ep-choice { display: inline-flex; align-items: center; gap: .4rem; }
+.ep-legend i, .ep-choice i { width: .62rem; height: .62rem; border-radius: 50%; flex: none; }
+.ep-comparison, .ep-ballots { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; margin: 1.5rem 0; }
+.ep-comparison { row-gap: 1.5rem; }
+.ep-comparison h2 { font-size: 1.4rem; }
+.ep-ballots a { grid-template-columns: 1fr auto; }
+.ep-speech blockquote { max-width: 75ch; margin: .5rem 0 1.25rem; white-space: pre-line; line-height: 1.75; }
+.ep-speech small a { font-weight: 700; color: var(--blue); }
+.ep-speech > a { min-height: 32px; padding-block: .35rem; }
+.ep-language { margin: 0 0 1rem; color: var(--muted); font-size: .9rem; }
+@media (max-width: 860px) {
+  .ep-comparison, .ep-ballots { grid-template-columns: 1fr; }
+  .ep-person { grid-template-columns: 1.5fr 1fr auto auto; }
+  .ep-vote { grid-template-columns: minmax(0,1fr) auto; }
+  .ep-vote > b { grid-column: 2; grid-row: 1; }
+  .ep-vote .ep-compact { max-width: 100%; }
+}
+@media (max-width: 620px) {
+  .ep-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
+  .ep-filters label:first-child { grid-column: 1 / -1; }
+  .ep-person { grid-template-columns: 1fr auto; gap: .5rem; }
+  .ep-person > b { grid-column: 2; grid-row: 1; }
+  .ep-person, .ep-ballots a, .ep-speech, .ep-vote { padding: .9rem; }
+  .ep-tabs { gap: .15rem .8rem; font-size: .9rem; }
+  .ep-tabs span { display: block; margin: 0; }
+  .ep-compact .ep-legend { column-gap: .35rem; }
+  .ep-choice { font-size: .85rem; }
+}
+.ep-latest { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .85rem; margin-bottom: 1.25rem; }
+.ep-latest a, .ep-brief { padding: 1rem; border: 1px solid var(--line); background: var(--white); text-decoration: none; }
+.ep-latest a { display: flex; flex-direction: column; gap: .5rem; border-top: 3px solid var(--blue); }
+.ep-latest a:hover, .ep-brief { background: var(--light-blue); }
+.ep-latest strong { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+.ep-latest span { font-size: .85rem; margin-top: auto; color: var(--blue); font-weight: 700; }
+.ep-brief { border-left: 4px solid var(--blue); }
+.ep-brief h2 { font-size: 1.25rem; margin: 0; }
+.ep-law { grid-template-columns: minmax(0,1fr) auto; }
+.ep-law p, .ep-brief p { max-width: 77ch; line-height: 1.6; margin: .55rem 0; }
+.ep-law p b, .ep-former a { color: var(--blue); }
+.ep-filters button[type="submit"] { background: var(--blue); color: var(--white); }
+@media (max-width: 760px) {
+  .ep-latest { grid-template-columns: 1fr; gap: .5rem; }
+  .ep-latest a { padding: .7rem; gap: .3rem; }
+  .ep-latest strong { -webkit-line-clamp: 2; }
+  .ep-latest span:empty { display: none; }
+}

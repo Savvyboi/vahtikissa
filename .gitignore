@@ -10,6 +10,9 @@ data/ai-insights.json.tmp
 .hermes-tmp.*/
 
 data/parliament/
+data/eu/
+data/meps.json.tmp
+data/mep-briefs.json.tmp
 data/networks/
 data/campaign-finance.json
 data/campaign-finance.json.*.tmp

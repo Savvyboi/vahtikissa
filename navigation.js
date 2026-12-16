@@ -3,6 +3,7 @@ const pendingRenders = new WeakMap();
 const navigationSwedishEnglish = {
   overview: ['Aktuellt i riksdagen', 'Latest from Parliament'],
   following: ['Ledamöter och teman du följer', 'MPs and themes you follow'],
+  meps: ['Finlands EU-ledamöter och EU-lagstiftning', 'Finnish MEPs and EU legislation'],
   parliament: ['Riksdagens arbete', 'Parliament’s work'],
   parliamentHint: ['Omröstningar, lagar och anföranden', 'Votes, bills and speeches'],
   votes: ['Resultat och ledamöternas röster', 'Results and how MPs voted'],

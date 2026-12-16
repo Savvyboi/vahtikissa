@@ -13,6 +13,7 @@ const copy = {
     pages: {
       sessions: ['Eduskunnan täysistunnot', 'Selaa eduskunnan täysistuntoja ja tutki niiden äänestyksiä, puheenvuoroja ja käsiteltyjä asioita huhtikuusta 2023 alkaen.'],
       votes: ['Eduskunnan äänestykset', 'Miten kansanedustajat äänestivät? Tutki eduskunnan äänestystuloksia, äänestysvaihtoehtoja ja puolueiden kantoja huhtikuusta 2023 alkaen.'],
+      meps: ['Suomen mepit', 'Seuraa Suomen meppien äänestyksiä ja puheita sekä Euroopan parlamentin lainsäädäntöä.'],
       members: ['Kansanedustajat ja heidän toimintansa', 'Hae kansanedustajia nimellä tai puolueella. Tutki edustajien äänestyksiä, puheenvuoroja, taustatietoja ja ilmoitettuja sidonnaisuuksia.'],
       parties: ['Eduskuntapuolueet', 'Vertaa eduskuntapuolueiden kansanedustajia, äänestyksiä, osallistumista ja puheenvuoroja eduskunnan avoimen datan avulla.'],
       programmes: ['Puolueohjelmat ja vaalilupaukset', 'Tutki eduskuntapuolueiden vuoden 2023 vaaliohjelmia aiheittain. Lue ohjelmien lähteet ja vertaa puolueiden tavoitteita.'],
@@ -38,6 +39,7 @@ const copy = {
     pages: {
       sessions: ['Riksdagens plenum', 'Bläddra bland riksdagens plenum och utforska omröstningar, anföranden och behandlade ärenden från april 2023.'],
       votes: ['Riksdagens omröstningar', 'Hur röstade riksdagsledamöterna? Utforska omröstningsresultat, röstningsalternativ och partiernas ställningstaganden från april 2023.'],
+      meps: ['Finlands EU-ledamöter', 'Följ hur Finlands ledamöter röstar och talar och läs Europaparlamentets lagstiftning.'],
       members: ['Riksdagsledamöter och deras arbete', 'Sök riksdagsledamöter efter namn eller parti. Utforska deras omröstningar, anföranden, bakgrund och redovisade bindningar.'],
       parties: ['Riksdagspartierna', 'Jämför riksdagspartiernas ledamöter, omröstningar, deltagande och anföranden med hjälp av riksdagens öppna data.'],
       programmes: ['Partiprogram och vallöften', 'Utforska riksdagspartiernas valprogram från 2023 efter ämne. Läs originalkällorna och jämför partiernas mål.'],
@@ -63,6 +65,7 @@ const copy = {
     pages: {
       sessions: ['Finnish Parliament plenary sessions', 'Browse Finnish Parliament plenary sessions and explore their votes, speeches and agenda items from April 2023 onward.'],
       votes: ['Finnish Parliament votes', 'How did Finnish MPs vote? Explore parliamentary voting results, the voting alternatives and party positions from April 2023 onward.'],
+      meps: ['Finnish MEPs', 'Explore Finnish MEPs’ votes and speeches and read European Parliament legislative resolutions.'],
       members: ['Finnish MPs and their parliamentary work', 'Find Finnish MPs by name or party. Explore their voting records, speeches, official backgrounds and declared interests.'],
       parties: ['Finnish parliamentary parties', 'Compare Finnish parliamentary parties, their MPs, voting participation and speeches using Parliament’s open data.'],
       programmes: ['Finnish party programmes and election pledges', 'Explore parliamentary parties’ 2023 election programmes by topic. Read the original sources and compare their goals.'],

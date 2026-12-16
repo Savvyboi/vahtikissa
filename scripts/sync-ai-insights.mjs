@@ -1,4 +1,5 @@
 import {openDailyReservation,REQUEST_DELAY_MS,BATCH_REQUEST_LIMIT} from './ai-request-budget.mjs';
+import { generateMEPBrief } from './mep-briefs.mjs';
 import {createRecordDocumentLoader,documentPassages,validateDocumentEvidence} from './ai-document-sources.mjs';
 import { readFile, writeFile, mkdir, rename, appendFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -352,6 +353,29 @@ export async function syncAI({ base = new URL('../data/', import.meta.url), apiK
       console.log('Saved programme ' + document.id + ' with ' + tags.size + ' verified themes.');
     }
     await onProgrammesReady();
+    // Share the existing free-model reservation, leaving capacity for Eduskunta.
+    const ep = await readJSON(new URL('meps.json', base), null);
+    let euPending = false;
+    if (ep?.legislation?.length) {
+      const file = new URL('mep-briefs.json', base);
+      const briefs = await readJSON(file, {});
+      const missing = ep.legislation.filter(law => law.versions.en && briefs[law.id]?.issued !== law.versions.en.issued);
+      const limit = Math.min(15, Math.floor(maxRequests / 5));
+      const startRequests = router.requests;
+      for (const law of missing.slice(0, limit)) {
+        if (router.requests - startRequests >= limit) break;
+        const before = router.requests;
+        try {
+          briefs[law.id] = await generateMEPBrief(law, router, model);
+          await atomicJSON(file, briefs);
+        } catch (error) {
+          if (error.code === 'AI_REQUEST_BUDGET_EXHAUSTED') throw error;
+          console.warn('EU overview deferred for ' + law.id + ': ' + error.message);
+          if (router.requests > before && error.code !== 'AI_OUTPUT_REJECTED') break;
+        }
+      }
+      euPending = missing.some(law => briefs[law.id]?.issued !== law.versions.en.issued);
+    }
     const vocabulary = insightTags(index).map(({ id, label }) => ({ id, label }));
     const allowed = new Set(vocabulary.map(tag => tag.id)), taxonomyHash = hash(vocabulary);
     const compatible = entry => entry?.taxonomyHash === taxonomyHash && entry.model === model && entry.promptVersion >= MIN_RECORD_PROMPT_VERSION;
@@ -420,7 +444,7 @@ export async function syncAI({ base = new URL('../data/', import.meta.url), apiK
     const done = ['votes', 'legislation'].reduce((n, kind) => n + Object.values(index.records[kind]).filter(compatible).length, 0);
     const total = parliament.votes.length + parliament.legislation.length;
     console.log('AI: ' + Object.keys(index.programmes).length + '/' + documents.length + ' programmes; ' + done + '/' + total + ' records; ' + router.requests + ' requests this run; ' + rejected + ' briefs rejected and left pending.');
-    return { pending: done < total || rejected > 0, requests: router.requests, ...(rejected ? { rejected } : {}) };
+    return { pending: euPending || done < total || rejected > 0, requests: router.requests, ...(rejected ? { rejected } : {}) };
   } catch (error) {
     if (error.code !== 'AI_REQUEST_BUDGET_EXHAUSTED') throw error;
     console.log('AI request budget reached; completed results retained. '+rejected+' briefs rejected and left pending. Rerun to continue.');

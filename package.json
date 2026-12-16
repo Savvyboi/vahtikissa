@@ -7,6 +7,7 @@
     "dev": "node server.mjs",
     "sync": "node scripts/sync-data.mjs",
     "sync:calendar": "node scripts/sync-home-calendar.mjs",
+    "sync:meps": "node scripts/sync-meps.mjs && node scripts/build-meps.mjs",
     "sync:civic": "node scripts/sync-civic-data.mjs",
     "sync:finance": "node scripts/sync-campaign-finance.mjs",
     "sync:political-ads": "node scripts/sync-political-ads.mjs",

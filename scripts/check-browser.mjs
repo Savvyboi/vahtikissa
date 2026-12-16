@@ -1,3 +1,4 @@
+import { checkMEPs } from './browser-mep-checks.mjs';
 import { openFilterPanels } from './browser-filter-checks.mjs';
 import { checkSimpleMode } from './browser-simple-checks.mjs';
 import assert from 'node:assert/strict';
@@ -30,6 +31,7 @@ try {
   await checkStartupRecovery(browser,url);
   await checkPageRegressions(browser,url);
   await checkProgrammeAndFinanceRecovery(browser,url);
+  await checkMEPs(browser,url);
   await checkSimpleMode(browser,url);
   await checkSeamlessNavigation(browser,url);
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
@@ -61,6 +63,10 @@ try {
     console.log(`${label}: ${violations.length} accessibility findings`);
   }
   for(const route of routes) {await navigate(route);await audit(`fi / desktop / ${route}`);}
+  for (const route of ['meps', 'meps/votes', 'meps/speeches', 'meps/legislation', 'meps/256810']) {
+    await navigate(route);
+    await audit('fi / desktop / ' + route);
+  }
   await navigate('budget/joulurahat');await audit('fi / desktop / joulurahat');
   await navigate('influence');
   for(const tab of ['interests','lobbying']) {await page.locator(`[data-influence-tab="${tab}"]`).click();await audit(`fi / influence / ${tab}`);}

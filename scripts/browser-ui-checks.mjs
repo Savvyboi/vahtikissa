@@ -53,7 +53,7 @@ export async function checkUI(page, navigate, data) {
       assert.ok(link && !/^javascript:/i.test(link));links++;
       if(!link.startsWith('#/'))continue;
       const [route,...parts]=link.slice(2).split('?')[0].split('/');
-      assert.ok([...routes.map(item=>item.split('/')[0]),'speeches','following','relationships'].includes(route),`Unknown route ${link}`);
+      assert.ok([...routes.map(item=>item.split('/')[0]),'speeches','following','meps','relationships'].includes(route),`Unknown route ${link}`);
       if(parts.length&&valid[route])assert.ok(valid[route].has(decodeURIComponent(parts.join('/'))),`Missing route target ${link}`);
     }
   }
@@ -95,7 +95,7 @@ export async function checkUI(page, navigate, data) {
 
 /** Exercise the grouped sidebar and drawer independently of collection/filter checks. */
 export async function checkPrimaryNavigation(page) {
-  const primaryRoutes=['overview','following','votes','sessions','legislation','stories','speeches','tools','games','members','parties','programmes','election2027','elections','campaign-finance','budget','influence','relationships'];
+  const primaryRoutes=['overview','following','meps','votes','sessions','legislation','stories','speeches','tools','games','members','parties','programmes','election2027','elections','campaign-finance','budget','influence','relationships'];
   const nav=page.locator('#main-navigation');
   const viewports=[{width:320,height:568},{width:375,height:667},{width:390,height:844},
     {width:844,height:390},{width:1024,height:768},{width:1180,height:820},
