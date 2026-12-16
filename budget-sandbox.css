@@ -40,8 +40,18 @@
 .sb-small summary { padding:.4rem 0; color:var(--blue); font-weight:650; }
 .sb-small button { text-align:left; font-size:.84rem; }
 .sb-map [data-tile] :is(span,strong) { padding:.1rem .3rem; }
+.sb-map [data-tile] span {
+  font-size:clamp(.75rem,11cqw,.86rem);
+  text-wrap:balance;
+  hyphens:auto;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  overflow:hidden;
+}
 .sb-map [data-tile] strong { font-size:clamp(.78rem,9cqw,1.08rem); }
 .sb-map [data-tile]:is(:focus-visible,:hover),.sb-income button:is(:hover,:focus-visible) { outline:3px solid #ffdc84; outline-offset:-4px; z-index:2; }
+@container (height < 88px) { .sb-map [data-tile] span { -webkit-line-clamp:2; } }
 @container (width < 90px) or (height < 72px) { .sb-map [data-tile] :is(span,strong) { display:none; } }
 .sb-editor,.sb-domain,.sb-receipt { padding:clamp(.85rem,2vw,1.5rem); background:var(--white); border:1px solid var(--line); border-radius:1rem; }
 .sb-editor { display:flex; flex-direction:column; justify-content:center; background:var(--light-blue); }
