@@ -23,7 +23,7 @@ try{
       const source=page.locator('.relationship-topic-chart [data-speech-sources]').first();
       assert.equal(await page.locator('.relationship-topic-chart > li').first().locator('[data-speech-sources]').count(),1,'Five sources use one compact action in the visible topic chart');
       assert.equal(await page.locator('.relationship-detail-table').evaluate(element=>element.open),false,'Advanced topic metrics stay folded initially');
-      assert.equal(await page.locator('.relationship-subnav a').count(),2,'Both relationship views remain available on mobile');
+      assert.equal(await page.locator('.relationship-subnav a').count(),3,'All three relationship views remain available on mobile');
       await source.scrollIntoViewIfNeeded();
       const box=await source.boundingBox();assert.ok(box.height>=44&&box.height<=48,'A compact source button retains a touch target');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Wide relationship tables scroll within the page');

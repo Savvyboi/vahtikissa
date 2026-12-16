@@ -123,3 +123,68 @@ dialog.relationship-evidence{width:min(1100px,calc(100% - 24px));max-width:calc(
   .relationship-keyword-rates .relationship-agreement-track { grid-area: 2 / 1 / 3 / -1; margin: 0; }
   .relationship-keyword-rate { grid-area: 1 / 2; }
 }
+
+/* Three compact entry views. The advanced tools retain their own styling. */
+.nd { --nd-border:color-mix(in srgb,var(--ink) 24%,var(--white)); color:var(--ink); }
+.nd :is(button,input,select) { max-width:100%; min-width:0; min-height:44px; padding:.55rem .85rem; border:1px solid var(--nd-border); border-radius:.6rem; color:var(--ink); background:var(--white); font:inherit; }
+.nd :is(button,summary) { cursor:pointer; font-weight:650; }
+.nd :is(button:hover,button:focus-visible) { border-color:currentColor; }
+.nd :is(a,button,summary,input,select):focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+.nd :is(h1,h2,h3,p) { overflow-wrap:anywhere; margin:.4rem 0 .8rem; }
+.nd h2 { font-size:clamp(1.25rem,3vw,1.8rem); }
+.nd h3 { font-size:1.04rem; }
+.nd .nd-modes { display:grid; grid-template-columns:repeat(3,1fr); gap:.3rem; padding:.3rem; margin-top:1.25rem; border-radius:.9rem; background:color-mix(in srgb,var(--ink) 8%,var(--white)); }
+.nd .nd-modes button { border-color:transparent; background:transparent; overflow-wrap:anywhere; }
+.nd .nd-tools { display:flex; flex-wrap:wrap; gap:.55rem; align-items:center; font-size:.92rem; }
+.nd .nd-tools:not(:empty) { margin-block:1rem; }
+.nd .nd-tools :is(input[type=search],select) { flex:1 1 16rem; }
+.nd .nd-tools label { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; max-width:100%; }
+.nd .nd-tools label select { flex:auto; }
+.nd .nd-stories button { border-radius:2rem; font-size:.83rem; }
+.nd button[aria-pressed=true] { background:var(--ink); color:var(--white); }
+.nd .nd-summary { font-variant-numeric:tabular-nums; margin:1rem 0; }
+.nd .nd-summary strong { font-size:1.35rem; letter-spacing:-.03em; }
+.nd-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:1rem; margin:1rem 0; }
+.nd-charts>section,.nd-flow,.nd-orbit { border:1px solid var(--nd-border); border-radius:1rem; padding:1rem; background:var(--white); }
+.nd-charts>section { --bar:#117c72; }
+.nd-charts>section:nth-child(2) { --bar:#5263b8; }
+.nd-charts>section:nth-child(3) { --bar:#b45d24; }
+.nd-charts>section:nth-child(4) { --bar:#96578b; }
+.nd-charts button { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.35rem; width:100%; margin:.4rem 0; text-align:left; font-size:.84rem; line-height:1.35; padding:.5rem .3rem .85rem; border-color:transparent; }
+.nd-charts button span { overflow-wrap:anywhere; font-weight:500; }
+.nd-charts button b,.nd-list b { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.nd-charts button i { position:absolute; bottom:.12rem; height:.38rem; border-radius:1rem; background:var(--bar); }
+.nd-charts button[aria-pressed=true] i { background:currentColor; }
+.nd-charts select { width:100%; margin-top:.5rem; }
+.nd-ranking { display:block; }
+.nd-flow { margin-bottom:1rem; }
+.nd-scroll { overflow:auto; max-width:100%; overscroll-behavior-inline:contain; }
+.nd canvas { display:block; width:100%; cursor:pointer; }
+.nd-flow canvas { min-width:780px; }
+.nd table { border-collapse:collapse; width:100%; font-size:.88rem; background:var(--white); }
+.nd caption { text-align:left; padding:.8rem 0; font-weight:700; font-size:1.1rem; }
+.nd th,.nd td { text-align:start; border-bottom:1px solid var(--nd-border); padding:.45rem; line-height:1.35; }
+.nd tr:nth-child(even) { background:color-mix(in srgb,var(--ink) 4%,var(--white)); }
+.nd td button { text-align:start; }
+.nd .nd-matrix :is(td,th) { text-align:center; padding:.18rem; }
+.nd .nd-matrix th { background:var(--white); position:sticky; left:0; z-index:1; }
+.nd .nd-matrix button { width:100%; white-space:nowrap; border-radius:.35rem; border:0; padding:.55rem; color:#102333; text-align:center; background:color-mix(in srgb,#60bea9 var(--level),#fff); }
+.nd .nd-matrix button:hover { box-shadow:inset 0 0 0 2px #102333; }
+.nd-orbit { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:1rem; align-items:center; }
+.nd-list { max-height:34rem; overflow:auto; }
+.nd .nd-list button,.nd dialog [data-content]>button,.nd-flow [data-key] button { display:flex; width:100%; justify-content:space-between; align-items:center; gap:.5rem; text-align:start; margin-bottom:.3rem; font-size:.9rem; overflow-wrap:anywhere; }
+.nd-list button:nth-child(even) { background:color-mix(in srgb,var(--ink) 5%,var(--white)); }
+.nd dialog { position:fixed; inset:0 0 0 auto; margin:0; width:min(30rem,100%); max-width:100%; height:100dvh; max-height:100dvh; padding:0 1.3rem 2rem; background:var(--white); color:var(--ink); border:0; overscroll-behavior:contain; overflow-wrap:anywhere; }
+.nd dialog::backdrop { background:#12233780; }
+.nd dialog form { position:sticky; top:0; background:var(--white); z-index:1; display:flex; align-items:center; justify-content:space-between; padding:.8rem 0; border-bottom:1px solid var(--nd-border); margin-bottom:1rem; }
+.nd dialog article { padding:1rem 0; border-bottom:1px solid var(--nd-border); }
+.nd dialog button { min-width:44px; }
+.nd .relationship-subnav { margin-top:2rem; }
+@media(max-width:850px) {
+  .nd-charts,.nd-orbit { grid-template-columns:minmax(0,1fr); }
+  .nd .nd-modes button { font-size:.85rem; padding:.45rem .22rem; }
+  .nd .nd-stories { flex-wrap:nowrap; overflow:auto; padding:.25rem; }
+  .nd .nd-stories button { flex-shrink:0; }
+  .nd-charts button { margin:0; }
+  .nd .nd-tools label { flex:1 1 auto; }
+}

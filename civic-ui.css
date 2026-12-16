@@ -1,0 +1,34 @@
+html:is([data-theme="light"],[data-theme="art"],[data-theme="brutalist"]) main:has(.civic-method-trigger) { --yes:#126242; --no:#a52a2a; --blank:#744900 }
+main:has(.civic-method-trigger) :is(tbody tr:nth-child(even):not(:hover),.ballot-list li:nth-child(even)) {
+  background-color:color-mix(in srgb,var(--ink) 4%,var(--white));
+}
+main:has(.civic-method-trigger) :is(select,input:not([type="range"],[type="checkbox"],[type="radio"])) { border-color:var(--muted) }
+main .civic-party {
+  display:inline-flex; vertical-align:middle; align-items:center; gap:.4em; width:max-content;
+  font-size:.8rem; font-weight:800; letter-spacing:.03em; line-height:1.55;
+  padding:.14em .52em; border:1px solid var(--line); border-radius:4px; background:var(--white); color:var(--ink);
+}
+.civic-party::before { content:""; width:.72em; height:.72em; border-radius:50%; background:var(--swatch); box-shadow:0 0 0 1px var(--muted) }
+main button.civic-method-trigger, main .civic-method-top button {
+  background:var(--white); border:1px solid var(--muted); color:var(--blue);
+  padding:.55rem .85rem; font-size:.9rem; font-weight:700; cursor:pointer; border-radius:var(--radius);
+}
+main button.civic-method-trigger { display:inline-flex; gap:.5em; align-items:center; justify-content:center; flex:none; max-width:100%; height:auto; white-space:normal }
+main button.civic-method-trigger:hover, main .civic-method-top button:hover { background:var(--light-blue) }
+main aside.civic-method {
+  box-sizing:border-box; position:fixed; inset:0 0 0 auto; margin:0; width:min(32rem,100%); height:100dvh;
+  overflow:auto; overscroll-behavior:contain; padding:0 clamp(1rem,4vw,2rem) 2rem;
+  background:var(--white); color:var(--ink); border:0; border-left:1px solid var(--line);
+  box-shadow:-8px 0 32px #0002; text-align:left; font-size:1rem; line-height:1.55; overflow-wrap:anywhere;
+}
+.civic-method::backdrop { background:#10182866 }
+.civic-method-top { display:flex; align-items:center; justify-content:space-between; gap:1rem; position:sticky; top:0; padding:1rem 0; background:var(--white); border-bottom:1px solid var(--line); z-index:1 }
+main .civic-method-top h2 { font-size:1.6rem; margin:0 }
+main .civic-method-top button { min-width:44px; font-size:1.5rem; line-height:1 }
+main .civic-method .civic-time { font-size:.85rem; color:var(--muted) }
+main .civic-method .civic-ai { background:var(--light-blue); color:var(--ink); padding:1rem }
+main .civic-method a, main .civic-source a { color:var(--blue); text-decoration:underline; text-underline-offset:.2em }
+main details.civic-source { margin:.6rem 0 0; border:none; padding:0; font-size:.9rem; color:var(--ink); overflow-wrap:anywhere }
+main .civic-source > summary { display:list-item; width:fit-content; cursor:pointer; font-weight:700; padding:.45rem .8rem; color:var(--blue); background:var(--light-blue); border-radius:1.4rem }
+main .civic-source > div { margin-block:.6rem }
+@media(max-width:850px) { main .page-head:has(.civic-method-trigger) { flex-wrap:wrap; gap:.75rem } }

@@ -2,12 +2,7 @@ import { fetchJSONWithTimeout, filterItems, localizedSearchFields, parliamentMat
 import { helsinkiDay } from './helsinki-day.js';
 export { helsinkiDay } from './helsinki-day.js';
 
-// One published final passage vote per proposal, across several policy areas.
-export const quizVoteIds = Object.freeze([
-  '2025-50-3', '2025-70-1', '2025-92-2', '2025-118-2',
-  '2025-130-48', '2025-130-60', '2026-52-7', '2026-63-4',
-  '2026-69-18', '2026-71-34', '2026-94-4', '2026-102-2'
-]);
+export { quizVoteIds } from './vote-match-questions.js';
 
 const choices = ['yes', 'no', 'abstain', 'absent', 'other'];
 const binary = choice => choice === 'yes' || choice === 'no';
@@ -18,21 +13,33 @@ export async function parliamentResource(data, name, fetchJSON = fetchJSONWithTi
   return resource;
 }
 
-export function scoreVoteMatch(answers, ballotsByVote, members) {
-  const recordedMembers = new Set(members.map(member => String(member.id)));
+const point = { no: 0, neutral: 0.5, yes: 1 };
+
+export function voteValue(choice, neutralAbsences = false) {
+  if (binary(choice) || choice === 'neutral') return point[choice];
+  return neutralAbsences && ['absent', 'abstain'].includes(choice) ? 0.5 : null;
+}
+
+export function scoreVoteMatch(answers, ballotsByVote, members, { stars = {}, neutralAbsences = false } = {}) {
+  const recordedMembers = new Map(members.map(member => [String(member.id), member]));
   const mpScores = new Map(), partyScores = new Map();
-  const scores = (map, id, actual, voteId, answer) => {
-    if (!map.has(id)) map.set(id, { id, matches: 0, compared: 0, positions: {} });
+  const scores = (map, id, actual, voteId, answer, group = '') => {
+    if (!map.has(id)) map.set(id, { id, matches: 0, compared: 0, positions: {}, groups: {}, earned: 0, weight: 0 });
     const row = map.get(id);
     row.positions[voteId] = actual;
-    if (binary(actual)) {
-      row.compared++;
-      if (answer === actual) row.matches++;
-    }
+    if (group) row.groups[voteId] = group;
+    const value = voteValue(actual, neutralAbsences);
+    if (value === null) return;
+    row.compared++;
+    if (answer === actual) row.matches++;
+    const weight = stars[voteId] ? 2 : 1;
+    row.weight += weight;
+    row.earned += weight * (1 - Math.abs(point[answer] - value));
   };
   let answered = 0;
+  const splits = {};
   for (const [voteId, answer] of Object.entries(answers)) {
-    if (!binary(answer)) continue;
+    if (voteValue(answer) === null) continue;
     const ballots = ballotsByVote[voteId];
     if (!Array.isArray(ballots) || !ballots.length) throw new Error('Missing roll call for ' + voteId);
     answered++;
@@ -41,19 +48,26 @@ export function scoreVoteMatch(answers, ballotsByVote, members) {
       const id = String(mpId);
       if (seen.has(id)) throw new Error('Duplicate ballot for ' + voteId);
       seen.add(id);
-      if (recordedMembers.has(id)) scores(mpScores, id, choice, voteId, answer);
+      if (recordedMembers.has(id)) scores(mpScores, id, choice, voteId, answer, party);
       if (!party || !binary(choice)) continue;
       if (!parties.has(party)) parties.set(party, { yes: 0, no: 0 });
       parties.get(party)[choice]++;
     }
+    splits[voteId] = Object.fromEntries(parties);
     for (const [party, { yes, no }] of parties) {
       scores(partyScores, party, yes === no ? 'tie' : yes > no ? 'yes' : 'no', voteId, answer);
     }
   }
   const minimum = Math.max(3, Math.ceil(answered / 2));
+  // Retain every MP for the map. Only comparable records qualify for a ranking.
+  for (const [id, member] of recordedMembers) {
+    if (!mpScores.has(id)) mpScores.set(id, { id, compared: 0, positions: {}, groups: {} });
+    mpScores.get(id).party = member.party;
+  }
   const finish = map => [...map.values()].filter(row => row.compared >= minimum)
-    .sort((a, b) => b.matches * a.compared - a.matches * b.compared || b.compared - a.compared || a.id.localeCompare(b.id));
-  return { answered, minimum, members: finish(mpScores), parties: finish(partyScores) };
+    .sort((a, b) => b.earned * a.weight - a.earned * b.weight || b.compared - a.compared || a.id.localeCompare(b.id));
+  return { answered, minimum, members: finish(mpScores), parties: finish(partyScores), splits,
+    allMembers: [...mpScores.values()], allParties: [...partyScores.values()] };
 }
 
 const text = (value, key, lang) => (lang === 'sv' ? value[key + 'Sv'] : '') || value[key] || '';

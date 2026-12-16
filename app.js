@@ -32,7 +32,7 @@ function loadViewModule(route, view) {
   if (route.page === 'games') return import('./games-app.js').then(app => app.loadGame(route.id));
   if (route.page === 'tools') {
     if (participationPages.has(route.id)) return import('./participation-tools-app.js');
-    if (route.id === 'promise-indices') return import('./promise-indices-app.js');
+    if (route.id === 'promise-index') return import('./promise-indices-app.js');
     if (route.id === 'budget-game') return import('./budget-game-app.js');
     return import('./civic-tools-app.js');
   }
@@ -193,14 +193,14 @@ function updateRouteContext(route,{announce=true}={}){
     window.scrollTo({left:position.x,top:position.y,behavior:'instant'});
   }
   const toolEntry = {
-    budget: ['budget-game', ui('Kokeile budjettipeliä', 'Prova budgetspelet', 'Try the budget game')],
+    budget: ['budget-game', ui('Avaa budjettikokeilu', 'Öppna budgetlaboratoriet', 'Open the budget sandbox')],
     votes: ['vote-match', ui('Vertaa omia ääniäsi', 'Jämför dina röster', 'Compare your votes')],
-    programmes: ['promise-indices', ui('Lupaukset ja äänestykset', 'Löften och omröstningar', 'Promises and votes')]
+    programmes: ['promise-index', ui('Lupausindeksi', 'Löftesindex', 'Promise index')]
   }[route.page];
   if (Array.isArray(toolEntry) && !route.id && !root.querySelector('.load-error,.civic-tool-entry')) {
     const position = currentScrollPosition();
     const challenge = route.page === 'budget'
-      ? ` <a href="#/games/budget-challenge">${ui('Ratkaise budjettitehtävä', 'Spela budgetutmaningen', 'Play the budget challenge')} →</a>` : '';
+      ? ` <a href="#/games/budget-challenge">${ui('Pelaa budjettihaastetta', 'Spela budgetutmaningen', 'Play the budget challenge')} →</a>` : '';
     root.querySelector('.page-head,.easy-hero')?.insertAdjacentHTML('afterend',
       `<p class="civic-tool-entry"><a href="#/tools/${toolEntry[0]}">${toolEntry[1]} →</a>${challenge}</p>`);
     window.scrollTo({ left: position.x, top: position.y, behavior: 'instant' });
@@ -597,6 +597,8 @@ function loadOverviewCalendar(anchor, snapshot, current) {
   }, 300);
 }
 function render(position){
+  const canonical = location.hash.replace(/^#\/?tools\/promise-indices?\/?(?=\?|$)/u, '#/tools/promise-index');
+  if (canonical !== location.hash) history.replaceState(history.state, '', canonical);
   const r=routeFromHash(location.hash);
   primaryNavigation.select(navigationPage(r));
   readingView=readingMode(location.search,readingView);
@@ -638,7 +640,7 @@ function render(position){
   if (r.page === 'games') {
     if (!gameDrafts.has(r.id)) gameDrafts.set(r.id, {});
     await viewModule.mountGames(root, {
-      page: r.id, lang, current, draft: gameDrafts.get(r.id), retry: () => render(currentScrollPosition())
+      page: r.id, lang, current, loader: parliamentLoader, draft: gameDrafts.get(r.id), retry: () => render(currentScrollPosition())
     });
     if (current()) {
       if (r.id) root.querySelector('.page')?.insertAdjacentHTML('afterbegin',

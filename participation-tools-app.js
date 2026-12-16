@@ -1,10 +1,10 @@
-import { choiceLabel, escapeHTML as e, formatDate, voteAlternatives } from './app-utils.js';
+import { choiceLabel, escapeHTML as e, formatDate } from './app-utils.js';
 import { bindExportButtons, downloadRows, exportButtons } from './data-tools.js';
 import { createParliamentLoader } from './parliament-data.js';
 import { defineColumn, toolCopy } from './participation-tools-copy.js';
 import {
   catalogueColumns, catalogueJoins, catalogueRows, helsinkiDay, parliamentResource,
-  quizVoteIds, reportSpeeches, reportVotes, scoreVoteMatch
+  reportSpeeches, reportVotes
 } from './participation-tools-data.js';
 
 const pageCopy = {
@@ -25,7 +25,6 @@ const sourceHref = 'https://www.eduskunta.fi/fi/avoin-data';
 const validSource = /^https:\/\/(?:[a-z0-9-]+\.)*eduskunta\.fi\//iu;
 const pageHref = (page, id) => `#/${page}/${encodeURIComponent(id)}`;
 const displayName = member => member ? [member.firstName, member.lastName].filter(Boolean).join(' ') : '';
-const localField = (record, key, lang) => (lang === 'sv' ? record[key + 'Sv'] : '') || record[key] || '';
 const upperChoice = (choice, lang) => choiceLabel(choice, lang).toLocaleUpperCase(lang);
 function externalLink(url, label) {
   return validSource.test(typeof url === 'string' ? url : '')
@@ -40,153 +39,6 @@ function yesNoPill(choice, lang, t) {
   if ([undefined, null, ''].includes(choice)) return e(t('missing'));
   if (choice === 'tie') return e(t('tie'));
   return `<span class="pill choice-${e(choice)}">${e(upperChoice(choice, lang))}</span>`;
-}
-
-function matchRow(row, kind, context, selectedQuestions, answers) {
-  const { members, lang, t } = context;
-  const name = kind === 'members' ? displayName(members.get(row.id)) || row.id : row.id.toUpperCase();
-  const percentage = new Intl.NumberFormat(lang, { style: 'percent' }).format(row.matches / row.compared);
-  return `<li class="participation-result"><div class="participation-result-head">
-    <a href="${pageHref(kind, row.id)}">${e(name)}</a>
-    <strong>${e(percentage)}</strong>
-    <span>${row.matches}/${row.compared} ${e(t('matched'))}</span>
-  </div><details><summary>${e(t('details'))}</summary>
-    <ul class="participation-evidence">${selectedQuestions.map(vote => `<li>
-      <a href="${pageHref('votes', vote.id)}">${e(localField(vote, 'title', lang) || vote.id)}</a>
-      <dl><div><dt>${e(t('yourChoice'))}</dt><dd>${yesNoPill(answers[vote.id], lang, t)}</dd></div>
-      <div><dt>${e(t('recordedChoice'))}</dt><dd>${yesNoPill(row.positions[vote.id], lang, t)}</dd></div></dl>
-    </li>`).join('')}</ul></details></li>`;
-}
-
-function renderMatches(root, scores, context, questions, answers, focus = true) {
-  const { t } = context;
-  root.innerHTML = `<h2 tabindex="-1">${e(t('matchResults'))}</h2>
-    <p>${scores.answered} ${e(t('answers'))} · ${e(t('minimum'))} ${scores.minimum}</p>
-    <div class="participation-match-grid">
-      <section><h3>${e(t('members'))}</h3><div data-match-members></div></section>
-      <section><h3>${e(t('party'))}</h3><div data-match-parties></div></section>
-    </div>`;
-  const selectedQuestions = questions.filter(vote => ['yes', 'no'].includes(answers[vote.id]));
-  for (const [kind, rows, out] of [
-    ['members', scores.members, root.querySelector('[data-match-members]')],
-    ['parties', scores.parties, root.querySelector('[data-match-parties]')]
-  ]) {
-    if (!rows.length) {
-      out.textContent = t('noMatches');
-      continue;
-    }
-    const makeRows = items => `<ul class="participation-results">${items.map(row => matchRow(row, kind, context, selectedQuestions, answers)).join('')}</ul>`;
-    const limit = 10;
-    out.innerHTML = makeRows(rows.slice(0, limit));
-    if (rows.length > limit) {
-      const details = document.createElement('details');
-      details.innerHTML = `<summary>${e(t('allResults'))} (${rows.length - limit})</summary>`;
-      details.addEventListener('toggle', () => details.insertAdjacentHTML('beforeend', makeRows(rows.slice(limit))), { once: true });
-      out.append(details);
-    }
-  }
-  if (focus) root.querySelector('h2').focus();
-}
-
-function mountQuiz(root, context) {
-  const { t, lang, data, loader, current, draft } = context;
-  const byId = new Map(data.votes.map(vote => [vote.id, vote]));
-  const questions = quizVoteIds.flatMap(id => byId.has(id) ? [byId.get(id)] : []);
-  if (questions.length < 3) {
-    root.textContent = t('quizUnavailable');
-    return;
-  }
-  root.innerHTML = `<p class="sub">${e(t('quizPrivacy'))}</p>
-    <div data-quiz-question></div>
-    <div class="participation-actions">
-      <button type="button" class="participation-primary" data-quiz-score>${e(t('compare'))}</button>
-      <button type="button" data-quiz-reset>${e(t('reset'))}</button>
-    </div>
-    <p data-quiz-status role="status"></p><section data-quiz-results></section>
-    <details class="participation-method"><summary>${e(t('procedure'))}</summary>
-      <p>${e(t('quizRule'))}</p><p>${e(t('quizScoring'))}</p>${snapshotNote(data, t, lang)}
-    </details>`;
-  const panel = root.querySelector('[data-quiz-question]');
-  const score = root.querySelector('[data-quiz-score]');
-  const status = root.querySelector('[data-quiz-status]');
-  const results = root.querySelector('[data-quiz-results]');
-  let step = Math.min(draft.step || 0, questions.length - 1), attempt = 0;
-  let answers = draft.answers ??= {};
-  const isAnswered = choice => choice === 'yes' || choice === 'no';
-  const render = (focus = false) => {
-    const vote = questions[step], selected = answers[vote.id];
-    const sourceLang = lang === 'sv' && vote.questionSv ? 'sv' : 'fi';
-    const question = localField(vote, 'question', lang);
-    const textAlternatives = voteAlternatives(question, sourceLang);
-    score.disabled = Object.values(answers).filter(isAnswered).length < 3;
-    panel.innerHTML = `<article class="participation-question">
-      <p class="sub"><span data-quiz-progress>${step + 1} / ${questions.length}</span> · ${e(formatDate(vote.date, lang))}</p>
-      <h2 tabindex="-1">${e(localField(vote, 'title', lang) || vote.id)}</h2>
-      <dl class="participation-vote-wording"><dt>${e(t('officialQuestion'))}</dt><dd lang="${sourceLang}">${e(question)}</dd></dl>
-      <fieldset><legend>${e(t('yourChoice'))}</legend>
-        <div class="participation-choices">${['yes', 'no', 'skip'].map(choice => `<label class="participation-choice">
-          <input type="radio" name="vote-match-answer" value="${choice}" ${selected === choice ? 'checked' : ''}>
-          <span><strong>${e(choice === 'skip' ? t('skip') : upperChoice(choice, lang))}</strong>
-          ${textAlternatives[choice] ? `<small lang="${sourceLang}">${e(textAlternatives[choice])}</small>` : ''}</span>
-        </label>`).join('')}</div>
-      </fieldset>
-      <div class="participation-question-footer">
-        <div class="participation-actions">
-          <button type="button" data-quiz-prev ${step === 0 ? 'disabled' : ''}>${e(t('previous'))}</button>
-          <button type="button" data-quiz-next ${step >= questions.length - 1 ? 'disabled' : ''}>${e(t('next'))}</button>
-        </div>
-        ${externalLink(vote.documentUrl || vote.resultUrl, vote.document || t('sourceRecord'))}
-      </div>
-    </article>`;
-    panel.querySelector('[data-quiz-prev]').onclick = () => { draft.step = --step; render(true); };
-    panel.querySelector('[data-quiz-next]').onclick = () => { draft.step = ++step; render(true); };
-    panel.querySelectorAll('input').forEach(input => input.onchange = () => {
-      answers[vote.id] = input.value;
-      draft.scores = null;
-      attempt++;
-      results.replaceChildren();
-      const answered = Object.values(answers).filter(isAnswered).length;
-      status.textContent = `${answered} / ${questions.length} ${t('answers')}`;
-      score.disabled = answered < 3;
-    });
-    if (focus) panel.querySelector('h2').focus();
-  };
-  root.querySelector('[data-quiz-reset]').onclick = () => {
-    draft.step = step = 0;
-    draft.answers = answers = {};
-    draft.scores = null;
-    attempt++;
-    status.textContent = '';
-    results.replaceChildren();
-    render(true);
-  };
-  score.onclick = async () => {
-    const run = ++attempt, chosen = { ...answers };
-    const answered = questions.filter(vote => isAnswered(chosen[vote.id]));
-    if (answered.length < 3) return;
-    results.replaceChildren();
-    score.disabled = true;
-    status.textContent = t('loading');
-    try {
-      const entries = await Promise.all(answered.map(async vote => {
-        const { ballots } = await loader.loadRoute({ page: 'votes', id: vote.id }, 'full');
-        if (ballots.some(ballot => ballot.voteId !== vote.id)) throw new Error('Unrelated ballot record');
-        return [vote.id, ballots];
-      }));
-      if (!current() || run !== attempt) return;
-      const scores = scoreVoteMatch(chosen, Object.fromEntries(entries), data.members);
-      draft.scores = scores;
-      status.textContent = '';
-      renderMatches(results, scores, context, questions, chosen);
-    } catch (error) {
-      console.error(error);
-      if (current() && run === attempt) status.textContent = t('error');
-    } finally {
-      if (current() && run === attempt) score.disabled = false;
-    }
-  };
-  render();
-  if (draft.scores) renderMatches(results, draft.scores, context, questions, answers, false);
 }
 
 function reportDetail(row, t, lang) {
@@ -382,7 +234,10 @@ export async function mountParticipationTools(root, { page, lang, data, current 
   </div>`;
   const panel = root.querySelector('[data-participation-tool]');
   const context = { t, lang, data, current, loader, draft, members: new Map(data.members.map(member => [String(member.id), member])) };
-  if (page === 'vote-match') mountQuiz(panel, context);
+  if (page === 'vote-match') {
+    const { mountQuiz } = await import('./vote-match.js');
+    if (current()) await mountQuiz(panel, context);
+  }
   else if (page === 'reports') mountReports(panel, context);
   else mountDownloads(panel, context);
 }

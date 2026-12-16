@@ -28,7 +28,7 @@ try {
   };
   const themeSelect=page.locator('.theme-select');
   const activeTheme=()=>page.locator('html').getAttribute('data-theme');
-  const recentTools=['tools','tools/vote-match','tools/reports','tools/downloads','tools/promise-indices','tools/budget-game'];
+  const recentTools=['tools','tools/vote-match','tools/reports','tools/downloads','tools/promise-index','tools/budget-game'];
   await page.emulateMedia({colorScheme:'dark'});
   const appURL=target=>target.pathname==='/app.js';
   const blockApp=route=>route.abort();

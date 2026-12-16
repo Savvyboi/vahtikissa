@@ -1,7 +1,9 @@
 import { escapeHTML as escape, fetchJSONWithTimeout, localized } from './app-utils.js';
 import { buildPromiseIndices, reviewedVoteIds } from './promise-indices.js';
+import { methodology, sourceChip } from './civic-ui.js';
+import { decisionsFor, pledges } from './pledge-data.js';
+import { mountTracker, pledgeRows } from './pledge-tracker.js';
 
-const partyLabel = { kok: { fi: 'Kokoomus', sv: 'Samlingspartiet', en: 'National Coalition Party' }, ps: { fi: 'Perussuomalaiset', sv: 'Sannfinländarna', en: 'Finns Party' }, rkp: { fi: 'RKP', sv: 'SFP', en: 'Swedish People’s Party' }, kd: { fi: 'Kristillisdemokraatit', sv: 'Kristdemokraterna', en: 'Christian Democrats' } };
 const href = (page, id) => '#/' + page + '/' + encodeURIComponent(id);
 
 function source(url, label) {
@@ -14,9 +16,9 @@ export async function mountPromiseIndices(root, { lang = 'fi', data, current = (
   const text = value => escape(localized(value, lang));
   const percent = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 1 });
   const strings = {
-    title: L('Lupaukset ja äänestykset', 'Löften och omröstningar', 'Promises and votes'),
-    intro: L('Tarkista, miten vuoden 2023 vaalikonevastaukset, kansanedustajien äänet ja hallituspuolueiden ohjelmalupaukset liittyvät toisiinsa.', 'Jämför svar i valkompassen 2023, riksdagsledamöternas röster och regeringspartiernas vallöften.', 'Compare 2023 election questionnaire answers, parliamentary votes and governing parties’ campaign commitments.'),
-    scope: L('Rajattu otos. Jokainen yhteys on tarkistettu erikseen ja perusteltu lähteillä.', 'Begränsat urval. Varje koppling har granskats separat och motiveras med källor.', 'Limited sample. Each match was reviewed individually and is explained with sources.'),
+    title: L('Lupausindeksi', 'Löftesindex', 'Promise index'),
+    intro: L('Miten vuoden 2023 vaalilupaukset näkyvät laeissa ja äänestyksissä?', 'Vad blev det av vallöftena 2023 i lagar och omröstningar?', 'How did the 2023 campaign promises translate into laws and votes?'),
+    scope: L('Rajattu otos vuoden 2023 vaaliohjelmista ja kampanja-aineistosta. Tulokset koskevat vain alla olevia lupauksia.', 'Begränsat urval av valprogram och kampanjmaterial 2023. Resultaten gäller endast löftena nedan.', 'A limited sample of 2023 manifestos and campaign material. Results cover only the pledges below.'),
     loading: L('Vertailevia tietoja ladataan…', 'Jämförelsedata laddas…', 'Loading comparison data…'),
     method: L('Miten indeksit lasketaan?', 'Hur beräknas indexen?', 'How are the indices calculated?'),
     promise: L('Lupausindeksi', 'Löftesindex', 'Promise index'),
@@ -62,21 +64,31 @@ export async function mountPromiseIndices(root, { lang = 'fi', data, current = (
     <dt>${strings.partySection}</dt><dd>${L('Vaaliohjelman kohta, hallitusohjelman vastaava kirjaus ja toteutumisnäyttö esitetään rinnakkain. Luokitukset koskevat valittuja toimia. Voimassa oleva laki on näyttöä säädöksestä. Sen vaikutukset tarvitsevat erillistä näyttöä.', 'Vallöfte, förankring i regeringsprogrammet och belägg för genomförande visas sida vid sida. Klassificeringen gäller de valda åtgärderna. En lag i kraft belägger lagstiftningen. Dess effekter kräver egna belägg.', 'Campaign commitments, corresponding programme entries and delivery evidence appear side by side. Classifications apply to the selected actions. A law in force establishes enactment. Its real-world effects require separate evidence.')}</dd></dl>
     <p>${L('Vastaukset ovat Ylen vuoden 2023 vaalikoneen julkisilta ehdokassivuilta. Vaalipiiri, ehdokasnumero ja nimi yhdistettiin vaalitulokseen. Nimi yhdistettiin eduskunnan henkilötunnisteeseen vain yksiselitteisellä osumalla.', 'Svaren hämtades från Yles publika kandidatsidor för valkompassen 2023. Valkrets, kandidatnummer och namn länkades till valresultatet. Endast entydiga namnträffar länkades till riksdagens person-ID.', 'The answers come from the public candidate records in Yle’s 2023 election questionnaire. Constituency, candidate number and name were matched to the election result. Only unambiguous name matches were linked to Parliament’s member IDs.')} ${source('https://vaalit.yle.fi/tulospalvelu/', L('Ylen vaaliarkisto', 'Yles valarkiv', 'Yle election archive'))}</p></details>`;
 
+  const formula = L(
+    'Toteutusaste = kokonaan toteutuneet / arvioitavissa olevat hallituspuolueiden lupaukset. Osittainen toteutus ei ole täysi toteutus. Etenevä tarkoittaa käsittelyssä olevaa hanketta, viivästynyt aikataulusta jäänyttä hanketta. Rikottu tarkoittaa vastakkaista päätöstä tai äänestystä. Epäselvät tapaukset rajataan pois.',
+    'Genomförande = helt uppfyllda löften / bedömbara regeringslöften. Delvis uppfyllda räknas inte som hela. Pågår betyder aktiv behandling, försenat betyder efter tidplanen. Brutet betyder ett motsatt beslut eller en motsatt röst. Oklara fall utesluts.',
+    'Enactment = fully delivered pledges / assessable coalition pledges. Compromises are partial. In progress means active consideration, off track means delayed, and broken means a contrary decision or vote. Unverifiable cases are excluded.');
+  const votingRule = L(
+    'Äänestysosuus = linjassa olevat / vertailukelpoiset lupaukset. Jaa- tai ei-enemmistö lasketaan äänestyshetken ryhmästä. Kaikkien liitettyjen päätösten on vastattava lupausta. Yksi vastakkainen enemmistö riittää ristiriitaan. Muuten tasapeli tai puuttuva tieto estää vertailun. Tyhjät ja poissaolot eivät vaikuta.',
+    'Röstsamstämmighet = löften i linje / jämförbara löften. Gruppens ja- eller nej-majoritet vid omröstningen måste följa löftet i alla kopplade beslut. En enda motsatt majoritet ger en avvikelse. Annars utesluts lika röstetal och saknade uppgifter. Blanka och frånvaro räknas inte.',
+    'Voting alignment = aligned pledges / comparable pledges. Each linked decision needs a yes or no majority in the group at the time of the vote. One contrary majority counts as a contradiction. Otherwise ties or missing records exclude the pledge. Absences and abstentions are ignored.');
   root.innerHTML = `<div class="page promise-page">
-    <header class="page-head"><div><h1>${strings.title}</h1><p class="lead">${strings.intro}</p></div></header>
-    <p class="promise-scope">${strings.scope}</p>${method}
+    <header class="page-head"><div><h1>${strings.title}</h1><p class="lead">${strings.intro}</p></div>
+      ${methodology(lang, `<p>${formula}</p><p>${votingRule}</p>${method}`, data.metadata.generatedAt, true)}</header>
+    <p class="promise-scope">${strings.scope}</p>
     <div data-promise-content aria-busy="true"><p role="status">${strings.loading}</p></div>
   </div>`;
   const content = root.querySelector('[data-promise-content]');
   const retryComparison = retry || (() => mountPromiseIndices(root, { lang, data, current, loadVoteDetail, draft }));
   const retryLabel = L('Yritä uudelleen', 'Försök igen', 'Try again');
   try {
-    const [evidence, answers] = await Promise.all([
-      fetchJSONWithTimeout('./data/promise-evidence.json'), fetchJSONWithTimeout('./data/promise-answers.json')
+    const [evidence, answers, budget] = await Promise.all([
+      fetchJSONWithTimeout('./data/promise-evidence.json'), fetchJSONWithTimeout('./data/promise-answers.json'),
+      fetchJSONWithTimeout('./data/budget.json').catch(() => null)
     ]);
     if (!current()) return;
     if (evidence.schemaVersion !== 1 || answers.schemaVersion !== 1) throw new Error('Unsupported evidence version');
-    const voteIds = reviewedVoteIds(evidence);
+    const voteIds = [...new Set([...reviewedVoteIds(evidence), ...pledges.flatMap(decisionsFor).map(d => d.voteId).filter(Boolean)])];
     const voteSet = new Set(data.votes.map(vote => vote.id));
     const results = await Promise.allSettled(voteIds.filter(id => voteSet.has(id)).map(async id => {
       const { ballots } = await loadVoteDetail(id);
@@ -97,25 +109,24 @@ export async function mountPromiseIndices(root, { lang = 'fi', data, current = (
       `${answerCount}/${answers.elected} ledamöter valda 2023 har minst ett svar i urvalet.`,
       `${answerCount}/${answers.elected} MPs elected in 2023 have at least one answer in this sample.`
     );
-    const incomplete = ballots.size !== voteIds.length;
+    const incomplete = ballots.size !== voteIds.length || !budget;
     content.innerHTML = `
+      ${incomplete ? `<p role="status">${L('Osa lähdeaineistosta puuttuu. Puuttuvat tiedot on jätetty vertailun ulkopuolelle.', 'Delar av källmaterialet saknas och har utelämnats.', 'Some sources are unavailable. Missing evidence is excluded.')}</p>
+        <button type="button" class="button" data-promise-retry>${retryLabel}</button>` : ''}
+      <div class="pledge-tracker"></div>
       <section class="promise-section" aria-labelledby="promise-members-title">
         <h2 id="promise-members-title">${strings.memberSection}</h2><p>${escape(coverage)} ${source(answers.licenceSource, answers.attribution + ' · ' + answers.licence)}</p>
-        ${incomplete ? `<p role="status">${L('Osa äänestyksistä puuttuu tämänhetkisestä aineistosta.', 'Vissa omröstningar saknas i det aktuella materialet.', 'Some vote records are unavailable in the current snapshot.')}</p>
-          <button type="button" class="button" data-promise-retry>${retryLabel}</button>` : ''}
         <label class="promise-picker"><span>${strings.member}</span><select data-promise-member>${memberOptions}</select></label>
         <div data-promise-result aria-live="polite"></div>
-      </section>
-      <section class="promise-section" aria-labelledby="promise-parties-title">
-        <h2 id="promise-parties-title">${strings.partySection}</h2>
-        <p>${L('Valitut esimerkit vuoden 2023 vaaliohjelmista ja Orpon hallituksen ohjelmasta.', 'Valda exempel ur valprogrammen 2023 och Orpos regeringsprogram.', 'Selected examples from 2023 campaign platforms and the Orpo government programme.')}</p>
-        <div class="promise-party-list">${evidence.partyPromises.map(item => renderParty(item, evidence, strings, text, voteSet)).join('')}</div>
       </section>`;
+    mountTracker(content.querySelector('.pledge-tracker'), {
+      rows: pledgeRows(evidence, data.votes, ballots), lang, L, strings, budget, evidence, draft
+    });
     const picker = content.querySelector('[data-promise-member]');
     const result = content.querySelector('[data-promise-result]');
     const draw = () => {
       const row = rows.find(item => String(item.member.id) === picker.value);
-      result.innerHTML = row ? renderMember(row, { L, strings, text, percent, choices, answers, memberName }) : '';
+      result.innerHTML = row ? renderMember(row, { lang, L, strings, text, percent, choices, answers, memberName }) : '';
     };
     const requested = new URLSearchParams(location.hash.split('?')[1]).get('mp');
     const initial = rows.find(row => String(row.member.id) === (draft.member || requested)) || rows.find(row => row.promise.compared && row.consistency.compared);
@@ -132,19 +143,7 @@ export async function mountPromiseIndices(root, { lang = 'fi', data, current = (
   }
 }
 
-function renderParty(item, evidence, strings, text, voteSet) {
-  const status = value => strings[value] || strings.unverified;
-  const { campaign, programme, delivery } = item;
-  const deliveryVote = voteSet.has(delivery.voteId) ? ` <a href="${href('votes', delivery.voteId)}">${strings.vote}</a>` : '';
-  return `<article class="promise-card"><div class="promise-party-label">${text(partyLabel[item.party] || item.party)}</div><h3>${text(item.title)}</h3>
-    <dl class="promise-columns">
-      <div><dt>${strings.campaign}</dt><dd>${text(campaign.text)}<div>${source(campaign.url, strings.original)}</div></dd></div>
-      <div><dt>${strings.programme} · ${status(programme.status)}</dt><dd>${text(programme.text)}<div>${source(programme.url || evidence.governmentUrl, strings.original)}</div></dd></div>
-      <div><dt>${strings.delivery} · ${status(delivery.status)}</dt><dd>${text(delivery.text)}<div>${source(delivery.url, strings.original)}${deliveryVote}</div></dd></div>
-    </dl></article>`;
-}
-
-function renderMember(row, { L, strings, text, percent, choices, answers, memberName }) {
+function renderMember(row, { lang, L, strings, text, percent, choices, answers, memberName }) {
   const { member, candidate, comparisons, pairs, promise, consistency } = row;
   const showMetric = (title, metric) => `<div class="promise-metric"><h3>${title}</h3>
     <strong>${metric.score === null ? '—' : percent.format(metric.score)}</strong>
@@ -162,10 +161,10 @@ function renderMember(row, { L, strings, text, percent, choices, answers, member
       return `<li><strong>${text(question?.text || strings.missing)}</strong>
         <p>${strings.answer} · ${choices[answer] || strings.missing}<br>
         ${strings.actual} · ${choice(actual)}${expected ? ` · ${L('Vertailusuunta', 'Förväntad röst', 'Expected vote')} ${choice(expected)}` : ''}</p>
-        <p>${text(item.reason)}</p><p><strong>${scoreText(match, excluded)}</strong> · ${voteLink(vote, item)} · ${source(item.source, strings.original)}</p></li>`;
+        <p>${text(item.reason)}</p><strong>${scoreText(match, excluded)}</strong>${sourceChip(lang, voteLink(vote, item) + ' · ' + source(item.source, strings.original))}</li>`;
     }).join('')}</ul>
     <h3>${L('Johdonmukaisuusvertailun perusteet', 'Underlag för konsekvensjämförelsen', 'Evidence for the consistency comparison')}</h3>
     <ul class="promise-evidence-list">${pairs.map(({ pair, decisions, match }) => `<li><strong>${text(pair.name)}</strong>
-      <p>${text(pair.reason)}</p><ul>${decisions.map(({ item, vote, actual }) => `<li>${voteLink(vote, item)} · ${choice(actual)} · ${source(item.source, strings.original)}</li>`).join('')}</ul>
+      <p>${text(pair.reason)}</p><ul>${decisions.map(({ item, vote, actual }) => `<li>${escape(vote?.date?.slice(0,10) || '')} · ${choice(actual)}${sourceChip(lang, voteLink(vote, item) + ' · ' + source(item.source, strings.original))}</li>`).join('')}</ul>
       <p><strong>${scoreText(match, strings.excluded)}</strong></p></li>`).join('')}</ul></div>`;
 }

@@ -15,6 +15,7 @@
     "sync:portraits": "node scripts/sync-member-portraits.mjs",
     "build:speech-analytics": "node scripts/build-speech-analytics.mjs",
     "test": "node --test tests/*.test.mjs",
+    "test:civic-upgrade": "node scripts/check-civic-upgrade.mjs && node scripts/check-network-dashboard.mjs",
     "test:browser": "node scripts/check-browser.mjs",
     "test:pwa": "node scripts/check-pwa.mjs",
     "test:improvements": "node scripts/check-improvements.mjs",

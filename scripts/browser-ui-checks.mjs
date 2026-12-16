@@ -8,7 +8,7 @@ export async function checkUI(page, navigate, data) {
     votes:new Set(data.votes.map(item=>item.id)), members:new Set(data.members.map(item=>item.id)),
     parties:new Set(data.parties.map(item=>item.code)), sessions:new Set(data.sessions.map(item=>item.id)),
     legislation:new Set(data.legislation.map(item=>item.id)),
-    tools:new Set(['vote-match','reports','downloads','promise-indices','budget-game']),
+    tools:new Set(['vote-match','reports','downloads','promise-index','budget-game']),
     games:new Set(['triathlon','political-quiz','weekly-quiz','budget-challenge'])
   };
   const routes = ['overview','votes','members','parties','programmes','sessions','speeches','legislation','stories','budget','elections','influence','about','tools','games',

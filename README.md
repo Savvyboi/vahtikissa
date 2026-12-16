@@ -34,6 +34,22 @@ The visual and information hierarchy is inspired by the public-facing `mijnkamer
 - Netlify configuration as an alternative
 - Node's dependency-free test suite
 
+## Interactive civic tools
+
+Run `npm run dev` to preview these routes. The Finnish, Swedish and English interfaces include a methodology drawer and links to the underlying records.
+
+| Route | What to try |
+| --- | --- |
+| `#/tools/budget-game` | Select a treemap tile, lock chapters and redistribute spending. Share links carry the year and euro changes. Income and the assumed tax rate stay in the browser. |
+| `#/games/budget-challenge` | Choose two or three goals, respond to a simulated shock and open the result in the sandbox. The policy effects and confidence points are game assumptions. |
+| `#/tools/vote-match` | Choose a constituency, answer at least three decisions and compare weighted answers with recorded votes. The map shows support for the selected proposals. |
+| `#/tools/promise-index` | Compare government delivery with voting alignment, then select a party or topic for dated evidence. Both `promise-indice` and `promise-indices` redirect here. |
+| `#/relationships` | Filter disclosures by sector, target or year, explore party voting agreement or inspect a focused network. |
+
+Review the question text and ballot directions in `vote-match-questions.js` and the selected commitments in `pledge-data.js` when refreshing editorial coverage. The pledge sample uses short Finnish excerpts and original source links. It is separate from the Yle candidate questionnaire. Bill identifiers and roll calls must agree before the site scores a party or flags a contradiction. Missing evidence is excluded from the relevant denominator. The 2023 budget comparison uses 2025 constant prices. The current snapshot contains no complete party shadow budgets, player telemetry or lobbying expenditure data.
+
+Run `npm run check` for unit tests and data validation, then `npm run test:civic-upgrade` for the cross-tool browser journeys, theme checks and network interactions.
+
 ## Search metadata and site icons
 
 The homepage delivers a readable Finnish introduction and source links in its HTML, before JavaScript runs. It remains visible while the initial homepage data loads. Titles, descriptions and Open Graph/Twitter metadata follow the current view and interface language. The page includes `WebSite` and `WebApplication` structured data and uses `https://vahtikissa.fi/` as its stable canonical URL.
@@ -127,7 +143,7 @@ Gift and lobbying search, period and ordering controls stay visible in both read
 
 Other search, filter and sort panels start collapsed in both reading views. Open **Haku, rajaukset ja järjestys / Sök, avgränsa och sortera / Search, filter and sort** to reveal the controls; active-filter counts remain visible when closed. Panels stay open while editing and filtering. Open **Sisällytä, sulje pois ja rajaa / Inkludera, uteslut och avgränsa / Include, exclude and refine** for multiple include/exclude selections and ranges. Selections within one group use OR, different groups use AND, and exclusions take precedence. Data exports follow the active filters and order.
 
-**Verkostot / Nätverk / Networks** opens the relationship research view. Quick-start buttons lead to party agreement, cross-party comparisons, shared bodies and declared lobbying. Column-header buttons sort the complete filtered collection before the initial 300-row display limit; **Näytä lisää / Visa fler / Show more** reveals additional rows. Missing values stay last in both directions. CSV/JSON downloads retain unrounded source values, the displayed order and sorting settings. Supporting evidence tables sort independently. UI headings, units, statuses and voting choices are localized; original source records and downloadable method metadata retain their recorded fields. Vote lists in both reading views show unique roll-call IDs and the official voting alternatives, including amendment numbers and proposers when present in the source.
+**Verkostot / Nätverk / Networks** opens the dashboard with links to the transparency map and the voting and speech analyses. Vote lists in both reading views show unique roll-call IDs and the official voting alternatives, including amendment numbers and proposers when present in the source.
 
 Relationship source actions open a native dialog immediately, including loading and retry states. Speech samples use one compact count button per row; the dialog displays the full first transcript and lets readers choose the other stored speeches. Closing returns focus and keeps the results at their previous position. Source buttons keep their labels on one line at mobile widths. Run `node scripts/check-relationship-mobile.mjs` for touch-device checks of these behaviors in FI/SV/EN and both reading views.
 
@@ -236,10 +252,9 @@ Programme-derived theme and promise tags connect party programmes with proposals
 Generation uses an offline, cached OpenRouter pipeline with a free model and a server-side Actions secret. Add OPENROUTER_API_KEY, then run the Daily AI briefs and programme tags workflow to start the bounded backfill. No key is embedded in the site; no AI requests are made by visitors. See [setup, method and limits](docs/ai-insights.md).
 # Parliamentary relationships
 
-The Relationships page now defaults to the local transparency explorer: offline
-multiplex graph analysis, five presets, shared include/exclude filters, original
-disclosures, three layouts, map exports and a mobile/easy card view. Start it with
-`npm run dev`. See the [audit, demo commands and interpretation limits](docs/transparency-explorer.md).
+The dashboard opens on linked charts of disclosed associations. Every link represents a filing, normalised topic and target. Counts do not establish the number of meetings, financial scale or influence. The topic categories and speech co-mentions use keyword rules. Inspect the filings and speeches for context. The build prepares annual lobbying slices and separate voting, committee and speech summaries under the versioned network directory.
+
+The advanced transparency explorer remains available at `#/relationships?feature=transparency`, including its three layouts, exports and disclosure search. See the [audit, demo commands and interpretation limits](docs/transparency-explorer.md).
 
 The previous 14 voting, speech, institutional and declared-lobbying analyses
 remain available through **Äänestykset & puheet** and existing `feature` links.

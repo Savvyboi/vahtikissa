@@ -34,7 +34,7 @@ try{
   const selectFeature=id=>page.locator(`[data-network-preset="${id}"]`).click();
   assert.deepEqual(await feature.evaluateAll(buttons=>buttons.map(button=>button.dataset.networkPreset)),features);
   assert.deepEqual(manifest.config.features,features);
-  assert.equal(await page.locator('.relationship-subnav a').count(),2,'The two relationship views remain available after navigation');
+  assert.equal(await page.locator('.relationship-subnav a').count(),3,'All three relationship views remain available after navigation');
   assert.equal(await page.locator('.relationship-subnav [aria-current="page"]').getAttribute('href'),'#/relationships?feature=vote-neighbours','The analysis tab remains selected');
   for(const id of features){
     await selectFeature(id);await ready();
@@ -191,12 +191,12 @@ try{
     const query=document.querySelector('[data-network-form] [name="q"]');
     query.value='pending filter';
     query.dispatchEvent(new Event('input',{bubbles:true}));
-    document.querySelector('.relationship-subnav a[href="#/relationships"]').click();
+    document.querySelector('.relationship-subnav a[href="#/relationships?feature=transparency"]').click();
   });
   await page.locator('[data-sna-page]').waitFor();
   await page.waitForTimeout(250); // Wait past the detached analysis form's debounce.
-  assert.equal(new URL(page.url()).hash,'#/relationships','Pending analysis input does not rewrite the map URL');
-  assert.equal(await page.locator('main').getAttribute('data-route'),'#/relationships','The rendered view and route stay synchronized');
+  assert.equal(new URL(page.url()).hash,'#/relationships?feature=transparency','Pending analysis input does not rewrite the map URL');
+  assert.equal(await page.locator('main').getAttribute('data-route'),'#/relationships?feature=transparency','The rendered view and route stay synchronized');
   assert.deepEqual(errors,[],'No runtime errors');
   console.log(`Relationships browser checks passed; initial simple heatmap data ${(metrics.bytes/1e6).toFixed(2)} MB.`);
   await context.close();
