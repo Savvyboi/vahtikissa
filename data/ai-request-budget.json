@@ -1,1 +1,1 @@
-{"version":1,"day":"2026-12-17","used":150,"reservations":[{"id":"0022b66f-2d47-4be6-bff3-ba32365473a4","allocated":150,"actual":null,"startedAt":"2026-12-17T03:21:22.648Z"}]}
+{"version":1,"day":"2026-12-17","used":40,"reservations":[{"id":"0022b66f-2d47-4be6-bff3-ba32365473a4","allocated":150,"actual":40,"startedAt":"2026-12-17T03:21:22.648Z","settledAt":"2026-12-17T03:40:11.656Z"}],"programmesCheckedDay":"2026-12-17"}
