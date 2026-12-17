@@ -73,14 +73,21 @@ const cards = [
 
 export const quizVoteIds = Object.freeze(cards.map(([id]) => id));
 
-export function quizContent(votes, lang) {
+export function questionCards(lang) {
   const language = lang === 'sv' ? 1 : lang === 'en' ? 2 : 0;
-  const byId = new Map(votes.map(vote => [vote.id, vote]));
-  const questions = cards.flatMap(([id, document, topic, ...translations]) => {
-    const vote = byId.get(id);
-    if (vote?.document !== document) return [];
+  const questions = cards.map(([id, document, topic, ...translations]) => {
     const [headline, yes, no] = translations[language];
-    return [{ ...vote, topic, headline, yesMeaning: yes, noMeaning: no }];
+    return { id, document, topic, headline, yesMeaning: yes, noMeaning: no };
   });
   return { questions, topics: topics.map(topic => topic[language]) };
+}
+
+export function quizContent(votes, lang) {
+  const byId = new Map(votes.map(vote => [vote.id, vote]));
+  const { questions, topics } = questionCards(lang);
+  const verified = questions.flatMap(card => {
+    const vote = byId.get(card.id);
+    return vote?.document === card.document ? [{ ...vote, ...card }] : [];
+  });
+  return { questions: verified, topics };
 }

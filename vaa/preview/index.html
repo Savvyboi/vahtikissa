@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fi" data-theme="art" data-view="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Vaalikone · Vahtikissa</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/vaa/preview/preview.css">
+  <link rel="stylesheet" href="/art-theme.css">
+  <link rel="stylesheet" href="/brutalist-theme.css">
+  <script type="module" src="/vaa/preview/preview.js"></script>
+</head>
+<body class="vaa-preview">
+  <a class="skip vaa-skip" href="#vaa-content" data-copy="skip">Siirry sisältöön</a>
+  <div class="vaa-frame">
+    <header class="vaa-top">
+      <a class="brand" data-route="hub" href="/vaalikone">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/cat-logo.svg" alt="" width="44" height="44"></span>
+        <span data-copy="brand">Vahtikissa</span>
+      </a>
+      <nav class="vaa-nav" aria-label="Vaalikone">
+        <a data-route="votes" href="/vaalikone/teot" data-copy="voteTab">Äänestykset</a>
+        <a data-route="policies" href="/vaalikone/ohjelmat" data-copy="policyTab">Ohjelmat</a>
+      </nav>
+      <details class="settings">
+        <summary><span aria-hidden="true">⚙</span> <span data-copy="settings">Asetukset</span></summary>
+        <div class="vaa-controls">
+        <label><span data-copy="language">Kieli</span>
+          <select id="vaa-language">
+            <option value="fi" lang="fi">Suomi</option>
+            <option value="sv" lang="sv">Svenska</option>
+          </select>
+        </label>
+        <label><span data-copy="theme">Väriteema</span>
+          <select id="vaa-theme">
+            <option value="system" data-copy="system">Automaattinen (Novus)</option>
+            <option value="art">Novus</option>
+            <option value="art-dark" data-copy="artDark">Novus (tumma)</option>
+            <option value="brutalist" data-copy="brutalist">Brutalismi</option>
+            <option value="brutalist-dark" data-copy="brutalistDark">Brutalismi (tumma)</option>
+            <option value="light" data-copy="light">Vaalea</option>
+            <option value="dark" data-copy="dark">Tumma</option>
+            <option value="dusk" data-copy="dusk">Hämärä</option>
+            <option value="contrast" data-copy="contrast">Korkea kontrasti</option>
+          </select>
+        </label>
+        <label class="vaa-mode"><input type="checkbox" id="vaa-simple"><span data-copy="simple">Helppo näkymä</span></label>
+          <a data-route="methods" href="/vaalikone/menetelmat" data-copy="methods">Menetelmät ja lähteet</a>
+        </div>
+      </details>
+    </header>
+    <div class="layout">
+      <aside>
+        <div class="parliament">
+          <img src="/assets/home-parliament-1980.jpg" width="1200" height="1165" alt="" aria-describedby="photo-credit">
+          <div class="meta">
+            <span class="eyebrow" data-copy="demo">Esikatselu</span>
+            <strong id="engine-title"></strong>
+            <p id="engine-intro"></p>
+          </div>
+        </div>
+      </aside>
+      <main id="vaa-content" tabindex="-1">
+        <noscript><p>Esikatselu vaatii JavaScriptin. Förhandsvisningen kräver JavaScript.</p></noscript>
+      </main>
+    </div>
+  </div>
+  <footer class="row"><span data-copy="preview"></span>
+    <a data-route="methods" href="/vaalikone/menetelmat" data-copy="methods">Menetelmät ja lähteet</a>
+    <small id="photo-credit"><span data-copy="photo"></span> ·
+      <a href="https://www.finna.fi/Record/hkm.00DADD32-029D-409A-A008-0841FFAB1466">Volker von Bonin / <span data-copy="museum"></span></a>
+      · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>
+    </small>
+  </footer>
+</body>
+</html>
