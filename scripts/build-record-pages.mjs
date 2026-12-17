@@ -8,6 +8,7 @@ import { frames as fi } from '../bill-stories/content-fi.js';
 import { frames as sv } from '../bill-stories/content-sv.js';
 import { frames as en } from '../bill-stories/content-en.js';
 import { SITE_URL, siteMetadata } from '../seo.js';
+import { vaaPages } from './vaa/pages.mjs';
 import { freshnessFile, readSearchFreshness, searchFreshness } from './search-freshness.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
@@ -431,8 +432,8 @@ function civicPages(add, budget, elections) {
       <p>${link(app('elections'), 'Katso vaalipiirien tulokset ja valitut kansanedustajat')}</p>` });
 }
 
-export function recordPages(parliament, profiles, publicPaths, { budget, elections, previous, now = new Date() }) {
-  const pages = new Map();
+export function recordPages(parliament, profiles, publicPaths, { budget, elections, previous, now = new Date(), standalonePages }) {
+  const pages = new Map(standalonePages);
   const tracked = new Map();
   const add = page => {
     const file = page.path.slice(1);
@@ -463,13 +464,16 @@ export async function loadRecordPages({ published = false, now } = {}) {
     read('parliament'), read('member-profiles'), readdir(resolve(project, 'assets/members')),
     read('budget'), read('elections-2023'), readSearchFreshness(resolve(project, freshnessFile), { published })
   ]);
-  return recordPages(parliament, profiles, new Set(portraits.map(name => 'assets/members/' + name)), { budget, elections, previous, now });
+  return recordPages(parliament, profiles, new Set(portraits.map(name => 'assets/members/' + name)), {
+    budget, elections, previous, now, standalonePages:await vaaPages()
+  });
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const pages = await loadRecordPages({ published: process.argv.includes('--published') });
-  const directories = new Set([...pages.keys()].map(file => dirname(resolve(project, file))));
+  const output = file => resolve(project, file.endsWith('/') ? file + 'index.html' : file);
+  const directories = new Set([...pages.keys()].map(file => dirname(output(file))));
   await Promise.all([...directories].map(directory => mkdir(directory, { recursive: true })));
-  await Promise.all([...pages].map(([file, body]) => writeFile(resolve(project, file), body)));
+  await Promise.all([...pages].map(([file, body]) => writeFile(output(file), body)));
   console.log(`Generated ${[...pages.keys()].filter(file => file.endsWith('.html')).length} search pages and sitemap.xml`);
 }

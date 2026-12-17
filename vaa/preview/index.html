@@ -7,6 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Vaalikone · Vahtikissa</title>
+  <script src="/theme-start.js" data-follow-system></script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/vaa/preview/preview.css">
@@ -18,13 +19,13 @@
   <a class="skip vaa-skip" href="#vaa-content" data-copy="skip">Siirry sisältöön</a>
   <div class="vaa-frame">
     <header class="vaa-top">
-      <a class="brand" data-route="hub" href="/vaalikone">
+      <a class="brand" data-route="hub" href="/vaalikone/">
         <span class="brand-mark" aria-hidden="true"><img src="/assets/cat-logo.svg" alt="" width="44" height="44"></span>
         <span data-copy="brand">Vahtikissa</span>
       </a>
       <nav class="vaa-nav" aria-label="Vaalikone">
-        <a data-route="votes" href="/vaalikone/teot" data-copy="voteTab">Äänestykset</a>
-        <a data-route="policies" href="/vaalikone/ohjelmat" data-copy="policyTab">Ohjelmat</a>
+        <a data-route="votes" href="/vaalikone/teot/" data-copy="voteTab">Äänestykset</a>
+        <a data-route="policies" href="/vaalikone/ohjelmat/" data-copy="policyTab">Ohjelmat</a>
       </nav>
       <details class="settings">
         <summary><span aria-hidden="true">⚙</span> <span data-copy="settings">Asetukset</span></summary>
@@ -49,7 +50,7 @@
           </select>
         </label>
         <label class="vaa-mode"><input type="checkbox" id="vaa-simple"><span data-copy="simple">Helppo näkymä</span></label>
-          <a data-route="methods" href="/vaalikone/menetelmat" data-copy="methods">Menetelmät ja lähteet</a>
+          <a data-route="methods" href="/vaalikone/menetelmat/" data-copy="methods">Menetelmät ja lähteet</a>
         </div>
       </details>
     </header>
@@ -70,7 +71,8 @@
     </div>
   </div>
   <footer class="row"><span data-copy="preview"></span>
-    <a data-route="methods" href="/vaalikone/menetelmat" data-copy="methods">Menetelmät ja lähteet</a>
+    <a href="/" data-copy="home">Vahtikissan etusivu</a>
+    <a data-route="methods" href="/vaalikone/menetelmat/" data-copy="methods">Menetelmät ja lähteet</a>
     <small id="photo-credit"><span data-copy="photo"></span> ·
       <a href="https://www.finna.fi/Record/hkm.00DADD32-029D-409A-A008-0841FFAB1466">Volker von Bonin / <span data-copy="museum"></span></a>
       · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>

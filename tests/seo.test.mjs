@@ -96,6 +96,10 @@ test('generated sitemap pages have unique metadata and are reachable through HTM
     return new URL(url).pathname.slice(1);
   });
   assert.deepEqual(paths.sort(), [...pages.keys()].sort());
+  for (const path of ['vaalikone/', 'vaalikone/teot/', 'vaalikone/ohjelmat/', 'vaalikone/menetelmat/']) {
+    assert.ok(paths.includes(path));
+    assert.doesNotMatch(pages.get(path), /noindex/);
+  }
   const reachable = new Set(['']);
   const titles = new Set();
   for (const path of reachable) {
