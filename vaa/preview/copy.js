@@ -1,7 +1,6 @@
 export const copy = {
   fi: {
     brand: 'Vahtikissa',
-    home: 'Vahtikissan etusivu',
     skip: 'Siirry sisältöön',
     language: 'Kieli',
     theme: 'Väriteema',
@@ -122,7 +121,6 @@ export const copy = {
   },
   sv: {
     brand: 'Vaktkatt',
-    home: 'Vaktkatts startsida',
     skip: 'Gå till innehållet',
     language: 'Språk',
     theme: 'Färgtema',

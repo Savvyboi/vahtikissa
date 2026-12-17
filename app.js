@@ -8,9 +8,9 @@ import { filterItems, percent, routeFromHash, pageSlice, choiceLabel, formatDate
 import { bindExportButtons, exportButtons, safeFilename } from './data-tools.js';
 import { collectionState, applyCollection, facetOptions, mountCollectionTools, preserveFocus, collapseQuickFilters } from './collection-tools.js';
 import { foldControls } from './filter-panels.js';
-import { currentScrollPosition, preservePageScroll, pushRoute, savedScrollPosition, setupPrimaryNavigation, trackScrollHistory } from './navigation.js?v=vaa-listing';
+import { currentScrollPosition, preservePageScroll, pushRoute, savedScrollPosition, setupPrimaryNavigation, trackScrollHistory } from './navigation.js?v=games';
 import { election2027Nav, election2027Page, electionHref } from './election-navigation.js';
-import { homeVoteCards, renderOverview } from './home-overview.js?v=vaa-listing';
+import { homeVoteCards, renderOverview } from './home-overview.js?v=colonnade-lines';
 import { loadSpeechVideos, speechVideoLink } from './speech-video.js';
 
 const $ = selector => document.querySelector(selector);
@@ -244,7 +244,6 @@ function applyViewChrome(){
     if (page === 'meps') return ui('Europarlamentti', 'Europaparlamentet', 'European Parliament');
     if (page === 'games') return ui('Pelit ja visat', 'Spel och quiz', 'Games and quizzes');
     if (page === 'tools') return ui('Työkalut', 'Verktyg', 'Tools');
-    if (page === 'vaa') return ui('Vaalikone (esikatselu)', 'Valkompass (förhandsvisning)', 'Voting guide (preview)');
     return simple && names[page] || t(page);
   });
 }

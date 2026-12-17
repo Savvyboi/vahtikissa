@@ -18,7 +18,7 @@ When changing a question in `vote-match-questions.js`, check the corresponding r
 
 ## Publication
 
-The historical preview is listed on the homepage, in the main menu and in the sitemap. The local development template remains excluded from indexing. The 2027 questionnaire is still under review. Its earliest launch date is **27 January 2027 in Helsinki**.
+The unlisted, noindex preview uses historical data. The 2027 questionnaire is still under review. Its earliest launch date is **27 January 2027 in Helsinki**. Keep the preview out of navigation and the sitemap until launch.
 
 `npm run build:data` runs `node scripts/vaa/build.mjs` to validate the 14 divisions and generate the four static page routes and the shared records file. Run `node scripts/vaa/check-preview.mjs --built` to test the generated files.
 

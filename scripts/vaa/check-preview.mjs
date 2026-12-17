@@ -129,12 +129,7 @@ try {
   for (const path of ['teot','ohjelmat','menetelmat']) {
     const response = await page.goto(origin + '/vaalikone/' + path + '/');
     assert.equal(response.status(),200);
-    if (process.argv.includes('--built')) {
-      assert.equal(await page.locator('meta[name=robots][content*=noindex]').count(),0);
-      assert.equal(await first('link[rel=canonical]').getAttribute('href'),'https://vahtikissa.fi/vaalikone/' + path + '/');
-    } else {
-      assert.equal(await first('meta[name=robots]').getAttribute('content'),'noindex, nofollow');
-    }
+    assert.equal(await first('meta[name=robots]').getAttribute('content'),'noindex, nofollow');
     await first('h1').waitFor();
     assert.ok(await first('.parliament img').evaluate(img => img.naturalWidth > 0));
     await audit();

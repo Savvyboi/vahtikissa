@@ -131,9 +131,7 @@ function render(focus = true) {
   document.querySelector('.vaa-nav').setAttribute('aria-label', t.hub);
   document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = t[node.dataset.copy]; });
   const title = t[page].title ?? t[page];
-  document.title = title + ' (' + t.demo.toLowerCase() + ') · ' + t.brand;
-  const canonical = document.querySelector('link[rel=canonical]');
-  if (canonical) canonical.href = new URL(routes[page], canonical.href).href;
+  document.title = title + ' · ' + t.brand;
   document.querySelector('#engine-title').textContent = state ? title : t.election;
   document.querySelector('.meta .eyebrow').hidden = !state;
   document.querySelector('#engine-intro').textContent = !state ? (easy ? t.easyIntroduction : t.introduction)

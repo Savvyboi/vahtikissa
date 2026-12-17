@@ -102,7 +102,6 @@ function electionCard(lang) {
     <div class="home-link-row">
       <a href="${electionHref('polls')}">${local(lang, 'Gallupit', 'Opinionsmätningar', 'Polls')} ${arrow}</a>
       <a href="${electionHref('simulator')}">${local(lang, 'Paikkasimulaattori', 'Mandatsimulator', 'Seat simulator')} ${arrow}</a>
-        <a href="/vaalikone/">${local(lang, 'Vaalikone (esikatselu)', 'Valkompass (förhandsvisning)', 'Voting guide (preview, FI/SV)')} ${arrow}</a>
     </div>
   </section>`;
 }

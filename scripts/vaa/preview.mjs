@@ -8,7 +8,6 @@ const hub = new URL('../../vaa/preview/index.html', import.meta.url);
 const page = [hub, 'text/html; charset=utf-8'];
 const assets = new Map([
   ['/vaalikone', page],
-  ['/theme-start.js', [new URL('../../theme-start.js', import.meta.url), 'text/javascript; charset=utf-8']],
   ['/vaalikone/teot', page],
   ['/vaalikone/ohjelmat', page],
   ['/vaalikone/menetelmat', page],

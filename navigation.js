@@ -19,7 +19,6 @@ const navigationSwedishEnglish = {
   parties: ['Riksdagsgrupper och jämförelser', 'Parliamentary groups and comparisons'],
   programmes: ['Valprogram och politiska mål', 'Election platforms and policies'],
   elections: ['Resultat och valkretsar', 'Results and electoral districts'],
-  vaa: ['Omröstningar och valprogram från 2023', 'Parliamentary votes and 2023 party platforms · FI/SV'],
   election2027: ['Opinionsmätningar och simulator', 'Opinion polls and simulator'],
   'campaign-finance': ['Kampanjer och stödgivare', 'Campaigns and donors'],
   power: ['Pengar och inflytande', 'Money and influence'],
