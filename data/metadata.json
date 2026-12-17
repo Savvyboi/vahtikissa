@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-16T14:49:21.233Z",
+  "generatedAt": "2026-12-17T08:36:00.294Z",
   "source": "https://api.eduskunta.fi/api/v1",
   "startDate": "2023-04-02",
   "latest": {
     "vote": "2026-12-15T10:31:42.540+02:00",
-    "speech": "2026-12-16T12:57:27+00:00",
+    "speech": "2026-12-16T15:29:53+00:00",
     "session": "2026-12-16",
-    "matter": "2026-12-16T14:36:09.278+00:00"
+    "matter": "2026-12-17T08:27:31.099+00:00"
   },
   "counts": {
     "votes": 2994,
     "ballots": 595806,
-    "speeches": 43996,
+    "speeches": 44042,
     "members": 219,
     "parties": 12,
     "sessions": 472,
