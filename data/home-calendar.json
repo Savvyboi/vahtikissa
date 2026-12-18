@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T08:36:18.667Z",
+  "updatedAt": "2026-12-18T08:28:43.007Z",
   "from": "2026-11-01",
   "until": "2027-07-01",
   "events": [
@@ -1706,6 +1706,23 @@
           }
         ]
       }
+    },
+    {
+      "id": "content_15450",
+      "date": "2027-02-02",
+      "startsAt": "2027-02-02T12:00:00.000Z",
+      "endsAt": "2027-02-02T14:30:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: Eduskunnan kuntoutusverkoston vaalipaneeli"
+      },
+      "description": {
+        "fi": "Eduskunnan kuntoutusverkosto järjestää vaalipaneelin, jossa keskustellaan siitä, miten ihmiset saavat tarpeisiinsa sopivaa kuntoutusta oikeaan aikaan. Vaalipaneelissa kansanedustajat kertovat, mitä heidän puolueensa haluavat edistää seuraavalla vaalikaudella kuntoutuksen kehittämiseksi. Keskustelussa nostetaan esiin konkreettisia ehdotuksia ja pohditaan, mille niistä voisi löytyä tukea yli puoluerajojen. Tilaisuus on suunnattu kuntoutuksen ammattilaisille, järjestöjen edustajille, päättäjille ja muille kuntoutuksen kehittämisestä kiinnostuneille. Kansalaisinfoon saapuvia pyydetään varautumaan turvatarkastukseen."
+      },
+      "location": {
+        "fi": "Kansalaisinfo, Arkadiankatu 3"
+      },
+      "links": {}
     }
   ]
 }
