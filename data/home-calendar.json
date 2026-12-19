@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T08:28:43.007Z",
+  "updatedAt": "2026-12-19T08:04:20.263Z",
   "from": "2026-11-01",
   "until": "2027-07-01",
   "events": [
@@ -1670,39 +1670,101 @@
       }
     },
     {
-      "id": "content_12306",
-      "date": "2026-12-21",
-      "startsAt": "2026-12-21T08:00:00.000Z",
+      "id": "content_15581",
+      "date": "2027-01-12",
+      "startsAt": "2027-01-12T12:00:00.000Z",
       "kind": "plenary",
       "title": {
-        "fi": "Täysistunto",
-        "sv": "Plenum",
-        "en": "Plenary session"
+        "fi": "Täysistunto"
       },
       "description": {
-        "fi": "Istuntovaraus",
-        "sv": "Eventuellt plenum",
-        "en": "Reserved session"
+        "fi": "Lähetekeskustelussa mm. - esitys laiksi uusiutuvien polttoaineiden käytön edistämisestä, - sähkömarkkinalain muuttaminen - esitys laiksi naisten ja miesten välisestä tasa-arvosta ja - Tasa-arvovaltuutetun kertomus eduskunnalle 2026."
       },
-      "reserved": true,
       "location": {},
       "links": {
         "fi": [
           {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
             "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
             "label": "Verkkolähetys"
           }
-        ],
-        "sv": [
+        ]
+      }
+    },
+    {
+      "id": "content_15582",
+      "date": "2027-01-13",
+      "startsAt": "2027-01-13T11:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto"
+      },
+      "description": {
+        "fi": "Lähetekeskustelussa mm. esitys laiksi eräille yrityksille vuonna 2026 aiheutuneiden polttoainekustannusten tukemisesta. Ensimmäisessä käsittelyssä mm. - laeiksi henkilötietojen käsittelystä poliisitoimessa annetun lain, henkilötietojen käsittelystä maahanmuuttohallinnossa annetun lain, ulkomaalaislain 131 §:n sekä poliisilain 2 luvun 1 §:n muuttamisesta, - esitys laiksi passilain ja henkilökorttilain muuttamisesta, - esitys laiksi ulkomaalaislain muuttamisesta ja - esitys työkyvyttömyyseläkkeen ja työansioiden yhteensovittamisesta"
+      },
+      "location": {},
+      "links": {
+        "fi": [
           {
-            "url": "https://verkkolahetys.eduskunta.fi/sv/taysistunnot",
-            "label": "Webbsändning"
-          }
-        ],
-        "en": [
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
           {
             "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
-            "label": "Webbcast"
+            "label": "Verkkolähetys"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_15583",
+      "date": "2027-01-14",
+      "startsAt": "2027-01-14T14:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto"
+      },
+      "description": {
+        "fi": "Suullinen kyselytunti. Ensimmäisessä käsittelyssä mm. esitys laiksi kehityspoliittisista sijoituksista. Lähetekeskustelussa mm. - lakialoite laiksi rikoslain 16 muuttamisesta, - esitys laiksi kulttuuri- ja urheilutapahtumien pääsylippujen jälleenmyynnistä, - esitys laiksi ehdokkaan vaalirahoituksesta annetun lain muuttamisesta ja - laiksi hedelmöityshoidoista annetun lain muuttamisesta."
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
+          }
+        ]
+      }
+    },
+    {
+      "id": "content_15584",
+      "date": "2027-01-15",
+      "startsAt": "2027-01-15T11:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Täysistunto"
+      },
+      "description": {
+        "fi": "Ensimmäisen käsittelyn äänestyksiä. Ainoassa käsittelyssä Yhdenvertaisuusvaltuutetun kertomus eduskunnalle 2026."
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/fi/taysistunnot-ja-tapahtumat/tulevien-viikkojen-taysistuntosuunnitelma/",
+            "label": "Katso tarkemmat tiedot täysistuntosuunnitelmasta"
+          },
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/fi/taysistunnot",
+            "label": "Verkkolähetys"
           }
         ]
       }
