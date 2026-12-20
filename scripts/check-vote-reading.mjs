@@ -45,6 +45,33 @@ try{
   await page.screenshot({path:new URL('../.hermes-tmp.vote-reading/'+view+'-'+width+'.png',import.meta.url).pathname.replace(/^\/(.:)/,'$1')});
   assert.deepEqual(errors,[]);await context.close();
  }
+ const detail=await browser.newPage({viewport:{width:1440,height:950}});
+ await detail.goto(base+'/?view=full#/votes/2026-136-166');
+ await detail.locator('.party-result').first().waitFor();
+ assert.ok((await detail.locator('.vote-summary').boundingBox()).height<260);
+ assert.ok((await detail.locator('.party-results').boundingBox()).height<420);
+ await detail.locator('.vote-summary details summary').click();
+ assert.match(await detail.locator('.vote-summary details').innerText(),/Joona Räsäsen ehdotus EI/);
+ await detail.locator('[data-choice="no"]').click();
+ assert.equal(await detail.locator('[data-voter-list]>li').count(),84);
+ assert.equal(await detail.locator('.voter-section .section-head [data-export-key="ballots"]').count(),2);
+ for(const width of [390,320]){
+  await detail.setViewportSize({width,height:844});
+  await detail.locator('.language-select').selectOption('sv');
+  await detail.locator('.vote-context').getByText('Joona Räsänens förslag').waitFor();
+  await detail.evaluate(()=>document.fonts.ready);
+  assert.equal(await detail.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  assert.ok(await detail.locator('.party-results td').evaluateAll(cells=>cells.length>0&&cells.every(c=>getComputedStyle(c).whiteSpace==='nowrap')));
+ }
+ await detail.locator('[data-ai-brief]>summary').click();
+ await detail.locator('[data-ai-brief-text] p').first().waitFor();
+ for(const language of ['sv','fi','sv']){
+  await detail.locator('[data-ai-language="'+language+'"]').click();
+  assert.match(await detail.locator('[data-ai-brief-text]').innerText(),language==='fi'?/Joona Räsäsen ehdotus/:/Joona Räsänens förslag/);
+  const quotes=await detail.locator('[data-ai-evidence] blockquote').evaluateAll(nodes=>nodes.map(node=>node.lang));
+  assert.ok(quotes.length&&quotes.every(lang=>lang===language));
+ }
+ await detail.close();
  const page=await browser.newPage();
  for(const route of ['votes','members','legislation','programmes','elections','influence','budget']){
   await page.goto(base+'/?view=full#/'+route);await page.locator('main[aria-busy="false"] h1').waitFor();

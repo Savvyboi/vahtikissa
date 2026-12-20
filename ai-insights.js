@@ -42,7 +42,7 @@ export function insightTags(index) {
 }
 export function currentInsight(index, kind, item) {
   const entry = index.records?.[kind]?.[item.id];
-  return entry && entry.fingerprint === sourceFingerprint(kind, item) ? entry : null;
+  return entry && (!entry.documentSv || entry.documentSv === item.documentSv) && entry.fingerprint === sourceFingerprint(kind, item) ? entry : null;
 }
 export function matchesAITags(entry, selected, followed = []) {
   if (!selected || selected === 'all') return true;
@@ -54,6 +54,17 @@ export function validateTranslations(value, maxLength = 1800) {
   for (const language of AI_LANGUAGES) if (typeof value[language] !== 'string' || !value[language].trim() || value[language].length > maxLength) throw new Error('Invalid ' + language + ' translation');
   return Object.fromEntries(AI_LANGUAGES.map(language => [language, value[language].trim()]));
 }
+export function validateBriefLanguages(brief) {
+  for (const [language, text] of Object.entries(brief)) {
+    if (/(?:^|[.!?]\s+|\n\s*)(?:fi|sv|en|suomi|svenska|english|finnish|swedish|ruotsiksi|suomeksi|englanniksi)\s*:|[.!?](?:English|Suomi|Svenska):/iu.test(text))
+      throw new Error('AI brief contains internal fields or language headings in ' + language);
+    for (const [other, translation] of Object.entries(brief)) {
+      if (other !== language && translation.length >= 50 && text.includes(translation.slice(0,50)))
+        throw new Error('AI brief contains another translation in ' + language);
+    }
+  }
+}
+
 export function validateRecordResult(value, allowedTags) {
   const brief = validateTranslations(value?.brief);
   for (const [language, text] of Object.entries(brief)) {
