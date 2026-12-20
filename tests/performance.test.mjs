@@ -62,6 +62,17 @@ test('startup and full lists avoid large collections; repeated and concurrent lo
   assert.deepEqual(overview.ballots, [], 'Scoped data must not leak to another route');
 });
 
+test('overview shares committee lists across votes and restores them in the browser', async () => {
+  const data = fixture();
+  data.votes[1].document = data.votes[0].document;
+  const overview = parliamentChunks(data, committeeIndex).get('overview.json');
+  assert.deepEqual(overview.voteCommittees, committeeIndex.matters);
+  assert.ok(overview.votes.every(vote => !('committees' in vote)));
+  const loader = createParliamentLoader(async () => structuredClone(overview));
+  const loaded = await loader.loadRoute({ page: 'overview' }, 'full');
+  for (const vote of loaded.votes) assert.deepEqual(vote.committees, committeeIndex.matters[vote.document]);
+});
+
 test('homepage calendar includes event dates and titles and defers the full event details', () => {
   const event = {
     id: 'event-1', date: '2026-12-14', title: { fi: 'Täysistunto' },

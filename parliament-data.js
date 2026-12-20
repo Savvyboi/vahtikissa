@@ -16,7 +16,7 @@ export function createParliamentLoader(fetchJSON = fetchJSONWithTimeout) {
       const request = Promise.resolve().then(() => fetchJSON(url, { cache: entryPoint ? 'no-cache' : 'default' })).then(value => {
         if (started !== generation) throw new Error('This Parliament request was superseded by a retry.');
         if (version && value.snapshot !== version) throw new Error('Parliament data was updated. Please retry to load the current snapshot.');
-        if (name === 'core.json') for (const vote of value.votes) vote.committees = value.voteCommittees?.[vote.document] || [];
+        if (entryPoint) for (const vote of value.votes) vote.committees = value.voteCommittees?.[vote.document] ?? vote.committees ?? [];
         if (value.ballots) value.ballots = hydrateBallots(value.ballots, cache.get('core.json').members);
         cache.set(name, value);
         return value;

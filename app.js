@@ -11,7 +11,14 @@ import { foldControls } from './filter-panels.js';
 import { currentScrollPosition, preservePageScroll, pushRoute, savedScrollPosition, setupPrimaryNavigation, trackScrollHistory } from './navigation.js?v=games';
 import { election2027Nav, election2027Page, electionHref } from './election-navigation.js';
 import { homeVoteCards, renderOverview } from './home-overview.js?v=colonnade-lines';
-import { loadSpeechVideos, speechVideoLink } from './speech-video.js';
+
+// Load the video helpers alongside the archive only on routes with speech links.
+let speechVideoLink;
+async function loadSpeechVideos() {
+  const videos = await import('./speech-video.js');
+  speechVideoLink = videos.speechVideoLink;
+  await videos.loadSpeechVideos();
+}
 
 const $ = selector => document.querySelector(selector);
 const root = $('#content');
