@@ -31,7 +31,11 @@ function overviewVotes(votes) {
 // Keep the original snapshot for validation/exports; derive smaller browser payloads.
 export function parliamentChunks(data, committeeIndex = {}, calendar) {
   const snapshot = data.metadata.generatedAt;
-  const votes = data.votes.map(vote => ({ ...vote, committees: committeeIndex.matters?.[vote.document] || [] }));
+  const votes = data.votes;
+  const overview = overviewVotes(votes);
+  // A single budget can account for dozens of votes with the same committee list.
+  const committeesFor = rows => Object.fromEntries([...new Set(rows.map(vote => vote.document))]
+    .filter(id => committeeIndex.matters?.[id]).map(id => [id, committeeIndex.matters[id]]));
   const legislation = data.legislation.map(matter => ({ ...matter, committees: committeeIndex.matters?.[matter.id] || [] }));
   const byVote = new Map(votes.map(vote => [vote.id, []]));
   const byMember = new Map(data.members.map(member => [String(member.id), { ballots: [], speeches: [] }]));
@@ -64,13 +68,13 @@ export function parliamentChunks(data, committeeIndex = {}, calendar) {
   const mattersById = new Map(legislation.map(matter => [matter.id, matter]));
   const chunks = new Map([
     ['overview.json', {
-      metadata: data.metadata, votes: overviewVotes(votes),
+      metadata: data.metadata, votes: overview, voteCommittees: committeesFor(overview),
       ...(calendar && { calendar: {
         ...calendar, events: calendar.events.map(({ description, links, ...event }) => event)
       } })
     }],
     ['core.json', { metadata: data.metadata, votes: data.votes, members: data.members, parties: data.parties, sessions: data.sessions,
-      voteCommittees: Object.fromEntries([...new Set(votes.map(vote => vote.document))].filter(id => committeeIndex.matters?.[id]).map(id => [id, committeeIndex.matters[id]])) }],
+      voteCommittees: committeesFor(votes) }],
     ['speeches.json', { snapshot, speeches: data.speeches }],
     ['legislation.json', { snapshot, legislation }],
     ['party-votes.json', { snapshot, partyVotes }]
