@@ -117,3 +117,70 @@ test('bounded evidence passages preserve decimal amounts and exact original subs
  const passages=documentPassages([{document:'HE 1/2026 vp',url:'https://example.org',text}]);
  assert.ok(passages.some(p=>p.quote.includes('EUR 1.7 million')));assert.ok(passages.every(p=>p.quote.length<=650 && text.includes(p.quote)));
 });
+
+test('bilingual evidence uses exact identifiers, languages and independent vote cutoffs',async()=>{
+ const {createRecordDocumentLoader}=await import('../scripts/ai-document-sources.mjs');
+ const fi='HE 1/2026 vp',sv='RP 1/2026 rd';
+ const row=(id,language,day)=>({eduskuntatunnus:id,kielikoodi:language,edktunnus:'EDK-2026-AK-23',
+  fullText:(language+' original text. ').repeat(9),viimeisinJulkaisuajankohta:'2026-03-0'+day});
+ const rows=[row(fi,'fi',1),row(sv,'fi',2),row(sv,'sv',3),row(sv,'sv',6),row('RP 2/2026 rd','sv',4)];
+ const load=createRecordDocumentLoader({fetchImpl:async()=>Response.json({asiakirjat:rows})});
+ const documents=await load(fi,{documentSv:sv,publishedBy:'2026-03-05'});
+ assert.deepEqual(documents.map(d=>[d.language,d.document,d.publishedAt]),[['fi',fi,'2026-03-01'],['sv',sv,'2026-03-03']]);
+ assert.match(documents[1].url,/\/sv\//);
+ assert.deepEqual((await load(fi,{documentSv:sv,publishedBy:'2026-03-02'})).map(d=>d.language),['fi']);
+});
+
+test('named proposals require the official inflections and sources in both languages',async()=>{
+ const {briefRecord,validateBriefSources}=await import('../scripts/sync-ai-insights.mjs');
+ const record=briefRecord({question:'Luottamuslause valtioneuvostolle JAA / Joona Räsäsen ehdotus EI',
+  questionSv:'Förtroende för statsrådet JA / Joona Räsänens förslag NEJ',document:'HE 175/2026 vp'},'RP 175/2026 rd');
+ assert.equal(record.sv.document,'RP 175/2026 rd');
+ assert.equal(record.fi.document,'HE 175/2026 vp');
+ const passages=[{id:'a',language:'fi'},{id:'b',language:'sv',reservation:'1'},{id:'c',language:'sv'}];
+ const result={brief:{fi:'Joona Räsäsen ehdotus',sv:'Joona Räsänens förslag'},evidenceIds:['a','b']};
+ assert.equal(validateBriefSources(result,record,passages).length,2);
+ assert.throws(()=>validateBriefSources({...result,evidenceIds:['a']},record,passages),/sv source/);
+ assert.throws(()=>validateBriefSources({...result,evidenceIds:['a','c']},record,passages),/sv reservation/);
+ assert.throws(()=>validateBriefSources({brief:{fi:'Riksdagen godkände förslaget.',sv:'Eduskunta hyväksyi mietinnön.'}},{fi:{},sv:{}},[]),/wrong language/);
+ result.brief.sv='Joona Räsäns förslag';
+ assert.throws(()=>validateBriefSources(result,record,passages),/Räsänens/);
+});
+
+test('reservation excerpts follow both the reservation and statement numbers',async()=>{
+ const {reservationExcerpts}=await import('../scripts/ai-document-sources.mjs');
+ const sv='Reservation 1/sd\nWrong reservation\nReservation 2/cent\nReservationens förslag till uttalande 1 First\n\nReservationens förslag till uttalande 2 Increase funds.\n\nReservation 3\nOther';
+ const fi='Vastalause 2\nVastalauseen lausumaehdotus 2 Lisää rahoitusta.\n\nVastalause 3\nMuu';
+ assert.deepEqual(reservationExcerpts(sv,'förslag till uttalande 2 (res. 2)','sv'),[{reservation:'2',text:'Reservationens förslag till uttalande 2 Increase funds.'}]);
+ assert.equal(reservationExcerpts(fi,'lausumaehdotus 2 (vl 2)','fi')[0].text,'Vastalauseen lausumaehdotus 2 Lisää rahoitusta.');
+ assert.deepEqual(reservationExcerpts(sv,'förslag till uttalande 3 (res. 2)','sv'),[]);
+});
+
+test('mixed translations and repeated language blocks are rejected before publication',async()=>{
+ const {validateBriefLanguages}=await import('../ai-insights.js');
+ const fi='Eduskunta käsitteli aloitetta valtion talousarvion muuttamiseksi.';
+ const sv='Riksdagen behandlade förslaget.';
+ assert.doesNotThrow(()=>validateBriefLanguages({fi,sv}));
+ assert.throws(()=>validateBriefLanguages({fi,sv:sv+' Suomi: '+fi}),/language headings/);
+ assert.throws(()=>validateBriefLanguages({fi,sv:sv+' '+fi}),/another translation/);
+ assert.throws(()=>validateBriefLanguages({fi,sv:fi}),/another translation/);
+});
+
+test('confidence motions only use unambiguous earlier votes in the same sitting and matter',async()=>{
+ const {confidenceReservations,reservationExcerpts}=await import('../scripts/ai-document-sources.mjs');
+ const vote={sessionNumber:'136',year:'2026',date:'2026-12-18T12:03:00Z',document:'HE 175/2026 vp',
+   questionSv:'Förtroende för statsrådet JA / Joona Räsänens förslag NEJ'};
+ const previous={...vote,date:'2026-12-18T12:02:00Z',questionSv:'Betänkandet JA / Joona Räsänens förslag i enlighet med reservation 1 NEJ'};
+ const other={...previous,questionSv:previous.questionSv.replace('1','2')};
+ const motions=confidenceReservations(vote,[previous,{...other,sessionNumber:'135'},{...other,document:'HE 2/2026 vp'},{...other,date:'2026-12-19'}],'sv');
+ assert.deepEqual(motions,[{name:'Joona Räsänens',reservation:'1'}]);
+ assert.deepEqual(confidenceReservations(vote,[previous,other],'sv'),[]);
+ const report='Reservation 1/sd\nBackground\nReservationens förslag till misstroendeförklaring Riksdagen anser att målen inte uppnåtts.\n\nOther measures\nReservation 2\nOther text';
+ assert.deepEqual(reservationExcerpts(report,vote.questionSv,'sv',motions),[{...motions[0],text:'Reservationens förslag till misstroendeförklaring Riksdagen anser att målen inte uppnåtts.'}]);
+});
+
+test('one numbered statement can be selected from a combined list',async()=>{
+ const {reservationExcerpts}=await import('../scripts/ai-document-sources.mjs');
+ const report='Vastalause 1\nVastalauseen lausumaehdotukset 1. Eduskunta edellyttää ensimmäistä. 2. Eduskunta edellyttää toista. 3. Eduskunta edellyttää kolmatta.';
+ assert.deepEqual(reservationExcerpts(report,'lausumaehdotus 2 (vl 1)','fi'),[{reservation:'1',text:'2. Eduskunta edellyttää toista.'}]);
+});

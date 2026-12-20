@@ -143,22 +143,35 @@ function mountBrief(holder, kind, item, lang) {
         }));
         renderText(lang);
         holder.querySelector('.ai-provenance').textContent = result.model + ' · ' + L(lang, 'Luotu', 'Skapad', 'Generated') + ' ' + new Date(result.generatedAt).toLocaleDateString(lang);
-        if (result.briefBasis === 'document-excerpt' && result.evidence?.length) {
-          holder.querySelector('[data-ai-scope]').textContent = L(lang,'Perustuu alkuperäisasiakirjan otteisiin. Ehdotuksen kuvaus ei yksin selitä kaikkia äänestysvaihtoehtoja.','Bygger på utdrag ur originaldokumentet. Beskrivningen av förslaget förklarar inte ensam alla omröstningsalternativ.','Based on original-document excerpts. The proposal description does not by itself explain every voting alternative.');
+        const renderEvidence = language => {
+          if (result.briefBasis !== 'document-excerpt' || !result.evidence?.length) return;
           const evidence = holder.querySelector('[data-ai-evidence]');
-          for (const passage of result.evidence) {
+          evidence.replaceChildren();
+          const passages = result.evidence.map(p => ({...p, language: p.language || result.documents?.find(d => d.url === p.url)?.language}));
+          const matching = passages.filter(p => p.language === language);
+          const scope = holder.querySelector('[data-ai-scope]');
+          scope.textContent = language !== 'en' && !matching.length
+            ? L(language, 'Suomenkielistä asiakirjaotetta ei ole saatavilla. Lähteet ovat muulla kielellä.', 'Svenskt dokumentutdrag saknas. Källorna är på ett annat språk.')
+            : L(language,'Perustuu alkuperäisasiakirjan otteisiin. Ehdotuksen kuvaus ei yksin selitä kaikkia äänestysvaihtoehtoja.','Bygger på utdrag ur originaldokumentet. Beskrivningen av förslaget förklarar inte ensam alla omröstningsalternativ.','Based on original-document excerpts. The proposal description does not by itself explain every voting alternative.');
+          scope.lang = language;
+          for (const passage of matching.length ? matching : passages) {
             if (!safeURL(passage.url) || typeof passage.quote !== 'string') continue;
             const block = document.createElement('blockquote'), link = document.createElement('a');
-            block.textContent = passage.quote; link.href = safeURL(passage.url); link.target = '_blank'; link.rel = 'noreferrer'; link.textContent = passage.document || L(lang,'Asiakirja','Dokument','Document');
+            if (passage.language) block.lang = passage.language;
+            block.textContent = passage.quote;
+            link.href = safeURL(passage.url); link.target = '_blank'; link.rel = 'noreferrer';
+            link.textContent = passage.document || L(lang,'Asiakirja','Dokument','Document');
             evidence.append(link,block);
           }
-        }
+        };
+        renderEvidence(lang);
         const buttons = [...content.querySelectorAll('[role="tab"]')];
         const select = button => {
           buttons.forEach(tab => { tab.setAttribute('aria-selected', String(tab === button)); tab.tabIndex = tab === button ? 0 : -1; });
           panel.lang = button.dataset.aiLanguage;
           panel.setAttribute('aria-labelledby', button.id);
           renderText(button.dataset.aiLanguage);
+          renderEvidence(button.dataset.aiLanguage);
         };
         buttons.forEach((button, i) => {
           button.onclick = () => select(button);
