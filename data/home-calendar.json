@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T08:21:38.826Z",
+  "updatedAt": "2026-12-21T09:07:24.095Z",
   "from": "2026-11-01",
   "until": "2027-07-01",
   "events": [
@@ -1693,6 +1693,23 @@
           }
         ]
       }
+    },
+    {
+      "id": "content_15587",
+      "date": "2027-01-12",
+      "startsAt": "2027-01-12T14:00:00.000Z",
+      "endsAt": "2027-01-12T15:30:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: Miten edistää eläinten oikeuksia tulevalla hallituskaudella?"
+      },
+      "description": {
+        "fi": "Kansanedustaja Tiina Elo (vihr.) järjestää keskustelutilaisuuden eläinten oikeuksien ja hyvinvoinnin edistämisestä tulevalla hallituskaudella. Tilaisuudessa kuullaan neljä asiantuntijapuheenvuoroa siitä, millaisia kirjauksia tulevaan hallitusohjelmaan tulisi sisällyttää eläinten aseman ja hyvinvoinnin parantamiseksi. Asiantuntijapuheenvuorojen jälkeen käydään yhteistä keskustelua parhaista keinoista edistää eläinten oikeuksia ja hyvinvointia yhteiskunnassa. Ohjelma Klo 16.00 Kahvitarjoilu Klo 16.30 Avaussanat, kansanedustaja Tiina Elo Klo 16.35 Asiantuntijoiden politiikkasuositukset: Tiina Ollila, erityisasiantuntija, Animalia…"
+      },
+      "location": {
+        "fi": "Kansalaisinfo, Arkadiankatu 3"
+      },
+      "links": {}
     },
     {
       "id": "content_15582",
