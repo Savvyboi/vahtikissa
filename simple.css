@@ -57,6 +57,7 @@ a.easy-card:hover{border-color:var(--blue)}
 .easy-bar span{display:block;height:100%;background:var(--blue)}
 .easy-bar .easy-bar-yes{background:var(--yes)}.easy-bar .easy-bar-no{background:var(--no)}.easy-bar .easy-bar-abstain{background:var(--blank)}.easy-bar .easy-bar-absent{background:var(--absent)}
 .easy-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .75rem;margin:0 0 1.5rem;font-size:.9rem;color:var(--blue)}
+.easy-breadcrumb>a{display:inline-flex;align-items:center;min-height:44px}
 .easy-choices{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.25rem 0}
 .easy-choices>a{display:inline-flex;align-items:center;min-height:44px;padding:.5rem .85rem;border:1px solid var(--line);border-radius:30px;color:var(--blue);font-size:.9rem;text-decoration:none}
 .easy-choices button[aria-pressed="true"],.easy-choices a[aria-current="page"],.easy-page button[aria-current="page"]{background:var(--blue);color:var(--white)}
