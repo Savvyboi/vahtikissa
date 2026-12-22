@@ -41,6 +41,12 @@ try {
       await page.screenshot({path:fileURLToPath(new URL(file,output)),fullPage:false});report.screenshots.push(file);
     };
     const audit=async label=>{
+      // Previous interactions can leave a sticky header over the next route.
+      await page.evaluate(async()=>{
+        await document.fonts.ready;
+        window.scrollTo({top:0,behavior:'instant'});
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      });
       await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
       const violations=await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}})).violations.map(item=>({id:item.id,nodes:item.nodes.slice(0,4).map(node=>({target:node.target,summary:node.failureSummary}))})));
       report.audits.push({label,violations});assert.deepEqual(violations,[],label);
@@ -151,6 +157,19 @@ try {
           if(route.startsWith('members/'))await page.locator('[data-member-profile][aria-busy="false"]').waitFor();
           if(route==='members')for(const panel of await page.locator('[data-filter-panel]').all())await panel.evaluate(element=>{element.open=true});
           await audit(`${view} / ${theme} / ${width}px / ${route}`);
+          if(view==='simple' && route==='influence' && width===390){
+            // Reproduce a partially covered tab, then verify keyboard focus reveals it.
+            const tab=page.locator('[data-easy-influence-tab="interests"]');
+            await tab.evaluate(node=>window.scrollBy({top:node.getBoundingClientRect().top-70,behavior:'instant'}));
+            await page.locator('[data-easy-influence-tab="gifts"]').evaluate(node=>node.focus({preventScroll:true}));
+            await page.keyboard.press('Tab');
+            await page.waitForFunction(()=>{
+              const rect=document.activeElement.getBoundingClientRect();
+              return document.activeElement.matches('[data-easy-influence-tab="interests"]')
+                && rect.top>=document.querySelector('.site-header').getBoundingClientRect().bottom
+                && rect.bottom<=innerHeight && rect.height>=24 && rect.width>=24;
+            },null,{timeout:3000});
+          }
           if(route==='influence'){
             await page.locator('[data-influence-common="period"]').selectOption(year);await order.selectOption('amount:desc');
             await page.locator('[data-influence-common="query"]').scrollIntoViewIfNeeded();await screenshot(`${theme}-${width}-gifts`);
