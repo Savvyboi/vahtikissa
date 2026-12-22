@@ -45,8 +45,30 @@ export function groupHomeVotes(votes) {
   return groups;
 }
 
-const finalQuestion = vote => /^(?:lakiehdotukse(?:n|ten) hyväksyminen\s+jaa\s*\/\s*hylkääminen\s+ei|lagförslage(?:t|n) godkänns\s+ja\s*\/\s*förkastas\s+nej)[.!]?$/iu
+const finalQuestion = vote => /^(?:lakiehdotu(?:ksen|sten) hyväksyminen\s+jaa?\s*\/\s*hylkääminen\s+ei|lagförslage(?:t|n) godkänns\s+ja\s*\/\s*förkastas\s+nej)[.!]?$/iu
   .test((vote.question || vote.questionSv || '').trim());
+
+const countLabels = {
+  votes: [['äänestys','omröstning','vote'], ['äänestystä','omröstningar','votes']],
+  members: [['kansanedustaja','ledamot','MP'], ['kansanedustajaa','ledamöter','MPs']],
+  speeches: [['puheenvuoro','anförande','speech'], ['puheenvuoroa','anföranden','speeches']],
+  legislation: [['lakiasia','riksdagsärende','legislative matter'], ['lakiasiaa','riksdagsärenden','legislative matters']],
+  amendments: [['muutosehdotus','ändringsförslag','amendment'], ['muutosehdotusta','ändringsförslag','amendments']]
+};
+
+export function countLabel(key, count, lang) {
+  return local(lang, ...countLabels[key][count === 1 ? 0 : 1]);
+}
+
+export function homeStats(counts, lang) {
+  const stats = Object.keys(countLabels).map(key =>
+    `<div class="stat"><strong>${counts[key].toLocaleString(lang)}</strong> <span>${countLabel(key, counts[key], lang)}</span></div>`);
+  return `<div class="stat-strip">${stats.join(' ')}
+  </div><p class="sub">${local(lang,
+    'Mukana ovat myös entiset edustajat tältä vaalikaudelta. Puhemies ei äänestä, joten merkintöjä on 199 poissaolot mukaan lukien.',
+    'Tidigare ledamöter under valperioden ingår. Talmannen röstar inte, så det blir 199 poster inklusive frånvaro.',
+    'MPs who left during the term are included. The Speaker does not vote, so each roll call has 199 entries including absences.')}</p>`;
+}
 
 export function homeActions(lang) {
   return `<div class="home-actions">
@@ -64,6 +86,10 @@ export function homeHeroArt(lang) {
   </svg>`;
 }
 
+export function photoCredit(lang, { source, credit, license }) {
+  return `<a href="${e(source)}">${e(credit)}</a> · <a href="${e(license)}" rel="license">CC BY 4.0</a> · ${local(lang, 'rajattu', 'beskuren', 'cropped')}`;
+}
+
 export function homeParliamentPhoto(lang) {
   const alt = local(lang, 'Mustavalkoinen valokuva Eduskuntatalosta ja autoista Mannerheimintiellä',
     'Svartvitt foto av riksdagshuset och bilar på Mannerheimvägen',
@@ -73,9 +99,10 @@ export function homeParliamentPhoto(lang) {
     <img src="assets/home-parliament-1980.jpg" width="1200" height="1165" loading="lazy" decoding="async" alt="${alt}">
     <figcaption>
       <strong>${local(lang, 'Eduskuntatalo vuonna 1980', 'Riksdagshuset 1980', 'Parliament House in 1980')}</strong>
-      <span><a href="https://www.finna.fi/Record/hkm.00DADD32-029D-409A-A008-0841FFAB1466">Volker von Bonin / ${museum}</a>
-        · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>
-        · ${local(lang, 'Rajattu', 'Beskuren', 'Cropped')}</span>
+      <span>${photoCredit(lang, {
+        source: 'https://www.finna.fi/Record/hkm.00DADD32-029D-409A-A008-0841FFAB1466',
+        credit: 'Volker von Bonin / ' + museum, license: 'https://creativecommons.org/licenses/by/4.0/'
+      })}</span>
     </figcaption>
   </figure>`;
 }

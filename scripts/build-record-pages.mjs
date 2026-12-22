@@ -16,7 +16,11 @@ const parliamentAPI = 'https://api.eduskunta.fi/';
 const repository = 'https://github.com/Savvyboi/vahtikissa';
 const memberDirectory = { path: '/kansanedustajat.html', label: 'Kansanedustajat' };
 const voteDirectory = { path: '/aanestykset.html', label: 'Äänestykset' };
-const methods = { path: '/tietoa.html', label: 'Lähteet ja menetelmät' };
+const methods = {
+  fi: { path: '/tietoa.html', label: 'Lähteet ja menetelmät' },
+  sv: { path: '/sv/om.html', label: 'Källor och metoder' },
+  en: { path: '/en/about.html', label: 'Sources and methods' }
+};
 const budgetPage = { path: '/budjetti.html', label: 'Valtion budjetti' };
 const electionsPage = { path: '/vaalit-2023.html', label: 'Eduskuntavaalit 2023' };
 const pilotBills = {
@@ -119,8 +123,10 @@ function pageHTML({ path, title, description, body, lang = 'fi', parent, variant
   const switcher = variants ? `<nav aria-label="${['Kieli', 'Språk', 'Language'][localeIndex]}" class="record-language">
     ${languages.map((language, index) => `<a href="${variants[language]}" hreflang="${language}" lang="${language}"${lang === language ? ' aria-current="page"' : ''}>${languageNames[index]}</a>`).join(' ')}
   </nav>` : '';
-  const navigation = (lang === 'fi' ? [memberDirectory, billDirectories.fi, voteDirectory, budgetPage, electionsPage, methods] : [billDirectories[lang]])
+  const navigation = (lang === 'fi' ? [memberDirectory, billDirectories.fi, voteDirectory, budgetPage, electionsPage, methods.fi]
+    : [billDirectories[lang], methods[lang]])
     .filter(item => item.path !== path);
+  const back = ['Takaisin sovellukseen', 'Tillbaka till appen', 'Back to app'][localeIndex];
   const social = [
     ['title', pageTitle], ['description', description], ['image', image], ['image:alt', meta.imageAlt]
   ];
@@ -153,17 +159,23 @@ ${social.map(([key, value]) => `<meta name="twitter:${key}" content="${e(value)}
 <link rel="stylesheet" href="/brutalist-theme.css?v=coverage">
 </head>
 <body>
-<main class="page record-page">
-<nav aria-label="${['Sijainti sivustolla', 'Plats på webbplatsen', 'Breadcrumb'][localeIndex]}" class="record-breadcrumb">
-  <ol role="list">${trail.slice(0, -1).map(({ path, label }) => `<li>${link(path, label)}</li>`).join('')}</ol>
-</nav>
-${switcher}
+<div class="page record-page">
+<header class="record-header">
+  <nav aria-label="${['Sijainti sivustolla', 'Plats på webbplatsen', 'Breadcrumb'][localeIndex]}" class="record-breadcrumb">
+    <ol role="list"><li><a href="/"><span aria-hidden="true">←</span> ${e(meta.name)} · ${back}</a></li>${parent ? `<li>${link(parent.path, parent.label)}</li>` : ''}</ol>
+  </nav>
+  ${switcher}
+</header>
+<main>
 <h1>${e(title)}</h1>
 ${body}
-${navigation.length ? `<nav aria-label="${['Tietosivut', 'Faktasidor', 'Reference pages'][localeIndex]}" class="record-links">
-  ${navigation.map(({ path, label }) => link(path, label)).join(' ')}
-</nav>` : ''}
 </main>
+<footer>
+<nav aria-label="${['Tietosivut', 'Faktasidor', 'Reference pages'][localeIndex]}" class="record-links">
+  ${navigation.map(({ path, label }) => link(path, label)).join(' ')}
+</nav>
+</footer>
+</div>
 </body>
 </html>`;
 }
@@ -363,21 +375,53 @@ function billPages(add, parliament, memberPaths) {
   return votes;
 }
 
-function methodsPage(add) {
-  const description = 'Vahtikissan viralliset datalähteet, eduskuntaseurannan kattavuus ja ohjeet tietojen tarkistamiseen ja viittaamiseen.';
-  const sources = [
-    { url: parliamentAPI, label: 'Eduskunnan avoin data · edustajat, äänestykset, puheenvuorot ja lakiasiat' },
-    { url: 'https://avoindata.tutkihallintoa.fi/api-details#api=valtiontalous', label: 'Valtiokonttorin avoin data · valtion talousarvio ja toteutuma' },
-    { url: 'https://pxdata.stat.fi/PxWeb/pxweb/fi/StatFin/StatFin__evaa/', label: 'Tilastokeskus · eduskuntavaalien tulokset' },
-    { url: 'https://www.avoimuusrekisteri.fi/', label: 'Avoimuusrekisteri · ilmoitetut lobbausyhteydenotot' },
-    { url: 'https://www.fsd.tuni.fi/pohtiva/vaalit/6', label: 'Pohtiva · vuoden 2023 puolueohjelmat' }
-  ];
-  add({ path: methods.path, title: 'Vahtikissan lähteet ja menetelmät', description, sources,
-    body: `<p class="lead">Vahtikissa on riippumaton avoimen lähdekoodin palvelu, joka kokoaa Suomen eduskunnan ja muiden viranomaisten avointa dataa.</p>
-      ${section('Aineiston kattavuus', '<p>Eduskuntaseuranta alkaa 2.4.2023. Edustajasivuilla näkyvät seuranta-aineistoon kirjatut äänestysmerkinnät ja puheenvuorot. Äänestysmerkintöihin sisältyvät poissaolot. Poissaolomerkintä ei kerro poissaolon syytä.</p>')}
-      ${section('Viralliset datalähteet', sourceLinks(sources))}
-      ${section('Tietojen tarkistaminen ja siteeraaminen', '<p>Kun viittaat tietoihin, mainitse sivun osoite, asiakirja- tai äänestystunnus ja tietojen päiväys. Tarkista mahdolliset korjaukset tai uudemmat päätökset sivulta linkitetystä virallisesta lähteestä.</p>'
-        + `<p>${link(app('about'), 'Tarkemmat laskentamenetelmät')} · ${link(repository, 'Lähdekoodi')} · ${link(repository + '/issues', 'Ilmoita virheestä')}</p>`)}` });
+function methodsPages(add) {
+  const variants = Object.fromEntries(languages.map(lang => [lang, methods[lang].path]));
+  for (const [index, lang] of languages.entries()) {
+    const local = (fi, sv, en) => [fi, sv, en][index];
+    const sources = [
+      { url: parliamentAPI, label: local(
+        'Eduskunnan avoin data · edustajat, äänestykset, puheenvuorot ja lakiasiat',
+        'Riksdagens öppna data · ledamöter, omröstningar, anföranden och riksdagsärenden',
+        'Parliament of Finland open data · MPs, votes, speeches and legislative matters') },
+      { url: 'https://avoindata.tutkihallintoa.fi/api-details#api=valtiontalous', label: local(
+        'Valtiokonttorin avoin data · valtion talousarvio ja toteutuma',
+        'Statskontorets öppna data · statsbudgeten och dess utfall',
+        'State Treasury open data · national budget and actual spending') },
+      { url: 'https://pxdata.stat.fi/PxWeb/pxweb/fi/StatFin/StatFin__evaa/', label: local(
+        'Tilastokeskus · eduskuntavaalien tulokset', 'Statistikcentralen · resultat i riksdagsval',
+        'Statistics Finland · parliamentary election results') },
+      { url: 'https://www.avoimuusrekisteri.fi/', label: local(
+        'Avoimuusrekisteri · ilmoitetut lobbausyhteydenotot', 'Öppenhetsregistret · rapporterade lobbykontakter',
+        'Transparency Register · reported lobbying contacts') },
+      { url: 'https://www.fsd.tuni.fi/pohtiva/vaalit/6', label: local(
+        'Pohtiva · vuoden 2023 puolueohjelmat', 'Pohtiva · partiernas valprogram 2023', 'Pohtiva · 2023 party platforms') }
+    ];
+    const description = local(
+      'Vahtikissa on riippumaton avoimen lähdekoodin palvelu, joka kokoaa Suomen eduskunnan ja muiden viranomaisten avointa dataa.',
+      'Vaktkatt är en oberoende tjänst med öppen källkod som samlar öppna data från Finlands riksdag och andra myndigheter.',
+      'Vahtikissa is an independent, open-source service that brings together open data from the Finnish Parliament and other public authorities.');
+    const coverage = local(
+      'Eduskuntaseuranta alkaa 2.4.2023. Edustajasivuilla näkyvät seuranta-aineistoon kirjatut äänestysmerkinnät ja puheenvuorot. Äänestysmerkintöihin sisältyvät poissaolot. Poissaolomerkintä ei kerro poissaolon syytä.',
+      'Uppföljningen av riksdagen börjar den 2 april 2023. Ledamöternas sidor visar registrerade röster och anföranden under perioden. Röstningsuppgifterna omfattar också frånvaro. Orsaken till frånvaron framgår inte.',
+      'Coverage starts on 2 April 2023. MP profiles show recorded votes and speeches during this period. Voting records include absences but do not explain why an MP was absent.');
+    const citation = local(
+      'Kun viittaat tietoihin, mainitse sivun osoite, asiakirja- tai äänestystunnus ja tietojen päiväys. Tarkista mahdolliset korjaukset tai uudemmat päätökset sivulta linkitetystä virallisesta lähteestä.',
+      'Ange sidans adress, dokumentets eller omröstningens identifierare och uppgifternas datum när du hänvisar till uppgifterna. Följ länken till den officiella källan för att kontrollera rättelser eller senare beslut.',
+      'When citing data, include the page URL, the document or vote ID and the date of the data. Follow the link to the official source to check for corrections or later decisions.');
+    const more = [
+      link(app('about'), local('Tarkemmat laskentamenetelmät', 'Så görs beräkningarna', 'How calculations work')),
+      link(repository, local('Lähdekoodi', 'Källkod', 'Source code')),
+      link(repository + '/issues', local('Ilmoita virheestä', 'Rapportera ett fel', 'Report an error'))
+    ];
+    add({ path: variants[lang], lang, variants, description, sources,
+      title: local('Vahtikissan lähteet ja menetelmät', 'Vaktkatts källor och metoder', 'Vahtikissa sources and methods'),
+      body: `<p class="lead">${e(description)}</p>
+        ${section(local('Aineiston kattavuus', 'Materialets omfattning', 'Data coverage'), `<p>${e(coverage)}</p>`)}
+        ${section(local('Viralliset datalähteet', 'Officiella datakällor', 'Official data sources'), sourceLinks(sources))}
+        ${section(local('Tietojen tarkistaminen ja siteeraaminen', 'Kontrollera och hänvisa till uppgifter', 'Checking and citing data'),
+          `<p>${e(citation)}</p><p>${more.join(' · ')}</p>`)}` });
+  }
 }
 
 function civicPages(add, budget, elections) {
@@ -442,7 +486,7 @@ export function recordPages(parliament, profiles, publicPaths, { budget, electio
   memberPages(add, parliament, profiles, publicPaths);
   const memberPaths = new Set([...pages.keys()].filter(file => file.startsWith('edustajat/')).map(file => '/' + file));
   const votes = billPages(add, parliament, memberPaths);
-  methodsPage(add);
+  methodsPages(add);
   civicPages(add, budget, elections);
   const state = searchFreshness(tracked, previous, now);
   const locations = ['', ...[...pages.keys()].sort()];

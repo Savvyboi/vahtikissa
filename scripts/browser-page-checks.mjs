@@ -1,7 +1,49 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+async function checkHomeCalendar(browser, url) {
+  const page = await browser.newPage({ serviceWorkers: 'block', timezoneId: 'America/New_York' });
+  try {
+    // Helsinki has crossed midnight. A later sitting must not replace today.
+    const updatedAt = '2026-12-21T22:30:00Z';
+    await page.clock.setFixedTime(new Date(updatedAt));
+    const calendar = {
+      updatedAt, from: '2026-12-01', until: '2027-02-01',
+      events: ['2026-12-29', '2027-01-12', '2027-01-12'].map((date, index) =>
+        ({ id: String(index), date, kind: 'plenary', title: { fi: 'Täysistunto' } }))
+    };
+    await page.route('**/data/parliament/overview.json', async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...await response.json(), calendar } });
+    });
+    await page.route('**/data/home-calendar.json', route => route.fulfill({ json: calendar }));
+    await page.goto(url + '/?view=full#/overview');
+    const grid = page.getByRole('grid');
+    await grid.waitFor();
+    assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
+    assert.equal(await grid.getByRole('columnheader').count(), 7);
+    for (const name of ['maanantai', 'tiistai', 'keskiviikko', 'torstai', 'perjantai', 'lauantai', 'sunnuntai']) {
+      assert.equal(await grid.getByRole('columnheader', { name, exact: true }).count(), 1);
+    }
+    assert.equal(await grid.getByRole('row').first().textContent(), 'ma ti ke to pe la su');
+    const today = grid.getByRole('button', { name: /22\. joulukuuta 2026, 0 tapahtumaa/ });
+    assert.equal(await today.getAttribute('aria-current'), 'date');
+    assert.equal(await today.getAttribute('tabindex'), '0');
+    assert.match(await page.locator('#home-calendar-selected').innerText(), /^Tänään/);
+    const next = page.locator('[data-calendar-action="event"]');
+    assert.equal(await next.innerText(), 'Seuraava tapahtuma → 29.12.');
+    await today.press('ArrowDown');
+    assert.equal(await next.innerText(), 'Seuraava tapahtuma → 12.1.2027');
+    assert.equal(await page.getByRole('link', { name: /Eduskunnan virallinen kalenteri/ }).count(), 1);
+    await next.click();
+    assert.equal(await grid.locator('button:focus').getAttribute('data-calendar-day'), '2027-01-12');
+    assert.equal(await page.locator('.home-calendar-event').count(), 2);
+    assert.equal(await page.locator('.home-calendar a[href*="?week=2027-02"]').count(), 1);
+  } finally { await page.close(); }
+}
+
 export async function checkPageRegressions(browser, url) {
+  await checkHomeCalendar(browser, url);
   const data = JSON.parse(await readFile(new URL('../data/parliament.json', import.meta.url), 'utf8'));
   const member = data.members.find(item => item.lastName === 'Orpo');
   const vote = data.votes.find(item => item.document);
@@ -44,6 +86,23 @@ export async function checkPageRegressions(browser, url) {
       assert.equal(await link.getAttribute('href'), 'assets/cat-character.svg');
       assert.match(await cat.getAttribute('alt'), language === 'en' ? /cat in a basket/ : language === 'sv' ? /katten/ : /kissa/);
     }
+    await page.goto(url + '/?view=full#/speeches');
+    await ready();
+    assert.equal(await page.locator('[data-speech-match] option[value="phrase"]').textContent(), 'Exact phrase');
+    assert.equal(await page.locator('.research-controls').getAttribute('aria-label'), 'Speech research tools');
+    await page.goto(url + '/?view=full#/influence');
+    await ready();
+    await page.locator('[data-influence-filter="mp"]').waitFor({ state: 'attached' });
+    assert.equal(await page.locator('label:has([data-influence-filter="mp"]) > span').textContent(), 'MP');
+    await page.goto(url + '/?view=full#/legislation');
+    await ready();
+    assert.equal(await page.locator('[data-legislation-type] option[value="HE"]').textContent(), 'Government proposal (HE)');
+    assert.equal(await page.locator('[data-legislation-status] option[value="__ongoing__"]').textContent(), 'In progress');
+    assert.equal(await page.locator('[data-legislation-topic] option[value="economy"]').textContent(), 'Money and taxes');
+    assert.match(await page.locator('[data-legislation-count]').textContent(), /legislative matters$/);
+    await page.locator('[data-legislation-list] a.row-link').first().click();
+    await page.locator('.legislation-detail').waitFor();
+    assert.equal(await page.locator('.legislation-timeline').getAttribute('aria-label'), 'Typical stages of a bill');
     for (const view of ['full', 'simple']) {
       await page.goto(url + '/?view=' + view + '#/overview');
       await ready();

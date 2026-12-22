@@ -109,6 +109,13 @@ export async function checkPrimaryNavigation(page) {
       // opening the menu, so the assertion measures the stable viewport.
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       const menu=page.locator('.menu-button'),mobile=await menu.isVisible();
+      if (viewport.width <= 390) {
+        const header = await page.locator('.site-header').evaluate(node => [...node.children].map(control => ({
+          top: control.offsetTop, width: control.offsetWidth, height: control.offsetHeight
+        })));
+        assert.equal(new Set(header.map(control => control.top)).size, 2, language + ' header uses two rows');
+        assert.ok(header.every(control => control.width >= 44 && control.height >= 44), language + ' mobile header touch targets');
+      }
       if(mobile){
         await menu.focus();await page.keyboard.press('Enter');
         assert.equal(await menu.getAttribute('aria-expanded'),'true');

@@ -27,6 +27,7 @@ data/ai-request-budget.json.tmp
 /aanestykset.html
 /aanestykset/
 /edustajat/
+/en/about.html
 /en/bills.html
 /en/bills/
 /esitykset/
@@ -34,6 +35,7 @@ data/ai-request-budget.json.tmp
 /lakiasiat.html
 /sv/lagforslag.html
 /sv/lagforslag/
+/sv/om.html
 /tietoa.html
 /budjetti.html
 /vaalit-2023.html

@@ -83,6 +83,22 @@ try {
     assert.equal(await page.locator('html').getAttribute('lang'), 'sv');
     assert.equal(await page.locator('h1').count(), 1);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'Reference pages fit mobile viewports');
+    await page.goto(new URL('/tietoa.html', url).href);
+    for (const [lang, path, heading, directory] of [
+      ['sv', '/sv/om.html', 'Officiella datakällor', '/sv/lagforslag.html'],
+      ['en', '/en/about.html', 'Official data sources', '/en/bills.html'],
+      ['fi', '/tietoa.html', 'Viralliset datalähteet', '/lakiasiat.html']
+    ]) {
+      await page.locator(`header a[hreflang="${lang}"]`).click();
+      assert.equal(new URL(page.url()).pathname, path);
+      assert.equal(await page.locator('html').getAttribute('lang'), lang);
+      assert.equal(await page.locator('header [aria-current="page"]').getAttribute('hreflang'), lang);
+      assert.ok(await page.getByRole('heading', { name: heading, exact: true }).isVisible());
+      assert.ok(await page.locator(`footer a[href="${directory}"]`).isVisible());
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    }
+    await page.getByRole('banner').locator('a[href="/"]').click();
+    assert.ok(await page.locator('.site-introduction').isVisible());
   } finally { await staticContext.close(); }
 
   const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] });
@@ -153,6 +169,10 @@ try {
       await share.getByRole('button', { name: 'Kopioi linkki' }).click();
       await share.getByText('Linkki kopioitu.').waitFor();
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), SITE_URL + 'aanestykset/2025-130-9.html');
+    }
+    for (const [lang, path] of [['sv', '/sv/om.html'], ['en', '/en/about.html'], ['fi', '/tietoa.html']]) {
+      await page.locator('.language-select').selectOption(lang);
+      assert.equal(await page.locator('.footer-records').getAttribute('href'), path);
     }
     for (const [theme, scheme] of [['brutalist', 'light'], ['brutalist-dark', 'dark']]) {
       await page.goto(url + '/#/overview');

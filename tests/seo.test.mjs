@@ -134,6 +134,18 @@ test('generated sitemap pages have unique metadata and are reachable through HTM
   assert.match(pages.get('aanestykset/2025-130-9.html'), /<a href="\/edustajat\/1504\.html">Pauli Aalto-Setälä<\/a>/u);
   assert.match(pages.get('aanestykset/2025-130-9.html'), /<title>Rahapelit .*HE 16\/2025 vp/u);
   assert.ok(pages.has('esitykset/he-2026-174.html'));
+  for (const [lang, methods, directory] of [
+    ['fi', 'tietoa.html', 'lakiasiat.html'],
+    ['sv', 'sv/om.html', 'sv/lagforslag.html'],
+    ['en', 'en/about.html', 'en/bills.html']
+  ]) {
+    const html = pages.get(methods);
+    assert.ok(html.includes(`<html lang="${lang}"`));
+    assert.match(html, /<header class="record-header">[\s\S]*?<a href="\/">/);
+    assert.equal([...html.matchAll(/<a [^>]+hreflang=/g)].length, 3);
+    assert.ok(html.includes(`href="/${directory}"`));
+    assert.ok(pages.get(directory).includes(`href="/${methods}"`));
+  }
 });
 
 test('sitemap dates advance only for changed page content', () => {

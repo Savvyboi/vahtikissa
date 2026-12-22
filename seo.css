@@ -11,12 +11,14 @@
 .record-page p{max-width:72ch}
 .record-page section{margin-block:2rem}
 .record-page li+li{margin-top:.4rem}
+.record-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.record-header a,.record-links a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;text-underline-offset:.2em}
+.record-breadcrumb li:first-child{font-weight:700}
 .record-breadcrumb ol,.record-language,.record-links{display:flex;flex-wrap:wrap;gap:.45rem 1.25rem}
 .record-breadcrumb ol{margin:0;padding:0;list-style:none}
 .record-breadcrumb li+li{margin-top:0}
 .record-breadcrumb li+li::before{content:"/";margin-inline-end:.8rem}
-.record-language{margin-top:.75rem}
-.record-language [aria-current="page"]{font-weight:700}
+.record-language [aria-current="page"]{font-weight:700;text-decoration-thickness:3px;color:var(--ink)}
 .record-links{border-top:1px solid var(--line);margin-top:2rem;padding-top:1rem}
 .record-meta,.record-period{color:var(--muted)}
 .record-portrait{border-radius:var(--radius);object-fit:cover}

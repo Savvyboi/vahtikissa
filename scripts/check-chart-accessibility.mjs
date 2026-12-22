@@ -82,18 +82,34 @@ try {
     document.body.append(probes);
   }, parties);
   const minimums = {};
-  for (const theme of ['light', 'dark', 'art-dark', 'contrast']) {
+  for (const theme of await page.locator('.theme-select option').evaluateAll(options => options.map(option => option.value))) {
     await page.locator('.theme-select').selectOption(theme);
-    const results = await page.locator('#party-contrast-probes .speech-party').evaluateAll(badges => {
+    const { results, controls } = await page.locator('#party-contrast-probes .speech-party').evaluateAll(badges => {
       const luminance = color => {
         const rgb = color.match(/[\d.]+/g).slice(0, 3).map(value => Number(value) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
         return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
       };
-      return badges.map(badge => {
-        const style = getComputedStyle(badge), foreground = luminance(style.color), background = luminance(style.backgroundColor);
-        return { party: badge.dataset.party, ratio: (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05) };
+      const ratio = (a, b) => {
+        const x = luminance(a), y = luminance(b);
+        return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+      };
+      const results = badges.map(badge => {
+        const style = getComputedStyle(badge);
+        return { party: badge.dataset.party, ratio: ratio(style.color, style.backgroundColor) };
       });
+      const header = document.querySelector('.site-header');
+      const surface = getComputedStyle(header).backgroundColor;
+      const controls = [...header.querySelectorAll('.view-toggle, .menu-button, .theme-control, .language-select, .search-button')].map(control => {
+        const style = getComputedStyle(control);
+        const background = style.backgroundColor === 'rgba(0, 0, 0, 0)' ? surface : style.backgroundColor;
+        return { name: control.className, text: ratio(style.color, background), border: ratio(style.borderTopColor, surface) };
+      });
+      return { results, controls };
     });
+    assert.equal(controls.length, 5);
+    for (const { name, text, border } of controls) {
+      assert.ok(text >= 4.5 && border >= 3, `${theme} / ${name} contrast, text ${text.toFixed(2)}, border ${border.toFixed(2)}`);
+    }
     assert.equal(results.length, parties.length);
     for (const result of results) assert.ok(result.ratio >= 4.5, `${theme} / ${result.party}: ${result.ratio.toFixed(2)}:1 is below WCAG AA`);
     minimums[theme] = Math.min(...results.map(result => result.ratio)).toFixed(2);
