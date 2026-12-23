@@ -19,13 +19,6 @@ const matches = (query, values) => !normal(query) || values.some(value => normal
 const original = (item, key, lang) => lang === 'sv' && item[`${key}Sv`] ? item[`${key}Sv`] : item[key] || '';
 const newest = items => [...items].sort((a, b) => String(b.latestDate || b.date || '').localeCompare(String(a.latestDate || a.date || '')));
 const locale = lang => lang === 'en' ? 'en-GB' : lang === 'sv' ? 'sv-FI' : 'fi-FI';
-const englishTopics = {
-  'social-health': 'Health and wellbeing', economy: 'Money and taxes', defence: 'Defence and security',
-  environment: 'Environment and energy', education: 'Education and culture', justice: 'Justice and rights',
-  transport: 'Transport and communication', agriculture: 'Farming and forestry', 'foreign-eu': 'World affairs and the EU',
-  governance: 'Government and municipalities', other: 'Other topics'
-};
-
 function buildIndex(data) {
   if (indexes.has(data)) return indexes.get(data);
   const index = { votes: new Map(), members: new Map(), parties: new Map(
@@ -65,8 +58,9 @@ function createView(context) {
     official: ui('Avaa virallinen lähde', 'Öppna den officiella källan', 'Open official source'),
     yes: ui('JAA', 'JA', 'YES'), no: ui('EI', 'NEJ', 'NO'), abstain: ui('Tyhjää', 'Blankt', 'Abstained'), absent: ui('Poissa', 'Frånvarande', 'Absent')
   };
-  const topic = key => lang === 'en' ? englishTopics[key] || key : policyTopicOptions(lang).find(item => item.key === key)?.label || key;
-  const topicOptions = () => [['all', label.allTopics], ...policyTopicOptions(lang).map(item => [item.key, topic(item.key)])];
+  const topics = new Map(policyTopicOptions(lang).map(item => [item.key, item.label]));
+  const topic = key => topics.get(key) || key;
+  const topicOptions = () => [['all', label.allTopics], ...topics];
   const partyOptions = () => [['all', label.allParties], ...(data.parties || []).map(item => [item.code, party(item.code)]).sort((a, b) => a[1].localeCompare(b[1], lang))];
   const topicTags = item => {
     const keys = policyTopicKeys(item);

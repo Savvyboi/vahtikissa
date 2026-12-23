@@ -1,4 +1,5 @@
 import { escapeHTML as e } from '../app-utils.js';
+import { photoCredit } from '../home-overview.js?v=colonnade-lines';
 import { currentStoryCatalogue, previousStories, featuredStory } from './catalogue.js';
 
 const stories = [...Object.values(currentStoryCatalogue), ...previousStories];
@@ -39,15 +40,13 @@ export function renderHomeFeaturedStory(lang) {
   const language = ['fi', 'sv', 'en'].indexOf(lang);
   const story = stories.find(item => item.id === featuredStory.id);
   const { status, titles, summaries, source, photo } = featuredStory;
-  const cropped = ['rajattu', 'beskuren', 'cropped'][language];
   return `<article class="home-featured-story">
     <figure>
       <img src="assets/home-rental-housing.webp" width="896" height="636" alt="${e(photo.alt[language])}" decoding="async">
-      <figcaption><a href="${e(photo.source)}">${e(photo.credit)}</a> ·
-        <a href="${e(photo.license)}">CC BY 4.0</a> · ${cropped}</figcaption>
+      <figcaption>${photoCredit(lang, photo)}</figcaption>
     </figure>
     <div class="home-story-copy">
-      <p class="home-kicker"><a href="#/stories">${e(storyLabels[lang].title)}</a> <span>${e(status[language])}</span></p>
+      <p class="home-kicker"><a href="#/stories">${['Kaikki jutut', 'Alla artiklar', 'All stories'][language]}</a> <span>${e(status[language])}</span></p>
       <h2><a href="${storyPath(story)}">${e(titles[language])} <span aria-hidden="true">→</span></a></h2>
       <p>${e(summaries[language])}</p>
       <a class="home-story-source" href="${e(source)}" target="_blank" rel="noreferrer">531/2026 · Finlex <span aria-hidden="true">↗</span></a>

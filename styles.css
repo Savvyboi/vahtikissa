@@ -132,7 +132,7 @@ html[data-theme="contrast"]{color-scheme:dark;--paper:#000;--ink:#fff;--muted:#f
 .tab-list button[aria-pressed="true"]{border-color:var(--blue);color:var(--blue)}
 /* Keep text contrast and focus indicators readable in all three themes. */
 :root{--muted:#505d70;--blank:#815600}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:3px;scroll-margin-block:100px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:3px;scroll-margin-block:max(100px,calc(var(--site-header-height,70px) + 12px)) 100px}
 button,input,select,summary{touch-action:manipulation}button,select{min-height:44px}
 main:focus{outline:none}html{scroll-padding-top:100px}.skip{z-index:100}
 .ballot-list{max-height:none;overflow:visible}.ballot-list li{min-height:44px;align-items:center}
@@ -549,7 +549,7 @@ html :is(input:not([type="checkbox"],[type="radio"],[type="range"]),select,.sear
 .about-report-form textarea:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 3px;
-  scroll-margin-block: 100px;
+  scroll-margin-block:max(100px,calc(var(--site-header-height,70px) + 12px)) 100px;
 }
 .about-report-form p { margin: 0; color: var(--muted); font-size: .9rem; }
 .about-report-form [role="status"]:empty { position: absolute; }

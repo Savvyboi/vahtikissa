@@ -22,7 +22,7 @@ try {
   };
   const audit=async label=>{
     await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
-    const violations=await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
+    const violations=await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})));
     assert.deepEqual(violations,[],label);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,label+' overflow');
   };
@@ -141,16 +141,35 @@ try {
     await summary.click();await search.fill('');
     assert.equal(await search.inputValue(),'');
     await summary.click();
+    // Tab can leave the page scrolled partway under the sticky header.
+    // Measure both panel states from the same position after each layout change.
+    const auditMembers=async label=>{
+      await page.evaluate(async()=>{
+        await document.fonts.ready;
+        window.scrollTo({top:0,behavior:'instant'});
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      });
+      if(view==='simple'){
+        const links=await page.locator('.easy-breadcrumb a').evaluateAll(nodes=>{
+          const headerBottom=document.querySelector('.site-header').getBoundingClientRect().bottom;
+          return nodes.map(node=>{
+            const {width,height,top}=node.getBoundingClientRect();
+            return width>=24 && height>=44 && top>=headerBottom;
+          });
+        });
+        assert.ok(links.length>=2 && links.every(Boolean),label+' breadcrumb targets clear the header');
+      }
+      await audit(label);
+    };
     for(const theme of ['art','art-dark','brutalist','brutalist-dark','light','dark','contrast']) {
       await page.locator('.theme-select').selectOption(theme);
-      await audit(`${view} / collapsed / ${theme}`);
-      await summary.click();await audit(`${view} / expanded / ${theme}`);await summary.click();
+      await auditMembers(`${view} / collapsed / ${theme}`);
+      await summary.click();await auditMembers(`${view} / expanded / ${theme}`);await summary.click();
     }
     await page.locator('.theme-select').selectOption('light');
-    await page.setViewportSize({width:320,height:740});await audit(`${view} / 320px / collapsed`);
-    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.setViewportSize({width:320,height:740});await auditMembers(`${view} / 320px / collapsed`);
     await page.screenshot({path:fileURLToPath(new URL(`../.hermes-tmp.release/${view}-members-mobile.png`,import.meta.url)),fullPage:false});
-    await summary.click();await audit(`${view} / 320px / expanded`);
+    await summary.click();await auditMembers(`${view} / 320px / expanded`);
     await page.setViewportSize({width:1440,height:1000});
   }
   // Views which rebuild their markup must retain both disclosure state and focus.

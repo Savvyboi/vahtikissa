@@ -142,6 +142,8 @@ npx playwright install chromium
 npm run test:browser
 ```
 
+Run `npm run test:links` to check internal links from the homepage and generated reference pages against the local data. Add `-- --external` to check the HTTP status of the Finlex, Parliament and State Treasury links on those pages. The external check reports redirects and access errors separately and stops requesting a host if it rate limits the check.
+
 On Windows with Microsoft Edge installed, use `$env:BROWSER_CHANNEL='msedge'` before the browser test instead of downloading Chromium. Checks cover the Finnish and Swedish data views, details, 320px layouts, light/dark/high-contrast themes, inclusion/exclusion behavior, sorting, pagination and keyboard focus. Automated checks help catch regressions; they do not replace usability testing with people who use assistive technology.
 
 Official portraits come from the `https://www.eduskunta.fi/api/memberImages/{memberId}` endpoint used by Parliament's member directory. `npm run sync:portraits` downloads missing portraits and creates 240px WebP copies; `npm run sync:portraits -- --refresh` refreshes existing images as well. It uses the same Playwright browser setup as the browser checks. The daily Parliament sync also fetches portraits when new member IDs appear. Portrait attribution is shown on the member list and detail pages.

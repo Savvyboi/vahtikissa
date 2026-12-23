@@ -2,10 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { filterItems, percent, routeFromHash, hydrateBallots, pageSlice, choiceLabel, localized, localizedSearchFields, memberMatchesQuery, parliamentMatterUrl, isLongSpeech, filterBallots, voteOutcome, filterVotes, filterAndSortMembers, paginationItems, searchSpeeches, voteAlternatives, brandName, legislationStatusKey, legislationMatterType, legislationStatusTone, legislationPhase, filterAndSortLegislation, speechParagraphs, filterSpeechesBySpeaker, fetchJSONWithTimeout, policyTopicKeys, buildSpeechAnalytics } from '../app-utils.js';
 import { serializeCSV, serializeJSON } from '../data-tools.js';
-import { formatDate } from '../app-utils.js';
+import { formatDate, policyTopicLabel, policyTopicOptions } from '../app-utils.js';
+import { matterTypeNames, statuses, legislationSteps, legislationStepNotes } from '../legislation-labels.js';
 import { readFile } from 'node:fs/promises';
 
 const source = async file => readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+
+test('topics and legislative controls have complete Finnish, Swedish and English labels', () => {
+  for (const lang of ['fi', 'sv', 'en']) {
+    const options = policyTopicOptions(lang);
+    assert.deepEqual(options.map(item => item.key), policyTopicOptions('fi').map(item => item.key));
+    for (const { key, label } of options) {
+      assert.equal(policyTopicLabel(key, lang), label);
+      assert.ok(label);
+      if (lang !== 'fi') assert.notEqual(label, policyTopicLabel(key, 'fi'), key);
+    }
+    for (const labels of Object.values(matterTypeNames)) assert.ok(labels[lang]);
+    assert.deepEqual(Object.keys(statuses[lang]).sort(), Object.keys(statuses.fi).sort());
+    assert.equal(legislationSteps[lang].length, 7);
+    assert.equal(legislationStepNotes[lang].length, 7);
+  }
+  assert.equal(matterTypeNames.HE.en, 'Government proposal');
+  assert.equal(statuses.en.ongoing, 'In progress');
+});
 
 test('calendar dates keep their stated day and timestamps use Helsinki time', () => {
   assert.equal(formatDate('2026-11-24', 'en-GB'), '24 November 2026');
@@ -87,7 +106,8 @@ test('localized search includes both Finnish and Swedish variants', () => {
 
 test('member search matches party codes and localized party names', () => {
   const member = { firstName: 'Ada', lastName: 'Test', party: 'kok' };
-  const names = { kok: { fi: 'Kansallinen Kokoomus', sv: 'Samlingspartiet' } };
+  const names = { kok: { fi: 'Kansallinen Kokoomus', sv: 'Samlingspartiet', en: 'National Coalition Party' } };
+  assert.equal(memberMatchesQuery(member, 'national coalition', names), true);
   assert.equal(memberMatchesQuery(member, 'kokoomus', names), true);
   assert.equal(memberMatchesQuery(member, 'samlingspartiet', names), true);
   assert.equal(memberMatchesQuery(member, 'kok', names), true);
@@ -217,6 +237,10 @@ test('vote alternatives parse exact JA and NEJ choices', () => {
     yes: 'puhemiesneuvoston ehdotus', no: 'Suna Kymäläisen ehdotus'
   });
   assert.deepEqual(voteAlternatives('Remiss: förslag A JA / förslag B NEJ', 'sv'), { yes: 'förslag A', no: 'förslag B' });
+  assert.deepEqual(voteAlternatives('Lakiehdotusten hyväksyminen JA / hylkääminen EI'), {
+    yes: 'Lakiehdotusten hyväksyminen', no: 'hylkääminen'
+  });
+  assert.deepEqual(voteAlternatives('A JA / B NEJ', 'fi'), { yes: '', no: '' });
 });
 
 test('brand is localized to Vaktkatt in Swedish', () => {

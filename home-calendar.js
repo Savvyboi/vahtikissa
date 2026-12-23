@@ -40,7 +40,6 @@ export function mountHomeCalendar(anchor, lang, summary) {
   const locale = ui('fi-FI', 'sv-FI', 'en-GB');
   const now = new Date();
   const today = calendarDay(now);
-  const currentMonth = today.slice(0, 7);
   const { from, until } = calendarWindow(today);
   const inWindow = day => day >= from && day < until;
   const date = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', dateStyle: 'full' });
@@ -58,7 +57,6 @@ export function mountHomeCalendar(anchor, lang, summary) {
     election: ui('Vaalit', 'Val', 'Election')
   };
   const officialLabel = ui('Eduskunnan virallinen kalenteri', 'Riksdagens officiella kalender', 'Official Parliament calendar');
-  const hasNotEnded = event => !event.startsAt || Date.parse(event.endsAt || event.startsAt) >= now.getTime();
   let selected = inWindow(chosenDay) ? chosenDay : today;
   let events = electionEvents;
   let snapshot;
@@ -83,7 +81,7 @@ export function mountHomeCalendar(anchor, lang, summary) {
           <div role="row">${Array.from({ length: 7 }, (_, index) => {
             const day = utcDay(offsetDay('2026-01-05', index));
             return `<span role="columnheader" aria-label="${e(weekdayFull.format(day))}">${e(weekday.format(day))}</span>`;
-          }).join('')}</div>
+          }).join(' ')}</div>
           <div role="rowgroup"></div>
         </div>
         <ul class="home-calendar-legend" aria-label="${ui('Tapahtumatyypit', 'Typer av evenemang', 'Event types')}" hidden></ul>
@@ -135,9 +133,6 @@ export function mountHomeCalendar(anchor, lang, summary) {
       const url = calendarLink(link.url);
       return url ? [`<a href="${e(url)}" lang="${links.lang}">${e(link.label)} <span aria-hidden="true">↗</span></a>`] : [];
     }) : [];
-    const source = event.kind === 'election'
-      ? `<a href="${electionCalendar[lang]}">${ui('Vaalien aikataulu', 'Valtidtabellen', 'Election timetable')} ↗</a>`
-      : `<a href="${calendarWeekUrl(lang, event.date)}">${officialLabel} ↗</a>`;
     return `<li class="home-calendar-event">
       <div class="home-calendar-event-meta">
         <span class="home-calendar-type" data-kind="${event.kind}">${categories[event.kind]}</span>
@@ -147,7 +142,7 @@ export function mountHomeCalendar(anchor, lang, summary) {
       <h4>${text(event.title, lang)}</h4>
       ${location ? `<p class="home-calendar-location">${location}</p>` : ''}
       ${description ? `<p>${description}</p>` : ''}
-      <div class="home-calendar-links">${(publishedLinks.length ? publishedLinks : [source]).join('')}</div>
+      ${publishedLinks.length ? `<div class="home-calendar-links">${publishedLinks.join('')}</div>` : ''}
     </li>`;
   }
 
@@ -191,16 +186,28 @@ export function mountHomeCalendar(anchor, lang, summary) {
   function drawSelection() {
     const heading = capitalize(date.format(utcDay(selected)));
     const items = calendarEventsOn(events, selected);
-    selectedLabel.textContent = heading;
+    selectedLabel.textContent = selected === today ? ui('Tänään', 'I dag', 'Today') + ' · ' + heading : heading;
     const covered = snapshot && selected >= snapshot.from && selected < snapshot.until;
     const empty = loading ? ui('Ladataan tapahtumia…', 'Evenemangen laddas…', 'Loading events…')
       : covered ? ui('Tälle päivälle ei ole julkaistu tapahtumia.', 'Inga evenemang har publicerats för den här dagen.', 'No events have been published for this date.')
       : ui('Eduskunnan tapahtumatiedot eivät ole saatavilla tälle päivälle.', 'Riksdagens evenemangsuppgifter är inte tillgängliga för detta datum.', 'Parliament’s events are unavailable for this date.');
-    eventList.innerHTML = items.length ? `<ul aria-labelledby="home-calendar-selected">${items.map(eventCard).join('')}</ul>`
+    const sources = [];
+    if (items.some(event => event.kind !== 'election')) {
+      sources.push(`<a href="${calendarWeekUrl(lang, selected)}">${ui('Viikon tapahtumat', 'Veckans evenemang', 'Events for this week')} ↗</a>`);
+    }
+    if (items.some(event => event.kind === 'election')) {
+      sources.push(`<a href="${electionCalendar[lang]}">${ui('Vaalien aikataulu', 'Valtidtabellen', 'Election timetable')} ↗</a>`);
+    }
+    eventList.innerHTML = items.length
+      ? `<ul aria-labelledby="home-calendar-selected">${items.map(eventCard).join('')}</ul><div class="home-calendar-links">${sources.join(' ')}</div>`
       : `<p class="home-calendar-empty">${empty}</p>`;
     nextEventDay = events.find(event => event.date > selected && event.date >= today && inWindow(event.date))?.date;
     nextEvent.hidden = !nextEventDay;
-    if (nextEventDay) nextEvent.textContent = ui('Seuraava tapahtuma', 'Nästa evenemang', 'Next event') + ' → ' + shortDate.format(utcDay(nextEventDay));
+    if (nextEventDay) {
+      const format = nextEventDay.slice(0, 4) === today.slice(0, 4) ? shortDate
+        : new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+      nextEvent.textContent = ui('Seuraava tapahtuma', 'Nästa evenemang', 'Next event') + ' → ' + format.format(utcDay(nextEventDay));
+    }
     moreDetails.hidden = detailState === 'ready' || !items.some(event => event.id);
     moreDetails.setAttribute('aria-disabled', String(detailState === 'loading'));
     moreDetails.textContent = detailState === 'loading' ? ui('Ladataan tietoja…', 'Uppgifterna laddas…', 'Loading details…')
@@ -290,9 +297,6 @@ export function mountHomeCalendar(anchor, lang, summary) {
     loading = false;
     events = [...snapshot.events, ...electionEvents].sort((a, b) => a.date.localeCompare(b.date)
       || (a.startsAt || '').localeCompare(b.startsAt || ''));
-    if (!inWindow(chosenDay)) {
-      selected = events.find(event => event.date >= today && event.date.startsWith(currentMonth) && hasNotEnded(event))?.date || today;
-    }
     drawMonth();
     drawSelection();
     const stale = now - Date.parse(snapshot.updatedAt) > 3 * 86400000;

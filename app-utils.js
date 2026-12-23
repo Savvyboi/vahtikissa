@@ -48,17 +48,17 @@ export function localizedSearchFields(fields) {
 }
 
 const POLICY_TOPICS = [
-  { key: 'social-health', fi: 'Sosiaali- ja terveys', sv: 'Social- och hälsovård', pattern: /sosiaali|terveys|hyvinvointi|eläke|sairau|lääke|lastensuoj|vammais|social|häls|välfärd|pension|sjuk|läkemed|barnskydd|funktionshind/i },
-  { key: 'economy', fi: 'Talous ja verotus', sv: 'Ekonomi och beskattning', pattern: /talous|vero|budjet|rahoit|pankki|yrity|kauppa|työmarkkin|julkinen velka|ekonomi|skatt|budget|finans|bank|företag|handel|arbetsmarknad|offentlig skuld/i },
-  { key: 'defence', fi: 'Puolustus ja turvallisuus', sv: 'Försvar och säkerhet', pattern: /puolustus|sotilas|asevelvoll|nato|rajaturvall|kriisinhall|försvar|militär|värnplikt|gränssäker|krishanter/i },
-  { key: 'environment', fi: 'Ympäristö ja energia', sv: 'Miljö och energi', pattern: /ympär|ilmasto|luonnon|metsä|kaivos|energia|päästö|vesien|jäte|miljö|klimat|natur|skog|gruv|energi|utsläpp|vatten|avfall/i },
-  { key: 'education', fi: 'Koulutus ja kulttuuri', sv: 'Utbildning och kultur', pattern: /opetus|koul|yliopisto|ammattikorkea|tutkimus|kulttuur|nuori|liikunta|utbild|skol|universitet|forskning|kultur|ungdom|idrott/i },
-  { key: 'justice', fi: 'Oikeus ja perusoikeudet', sv: 'Rättsväsende och grundrättigheter', pattern: /oikeus|rikos|poliisi|vankeus|tuomio|perustus|yhdenver|tietosuoja|rätt|brott|polis|fäng|domstol|grundlag|jämlik|dataskydd/i },
-  { key: 'transport', fi: 'Liikenne ja viestintä', sv: 'Kommunikation och trafik', pattern: /liikenne|tie\b|raide|rautatie|ilmailu|merenkul|viestintä|digitaal|tietoverk|trafik|väg\b|järnväg|luftfart|sjöfart|kommunikation|digital|datanät/i },
-  { key: 'agriculture', fi: 'Maa- ja metsätalous', sv: 'Jord- och skogsbruk', pattern: /maatalou|metsätalou|kalast|elintarvi|eläinsuoj|maaseu|jordbruk|skogsbruk|fiske|livsmed|djurskydd|landsbygd/i },
-  { key: 'foreign-eu', fi: 'Ulkoasiat ja EU', sv: 'Utrikesfrågor och EU', pattern: /ulkoasi|euroopan unioni|\beu[:\s-]|kehitysyhte|kansainväli|utrikes|europeiska union|utvecklingssamarb|internationell/i },
-  { key: 'governance', fi: 'Hallinto ja kunnat', sv: 'Förvaltning och kommuner', pattern: /hallinto|kunta|aluehall|vaali|kansalaisuus|maahanmuut|virkamie|förvaltning|kommun|regionförvalt|val\b|medborgarskap|invandring|tjänsteman/i },
-  { key: 'other', fi: 'Muu aihe', sv: 'Övrigt ämne', pattern: null }
+  { key: 'social-health', fi: 'Sosiaali- ja terveys', sv: 'Social- och hälsovård', en: 'Health and wellbeing', pattern: /sosiaali|terveys|hyvinvointi|eläke|sairau|lääke|lastensuoj|vammais|social|häls|välfärd|pension|sjuk|läkemed|barnskydd|funktionshind/i },
+  { key: 'economy', fi: 'Talous ja verotus', sv: 'Ekonomi och beskattning', en: 'Money and taxes', pattern: /talous|vero|budjet|rahoit|pankki|yrity|kauppa|työmarkkin|julkinen velka|ekonomi|skatt|budget|finans|bank|företag|handel|arbetsmarknad|offentlig skuld/i },
+  { key: 'defence', fi: 'Puolustus ja turvallisuus', sv: 'Försvar och säkerhet', en: 'Defence and security', pattern: /puolustus|sotilas|asevelvoll|nato|rajaturvall|kriisinhall|försvar|militär|värnplikt|gränssäker|krishanter/i },
+  { key: 'environment', fi: 'Ympäristö ja energia', sv: 'Miljö och energi', en: 'Environment and energy', pattern: /ympär|ilmasto|luonnon|metsä|kaivos|energia|päästö|vesien|jäte|miljö|klimat|natur|skog|gruv|energi|utsläpp|vatten|avfall/i },
+  { key: 'education', fi: 'Koulutus ja kulttuuri', sv: 'Utbildning och kultur', en: 'Education and culture', pattern: /opetus|koul|yliopisto|ammattikorkea|tutkimus|kulttuur|nuori|liikunta|utbild|skol|universitet|forskning|kultur|ungdom|idrott/i },
+  { key: 'justice', fi: 'Oikeus ja perusoikeudet', sv: 'Rättsväsende och grundrättigheter', en: 'Justice and rights', pattern: /oikeus|rikos|poliisi|vankeus|tuomio|perustus|yhdenver|tietosuoja|rätt|brott|polis|fäng|domstol|grundlag|jämlik|dataskydd/i },
+  { key: 'transport', fi: 'Liikenne ja viestintä', sv: 'Kommunikation och trafik', en: 'Transport and communication', pattern: /liikenne|tie\b|raide|rautatie|ilmailu|merenkul|viestintä|digitaal|tietoverk|trafik|väg\b|järnväg|luftfart|sjöfart|kommunikation|digital|datanät/i },
+  { key: 'agriculture', fi: 'Maa- ja metsätalous', sv: 'Jord- och skogsbruk', en: 'Farming and forestry', pattern: /maatalou|metsätalou|kalast|elintarvi|eläinsuoj|maaseu|jordbruk|skogsbruk|fiske|livsmed|djurskydd|landsbygd/i },
+  { key: 'foreign-eu', fi: 'Ulkoasiat ja EU', sv: 'Utrikesfrågor och EU', en: 'World affairs and the EU', pattern: /ulkoasi|euroopan unioni|\beu[:\s-]|kehitysyhte|kansainväli|utrikes|europeiska union|utvecklingssamarb|internationell/i },
+  { key: 'governance', fi: 'Hallinto ja kunnat', sv: 'Förvaltning och kommuner', en: 'Government and municipalities', pattern: /hallinto|kunta|aluehall|vaali|kansalaisuus|maahanmuut|virkamie|förvaltning|kommun|regionförvalt|val\b|medborgarskap|invandring|tjänsteman/i },
+  { key: 'other', fi: 'Muu aihe', sv: 'Övrigt ämne', en: 'Other topics', pattern: null }
 ];
 
 export function policyTopicOptions(lang = 'fi') {
@@ -95,7 +95,7 @@ export function memberMatchesQuery(member, query, partyNames = {}) {
   if (!q) return true;
   const party = partyNames[member.party] || {};
   const fullName = [member.firstName, member.lastName].filter(Boolean).join(' ');
-  return [member.firstName, member.lastName, fullName, member.party, party.fi, party.sv]
+  return [member.firstName, member.lastName, fullName, member.party, party.fi, party.sv, party.en]
     .some(value => String(value || '').replace(/\s+/g, ' ').toLocaleLowerCase('fi').includes(q));
 }
 
@@ -250,7 +250,7 @@ export function filterAndSortLegislation(items, { query = '', status = 'all', ty
 }
 
 export function voteAlternatives(question, lang = 'fi') {
-  const yesWord = lang === 'sv' ? 'JA' : 'JAA';
+  const yesWord = lang === 'sv' ? 'JA' : 'JAA?';
   const noWord = lang === 'sv' ? 'NEJ' : 'EI';
   const pattern = new RegExp(`(?:^|:)\\s*(.*?)\\s+${yesWord}\\s*\\/\\s*(.*?)\\s+${noWord}(?:\\s|$)`, 'i');
   const match = String(question || '').match(pattern);

@@ -47,6 +47,7 @@ try {
       assert.ok(requests.includes('/data/parliament/overview.json'));
       assert.ok(!requests.includes('/data/parliament/core.json'), 'Home must keep the full vote index lazy');
       assert.ok(!requests.includes('/data/home-calendar.json'), 'Home must keep full event details lazy');
+      assert.ok(!requests.includes('/legislation-labels.js'), 'The homepage does not need legislative process labels');
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'art', 'Novus is the light system default');
       assert.ok(await page.evaluate(async () => (await document.fonts.load('700 36px "Barlow Condensed"', 'Vahtikissa')).some(face => face.status === 'loaded')), 'The default Novus display font loads');
       assert.ok(!requests.some(path => /parliament\.json|speech-search|speech-texts|\/parliament\/(speeches|member-|vote-)/.test(path)), 'The home page must not request complete or scoped detail collections');

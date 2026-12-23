@@ -117,7 +117,7 @@ html[data-theme|="brutalist"] .easy-hero-home .home-actions {
   margin-block: 1.15rem 0;
 }
 
-html[data-theme|="brutalist"] :is(.page-head, .easy-hero:not(.easy-hero-home), .participation-header, .record-page > h1) {
+html[data-theme|="brutalist"] :is(.page-head, .easy-hero:not(.easy-hero-home), .participation-header, .record-page main > h1) {
   gap: 1rem;
   padding: clamp(.85rem, 2.4vw, 1.75rem);
   border: 1px solid var(--control-line);
@@ -126,11 +126,11 @@ html[data-theme|="brutalist"] :is(.page-head, .easy-hero:not(.easy-hero-home), .
   overflow-wrap: anywhere;
 }
 
-html[data-theme|="brutalist"] :is(.page-head h1, .easy-hero:not(.easy-hero-home) h1, .participation-header h1, .record-page > h1) {
+html[data-theme|="brutalist"] :is(.page-head h1, .easy-hero:not(.easy-hero-home) h1, .participation-header h1, .record-page main > h1) {
   line-height: 1.1;
 }
 
-html[data-theme|="brutalist"] .record-page > h1 { max-inline-size: none; }
+html[data-theme|="brutalist"] .record-page main > h1 { max-inline-size: none; }
 
 @media (max-width: 480px) {
   html[data-theme|="brutalist"] .participation-header h1 {
