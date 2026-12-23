@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T09:05:52.501Z",
+  "updatedAt": "2026-12-23T08:56:41.178Z",
   "from": "2026-11-01",
   "until": "2027-07-01",
   "events": [
@@ -908,6 +908,29 @@
       }
     },
     {
+      "id": "content_15627",
+      "date": "2026-11-30",
+      "through": "2027-01-11",
+      "startsAt": "2026-11-30T07:00:00.000Z",
+      "endsAt": "2027-01-11T14:00:00.000Z",
+      "kind": "plenary",
+      "title": {
+        "fi": "Seuraava täysistunto 12.1. klo 14"
+      },
+      "description": {
+        "fi": "Eduskunta kokoontuu seuraavan kerran täysistuntoon tiistaina 12.1.2027 klo 14. Joulutauon jälkeen täysistunnot jatkuvat kevätistuntokauden aikataulun mukaisesti."
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://www.eduskunta.fi/en/tiedotteet/eduskunta-kokoontuu-seuraavan-kerran-taysistuntoon-tammikuussa/",
+            "label": "Lue lisää tiedotteesta"
+          }
+        ]
+      }
+    },
+    {
       "id": "content_15061",
       "date": "2026-12-01",
       "startsAt": "2026-12-01T11:30:00.000Z",
@@ -1670,6 +1693,28 @@
       }
     },
     {
+      "id": "content_15628",
+      "date": "2027-01-12",
+      "startsAt": "2027-01-12T09:00:00.000Z",
+      "endsAt": "2027-01-12T10:00:00.000Z",
+      "kind": "committee",
+      "title": {
+        "fi": "Talousvaliokunnan julkinen kuuleminen: sähkömarkkinalaki"
+      },
+      "description": {
+        "fi": "Talousvaliokunta järjestää hallituksen esitykseen HE 354/2026 vp hallituksen esitys eduskunnalle laiksi sähkömarkkinalain muuttamisesta ja lakialoitteeseen LA 27/2026 vp lakialoite laiksi sähkömarkkinalain muuttamisesta liittyvän julkisen kuulemisen tiistaina 12.1.2027 klo 11.00-12.00 Pikkuparlamentin auditoriossa. Tilaisuus on tarkoitettu kansanedustajille ja heidän avustajilleen, eduskuntaryhmille ja eduskunnan virkamiehille. Tilaisuutta voi seurata suorana lähetyksenä verkossa. Ohjelma 11.00 Tilaisuuden avaus, talousvaliokunnan puheenjohtaja Vilhelm Junnila 11.10 Hallituksen esityksen HE 354/2026 vp eduskunnalle laiksi…"
+      },
+      "location": {},
+      "links": {
+        "fi": [
+          {
+            "url": "https://verkkolahetys.eduskunta.fi/",
+            "label": "Verkkolähetys"
+          }
+        ]
+      }
+    },
+    {
       "id": "content_15581",
       "date": "2027-01-12",
       "startsAt": "2027-01-12T12:00:00.000Z",
@@ -1797,6 +1842,23 @@
       },
       "description": {
         "fi": "Eduskunnan kuntoutusverkosto järjestää vaalipaneelin, jossa keskustellaan siitä, miten ihmiset saavat tarpeisiinsa sopivaa kuntoutusta oikeaan aikaan. Vaalipaneelissa kansanedustajat kertovat, mitä heidän puolueensa haluavat edistää seuraavalla vaalikaudella kuntoutuksen kehittämiseksi. Keskustelussa nostetaan esiin konkreettisia ehdotuksia ja pohditaan, mille niistä voisi löytyä tukea yli puoluerajojen. Tilaisuus on suunnattu kuntoutuksen ammattilaisille, järjestöjen edustajille, päättäjille ja muille kuntoutuksen kehittämisestä kiinnostuneille. Kansalaisinfoon saapuvia pyydetään varautumaan turvatarkastukseen."
+      },
+      "location": {
+        "fi": "Kansalaisinfo, Arkadiankatu 3"
+      },
+      "links": {}
+    },
+    {
+      "id": "content_15629",
+      "date": "2027-02-19",
+      "startsAt": "2027-02-19T08:30:00.000Z",
+      "endsAt": "2027-02-19T10:30:00.000Z",
+      "kind": "citizen",
+      "title": {
+        "fi": "Kansalaisinfo: Lukutaidon tulevaisuus"
+      },
+      "description": {
+        "fi": "Kansanedustaja Antti Lindtman, Kirjakauppaliitto, Lukukeskus, Medialiitto ja Suomen Kustannusyhdistys järjestävät keskustelutilaisuuden lukutaidon tulevaisuudesta Suomessa. Tilaisuudessa käsitellään lukutaidon merkitystä Suomen talouskasvulle, työllisyydelle ja osaamiselle. Ohjelmassa on avauspuheenvuoro, poliitikkopaneeli sekä asiantuntijapuheenvuoroja. Kansalaisinfoon saapuvia pyydetään varautumaan turvatarkastukseen."
       },
       "location": {
         "fi": "Kansalaisinfo, Arkadiankatu 3"
