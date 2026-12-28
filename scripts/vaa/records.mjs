@@ -1,9 +1,9 @@
 import { quizContent, quizVoteIds } from '../../vote-match-questions.js';
 
 // Return only the reviewed divisions. Never substitute an MP's current group.
-export function previewRecords({ votes, ballots, members }) {
+export function previewRecords({ votes, ballots, members, metadata }) {
   const { questions } = quizContent(votes, 'fi');
-  if (questions.length !== quizVoteIds.length) throw new Error('Missing division or bill mismatch');
+  if (!metadata?.editorial && questions.length !== quizVoteIds.length) throw new Error('Missing division or bill mismatch');
   for (const q of questions) {
     if (q.isAmendment || !/hyväksyminen|yleissopimuksen irtisanominen/iu.test(q.question)
       || !q.resultUrl?.endsWith('/' + q.id)) throw new Error('Unexpected vote type or source in ' + q.id);
@@ -18,12 +18,13 @@ export function previewRecords({ votes, ballots, members }) {
     }
     row.set(id, { id, party, choice, name: names.get(id) });
   }
-  return questions.map(({ id, document, date, documentUrl, minutesUrl, resultUrl, yes, no, abstain, absent }) => {
+  return questions.map(({ id, document, date, documentUrl, minutesUrl, resultUrl, last_fetched_at, yes, no, abstain, absent }) => {
     const entries = Array.from(rows.get(id).values());
     const totals = { yes, no, abstain, absent };
     for (const [choice, count] of Object.entries(totals)) {
-      if (entries.filter(row => row.choice === choice).length !== count) throw new Error('Tally mismatch in ' + id);
+      const shown = entries.filter(row => row.choice === choice).length;
+      if (shown !== count && (!metadata?.editorial || shown > count)) throw new Error('Tally mismatch in ' + id);
     }
-    return { id, document, date, documentUrl, minutesUrl, resultUrl, totals, entries };
+    return { id, document, date, documentUrl, minutesUrl, resultUrl, last_fetched_at: last_fetched_at || metadata?.last_fetched_at, totals, entries };
   });
 }

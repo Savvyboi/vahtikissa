@@ -1,4 +1,5 @@
 import { choiceLabel, escapeHTML as e, fetchJSONWithTimeout, formatDate } from './app-utils.js';
+import { snapshotTime } from './editorial.js';
 import { methodology, partyBadge, partyCode, sourceChip } from './civic-ui.js';
 import { pledgeConflict } from './pledge-data.js';
 import { scoreVoteMatch, voteValue } from './participation-tools-data.js';
@@ -16,7 +17,7 @@ function source(vote, { lang, t }) {
   const sv = lang === 'sv' && vote.questionSv;
   return sourceChip(lang, `<p lang="${sv ? 'sv' : 'fi'}">${e(sv ? vote.titleSv : vote.title)} · ${e(sv ? vote.questionSv : vote.question)}</p>
     <div class="participation-actions">${link(vote.documentUrl, t('officialBill') + ' · ' + vote.document)}
-      ${link(vote.resultUrl, t('votes') + ' · ' + vote.id)}</div>`);
+      ${link(vote.resultUrl, t('votes') + ' · ' + vote.id)} ${snapshotTime(lang, vote)}</div>`);
 }
 
 function agreement(answer, actual, options) {

@@ -2,9 +2,9 @@ import { normalizeMpId } from '../etl/lib/normalize.mjs';
 import { fetchParliamentMembers } from './parliament-members.mjs';
 import { buildMemberProfiles } from './member-profiles.mjs';
 import { buildWordClouds } from '../speech-research.js';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { normalizeParty, normalizeVote, buildIndexes, deriveMembers, isInRange, START_DATE, validateRollCalls } from './lib.mjs';
+import { normalizeParty, normalizeVote, buildIndexes, deriveMembers, isInRange, START_DATE, validateRollCalls, validateVoteChanges } from './lib.mjs';
 import { buildSpeechAnalytics, normalizeSpeechSearchText } from '../app-utils.js';
 import { retryDelayMs } from './http-retry.mjs';
 
@@ -66,7 +66,8 @@ async function search(category, year, sortProperty) {
     if (status.status === 'COMPLETED') {
       if (!status.resultUrl) throw new Error(`Dataset download URL missing: ${category} ${year}`);
       const text = await request(`dataset download for ${category} ${year}`, { downloadUrl: status.resultUrl }, 3);
-      const records = text.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
+      const last_fetched_at = new Date().toISOString();
+      const records = text.split(/\r?\n/).filter(Boolean).map(line => ({ ...JSON.parse(line), last_fetched_at }));
       console.log(category + ' ' + year + ': ' + records.length + ' source records.');
       return records;
     }
@@ -93,6 +94,7 @@ function normalizeVoteRecord(wrapper) {
   const date = iso(row.aanestysalkuaika || row.istuntopvm);
   return {
     vote: {
+      last_fetched_at: wrapper.last_fetched_at,
       id: clean(row.id), number: clean(row.aanestysnumero), sessionNumber: clean(row.istuntonumero), year: clean(row.istuntovpvuosi),
       date, startsAt: iso(row.aanestysalkuaika), title, titleSv, question, questionSv, detail: clean(fi(row.aanestyslisaotsikko)), detailSv: clean(row.aanestyslisaotsikko?.sv),
       stage: clean(fi(row.kohta?.kasittelyvaihenimi) || fi(row.kohta?.kasittelyotsikkonimi)), stageSv: clean(row.kohta?.kasittelyvaihenimi?.sv || row.kohta?.kasittelyotsikkonimi?.sv),
@@ -108,7 +110,7 @@ export function normalizeSpeech(wrapper) {
   const row = wrapper.puheenvuoro;
   const documents = language => (row.asiakirjaviitteet?.[language] || []).map(doc => ({ name: clean(doc.asiakirjatyyppi), label: clean(doc.eduskuntatunnus), url: '' }));
   return {
-    id: clean(row.id), mpId: clean(row.puhuja?.henkilonro), firstName: clean(row.puhuja?.etunimi), lastName: clean(row.puhuja?.sukunimi),
+    last_fetched_at: wrapper.last_fetched_at, id: clean(row.id), mpId: clean(row.puhuja?.henkilonro), firstName: clean(row.puhuja?.etunimi), lastName: clean(row.puhuja?.sukunimi),
     party: normalizeParty(row.puhuja?.lisatieto || clean(row.puhuja?.eduskuntaryhma_tunnus).split('~')[0].replace(/\d+$/, '')),
     date: iso(row.aloitushetki), session: `${row.valtiopaivavuosi}-${row.taysistuntonumero}`,
     agenda: clean(row.asia?.fi?.nimeketeksti || row.poytakirjanasiankohta?.fi?.nimeketeksti), agendaSv: clean(row.asia?.sv?.nimeketeksti || row.poytakirjanasiankohta?.sv?.nimeketeksti), type: clean(row.puheenvuorotyyppinimi),
@@ -196,7 +198,7 @@ export function normalizeMatter(wrapper) {
     committeesById.set(id, existing);
   }
   return {
-    id: document, document, documentSv: clean(row.eduskuntatunnus?.sv), title: clean(row.nimeke?.fi), titleSv: clean(row.nimeke?.sv),
+    ...(wrapper.last_fetched_at && { last_fetched_at: wrapper.last_fetched_at }), id: document, document, documentSv: clean(row.eduskuntatunnus?.sv), title: clean(row.nimeke?.fi), titleSv: clean(row.nimeke?.sv),
     firstDate, latestDate, stages: stage ? [stage] : [], stagesSv: stageSv ? [stageSv] : [],
     decision: clean(row.kokonaispaatosnimi?.fi), decisionSv: clean(row.kokonaispaatosnimi?.sv), voteIds: [], amendmentCount: 0,
     ...(committeesById.size ? { committees: [...committeesById.values()] } : {}),
@@ -252,7 +254,7 @@ export async function sync() {
   const memberById = new Map(officialMembers.map(member => [clean(member.henkilonro), member]));
   const members = derived.map(member => {
     const official = memberById.get(member.id);
-    return official ? { ...member, firstName: clean(official.kutsumanimi || official.etunimet), lastName: clean(official.sukunimi) } : member;
+    return official ? { ...member, last_fetched_at: official.last_fetched_at, firstName: clean(official.kutsumanimi || official.etunimet), lastName: clean(official.sukunimi) } : member;
   });
   const groupBy = (items, key) => items.reduce((result, item) => ((result[key(item)] ||= []).push(item), result), {});
   const sessions = buildSessions(votes, speeches);
@@ -279,6 +281,11 @@ export async function sync() {
   const data = { metadata, votes, ballots: packedBallots, speeches, members: membersWithStats, sessions, legislation, parties: Object.values(indexes.parties).sort((a, b) => b.stats.votes - a.stats.votes) };
   metadata.last_fetched_at = last_fetched_at;
   validateRollCalls(data);
+  const previous = await readFile(new URL('parliament.json', OUT), 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  if (previous) validateVoteChanges(JSON.parse(previous), data);
   await mkdir(OUT, { recursive: true });
   await writeFile(new URL('parliament.json', OUT), `${JSON.stringify(data)}\n`);
   await Promise.all(speechTextChunks.map((chunk, index) => writeFile(new URL(`speech-texts-${index}.json`, OUT), `${JSON.stringify(chunk)}\n`)));

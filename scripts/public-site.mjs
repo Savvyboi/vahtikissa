@@ -8,9 +8,11 @@ import { loadRecordPages } from './build-record-pages.mjs';
 import { writeInterests } from '../etl/pipelines/interests.mjs';
 import { updateWatchdog, watchdogPages } from '../etl/pipelines/watchdog.mjs';
 import { buildOrganizationPages } from '../etl/pipelines/organizations.mjs';
-import { publicInfluence, publicInsights, readPolicy } from '../etl/lib/editorial.mjs';
+import { publicInfluence, publicInsights, publicParliament, publicProfiles, readPolicy, reviewFields, reviewKey } from '../etl/lib/editorial.mjs';
+import { overviews } from '../vote-match-overviews.js';
 import { summarizeExperts } from '../etl/pipelines/experts.mjs';
-import { credits } from './attribution.mjs';
+import { credits, catalogue, attribution as creditFor } from './attribution.mjs';
+import { readElectionIdentities, verifiedAnswers, writeReviewQueue, linkCandidates } from '../etl/lib/election-identities.mjs';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const filesAtRoot = ['LICENSE','THIRD_PARTY_NOTICES.md','manifest.webmanifest','robots.txt','index.html','offline.html'];
@@ -77,21 +79,91 @@ export async function buildSearchPages(root, files, now = new Date(), finance, p
   const pages = await loadRecordPages();
   const read = async file => JSON.parse(await readFile(resolve(root, 'data', file + '.json'), 'utf8'));
   policy ??= await readPolicy();
+  const summaries = {};
+  for (const [id, text] of Object.entries(overviews)) {
+    const key = reviewKey([id, text]);
+    if (policy.suppress.ai.includes('question:' + id) || policy.suppress.ai.includes(key)) continue;
+    summaries[id] = { ...text, ...reviewFields(policy, key), review_key: key };
+  }
+  const module = await readFile(resolve(root, 'vote-match-overviews.js'), 'utf8');
+  pages.set('vote-match-overviews.js', module.replace(
+    /export const overviews = \{[\s\S]*?\n\};/u, () => 'export const overviews = ' + JSON.stringify(summaries, null, 2) + ';'
+  ));
   const influence = publicInfluence(await read('influence'), policy);
   const ai = publicInsights(await read('ai-insights'), policy);
+  for (const entries of Object.values(ai.records)) {
+    for (const { file } of Object.values(entries)) {
+      if (!file || !policy.reviews[file]) continue;
+      const path = 'data/ai/' + file;
+      const brief = await read('ai/' + file.slice(0, -5));
+      pages.set(path, JSON.stringify({ ...brief, ...reviewFields(policy, file), attribution: creditFor(path) }));
+    }
+  }
   const attribution = { modified_by: 'Vahtikissa', sources: [credits.parliament, credits.register] };
   pages.set('data/influence.json', JSON.stringify({ ...influence, attribution }));
-  const parliamentCredit = { ...attribution, sources: [credits.parliament] };
-  pages.set('data/ai-insights.json', JSON.stringify({ ...ai, attribution: parliamentCredit }));
-  pages.set('data/attribution.json', JSON.stringify({ modified_by: 'Vahtikissa', sources: credits }));
+  const parliamentCredit = creditFor('data/parliament.json');
+  const [answers, election, parliament, identities] = await Promise.all([
+    read('promise-answers'), read('elections-2023'), read('parliament'), readElectionIdentities()
+  ]);
+  const published = publicParliament(parliament, policy);
+  const parliamentStamp = published.metadata.last_fetched_at;
+  for (const kind of ['votes', 'legislation', 'members', 'speeches']) {
+    for (const item of published[kind]) {
+      if (!item.last_fetched_at && parliamentStamp) {
+        item.last_fetched_at = parliamentStamp;
+        item.fetch_scope = 'snapshot';
+      }
+    }
+  }
+  const pending = [];
+  const verified = verifiedAnswers(answers, election, published.members, identities.candidates, pending);
+  await writeReviewQueue('questionnaire', pending);
+  pages.set('data/promise-answers.json', JSON.stringify({ ...verified, attribution: verified.attribution,
+    credits: creditFor('data/promise-answers.json') }));
+  pages.set('data/ai-insights.json', JSON.stringify({ ...ai, attribution: creditFor('data/ai-insights.json') }));
   for (const [file, ids] of [
+    ['member-contacts', ['parliament']], ['speech-videos', ['parliament']], ['speech-wordclouds', ['parliament']],
+    ['speech-analytics', ['parliament']], ['home-calendar', ['parliament']], ['programmes', ['programmes']],
+    ['promise-evidence', ['parliament', 'programmes', 'treasury']], ['election-polls', ['statistics']], ['joulurahat', ['parliament']],
     ['parliament', ['parliament']], ['member-profiles', ['parliament']], ['parliament/core', ['parliament']],
     ['parliament/overview', ['parliament']], ['budget', ['treasury']], ['elections-2023', ['statistics']],
     ['lawmaking/pre_parliament', ['ministry']], ['finance/mp-interests', ['parliament', 'register']]
   ]) {
-    const data = await read(file);
+    const data = file === 'parliament' ? published : file === 'member-profiles'
+      ? publicProfiles(await read(file), policy) : await read(file);
+    if (file === 'member-profiles' && data.metadata.last_fetched_at) {
+      for (const profile of Object.values(data.members)) {
+        if (!profile.last_fetched_at) {
+          profile.last_fetched_at = data.metadata.last_fetched_at;
+          profile.fetch_scope = 'snapshot';
+        }
+      }
+    }
     data.attribution = { ...attribution, sources: ids.map(id => credits[id]) };
     pages.set('data/' + file + '.json', JSON.stringify(data));
+  }
+  if (policy.suppress.members.length) {
+    for (const name of ['member-contacts', 'speech-wordclouds']) {
+      const data = publicProfiles(await read(name), policy);
+      pages.set('data/' + name + '.json', JSON.stringify({ ...data, attribution: parliamentCredit }));
+    }
+    const ids = new Set(published.speeches.map(s => s.id));
+    const visible = {};
+    for (const file of files) {
+      if (!file.startsWith('data/speech-texts-')) continue;
+      const texts = await read(file.slice(5, -5));
+      const filtered = Object.fromEntries(Object.entries(texts).filter(([id]) => ids.has(id)));
+      Object.assign(visible, filtered);
+      pages.set(file, JSON.stringify(filtered));
+    }
+    const analytics = await read('speech-analytics');
+    for (const topic of Object.values(analytics.topics)) {
+      topic.members = topic.members.filter(row => !policy.suppress.members.includes(String(row.mpId)));
+    }
+    pages.set('data/speech-analytics.json', JSON.stringify({ ...analytics, attribution: parliamentCredit }));
+    const { buildSpeechSearchIndex } = await import('./sync-data.mjs');
+    const speeches = published.speeches.map(row => ({ ...row, text: visible[row.id] }));
+    pages.set('data/speech-search.json', JSON.stringify(buildSpeechSearchIndex(speeches)));
   }
   const index = await read('lawmaking/committee_experts');
   const years = {};
@@ -114,6 +186,7 @@ export async function buildSearchPages(root, files, now = new Date(), finance, p
   }));
   const organizations = await buildOrganizationPages(root, JSON.parse(finance ?? await financeBody(root, now)), helsinkiDate(now), influence);
   for (const [file, body] of organizations) pages.set(file,body);
+  pages.set('data/attribution.json', JSON.stringify(catalogue([...files, ...pages.keys()])));
   return pages;
 }
 
@@ -125,14 +198,19 @@ export async function buildPublicSite() {
   const now = new Date();
   const finance = await financeBody(root, now);
   const pages = await buildSearchPages(root, files, now, finance);
-  pages.set('data/campaign-finance.json', finance);
+  pages.set('data/campaign-finance.json', JSON.stringify({ ...JSON.parse(finance), attribution: creditFor('data/campaign-finance.json') }));
   const state = await updateWatchdog(root, JSON.parse(finance), now, JSON.parse(pages.get('data/influence.json')));
   for (const [file, body] of watchdogPages(state, helsinkiDate(now), await readPolicy())) pages.set(file, body);
-  pages.set('data/political-ads.json', await stagedPoliticalAds(root));
+  const ads = JSON.parse(await stagedPoliticalAds(root));
+  const sources = ads.sources.filter(row => row.slug === 'eu_repository');
+  const notices = ads.notices.filter(row => row.publisherSlug === 'eu_repository');
+  const updatedAt = notices.length ? ads.updatedAt : null;
+  pages.set('data/political-ads.json', JSON.stringify({ ...ads, updatedAt, sources, notices, attribution: creditFor('data/political-ads.json') }));
   const networks = await read('networks/index');
   delete networks.files['reference-extraction.json'];
   files.delete('data/networks/index.json');
-  pages.set('data/networks/index.json', JSON.stringify(networks));
+  pages.set('data/networks/index.json', JSON.stringify({ ...networks, attribution: creditFor('data/networks/index.json') }));
+  pages.set('data/attribution.json', JSON.stringify(catalogue([...files, ...pages.keys()])));
   for (const path of pages.keys()) files.delete(path);
   let bytes = [...pages.values()].reduce((total, body) => total + Buffer.byteLength(body), 0);
   const entries = [...files];
@@ -175,7 +253,18 @@ export async function financeBody(root, now = new Date()) {
     if (error.code !== 'ENOENT') throw error;
     return '{}';
   });
-  return JSON.stringify(pruneFinance({ years: [], receipts: [], statements: [], ...JSON.parse(raw) }, helsinkiDate(now)));
+  const snapshot = pruneFinance({ years: [], receipts: [], statements: [], ...JSON.parse(raw) }, helsinkiDate(now));
+  if (snapshot.candidates.length) {
+    const table = await readElectionIdentities();
+    const parliament = publicParliament(JSON.parse(await readFile(resolve(root, 'data/parliament.json'), 'utf8')), await readPolicy());
+    snapshot.candidates = linkCandidates(snapshot.candidates, parliament.members, table.candidates);
+    snapshot.contributions = snapshot.contributions?.filter(row => table.donations[row.verification]?.key === row.candidateKey) ?? null;
+    if (snapshot.candidateCoverage) {
+      const profiles = JSON.parse(await readFile(resolve(root, 'data/member-profiles.json'), 'utf8'));
+      snapshot.candidateCoverage.matched = snapshot.candidates.filter(row => profiles.members[row.mpId]?.status === 'Nykyinen').length;
+    }
+  }
+  return JSON.stringify(snapshot);
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) await buildPublicSite();

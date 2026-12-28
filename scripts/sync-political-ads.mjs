@@ -11,6 +11,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const statePath = 'data/political-ads-source.json';
 const publicPath = 'data/political-ads.json';
 const publishedUrl = 'https://vahtikissa.fi/data/political-ads.json';
+const officialAdapters = adapters.filter(adapter => adapter.source.slug === 'eu_repository');
 const emptyState = () => ({ version: 1, sources: {} });
 const requestSlots = new Map();
 const contentTypes = { html: 'text/html', json: 'application/json', pdf: 'application/pdf', image: 'image/png' };
@@ -162,7 +163,7 @@ async function refreshSources(state, readPage, now, selectedAdapters) {
   return results;
 }
 
-export async function syncPoliticalAds({ directory = root, readPage = fetchPage, now = () => new Date(), selectedAdapters = adapters } = {}) {
+export async function syncPoliticalAds({ directory = root, readPage = fetchPage, now = () => new Date(), selectedAdapters = readPage === fetchPage ? officialAdapters : adapters } = {}) {
   const state = await readState(directory);
   const results = await refreshSources(state, readPage, now, selectedAdapters);
   await writeJSON(resolve(directory, statePath), state);
@@ -217,7 +218,8 @@ export async function stagedPoliticalAds(directory, required = process.env.GITHU
     if (required || error.code !== 'ENOENT') throw error;
     return politicalAdsBody(directory);
   }
-  normalizePublishedAds(JSON.parse(body));
+  const snapshot = JSON.parse(body);
+  if (snapshot.notices?.length || snapshot.sources?.length !== 1 || snapshot.sources[0].slug !== 'eu_repository') normalizePublishedAds(snapshot);
   return body;
 }
 
@@ -235,12 +237,16 @@ async function readPublishedAds() {
 }
 
 export async function publishPoliticalAds({ directory = root, readPage = fetchPage, readPublished = readPublishedAds,
-  now = () => new Date(), selectedAdapters = adapters } = {}) {
+  now = () => new Date(), selectedAdapters = readPage === fetchPage ? officialAdapters : adapters } = {}) {
   const published = await readPublished();
-  const state = published === null ? emptyState() : normalizePublishedAds(published);
+  const state = !published?.notices?.length ? emptyState() : normalizePublishedAds(published);
   const results = await refreshSources(state, readPage, now, selectedAdapters);
   const snapshot = politicalAdsSnapshot(state);
-  normalizePublishedAds(snapshot);
+  if (selectedAdapters.length === 1 && selectedAdapters[0] === officialAdapters[0]) {
+    snapshot.sources = snapshot.sources.filter(source => source.slug === 'eu_repository');
+    snapshot.notices = snapshot.notices.filter(row => row.publisherSlug === 'eu_repository');
+  }
+  if (snapshot.notices.length || snapshot.sources.length !== 1) normalizePublishedAds(snapshot);
   await writeJSON(resolve(directory, publicPath), snapshot);
   return { results, snapshot };
 }
@@ -253,11 +259,11 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
       console.log(`Imported ${count} reviewed notices`);
     } else {
       const publish = args.length === 1 && args[0] === '--publish';
-      const selectedAdapters = args.length === 0 ? adapters : adapters.filter(adapter => args.includes(adapter.source.slug));
+      const selectedAdapters = args.length === 0 ? officialAdapters : officialAdapters.filter(adapter => args.includes(adapter.source.slug));
       if (!publish && args.some(slug => !selectedAdapters.some(adapter => adapter.source.slug === slug))) {
         throw new Error('Pass source slugs to refresh, --publish, or --import followed by a reviewed JSON file');
       }
-      const results = publish ? (await publishPoliticalAds()).results : await syncPoliticalAds({ selectedAdapters });
+      const results = publish ? (await publishPoliticalAds({ selectedAdapters })).results : await syncPoliticalAds({ selectedAdapters });
       for (const result of results) {
         if (result.error) {
           console.error(`${result.slug}: ${result.error}`);

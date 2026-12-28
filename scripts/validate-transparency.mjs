@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { unpackTransparencyGraph, edgeWeight } from '../transparency-model.js';
-import { readPolicy, publicInfluence } from '../etl/lib/editorial.mjs';
+import { readPolicy, publicInfluence, publicParliament, publicProfiles } from '../etl/lib/editorial.mjs';
 
 const root = new URL('../', import.meta.url), base = new URL('data/networks/', root);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -15,8 +15,11 @@ assert.equal(graph.snapshotId, manifest.id); assert.equal(evidence.snapshotId, m
 const nodes = new Map(graph.nodes.map(node => [node.id, node])), edges = new Map(graph.edges.map(edge => [edge.id, edge]));
 const degree = new Map(graph.nodes.map(node => [node.id, 0]));
 const read = async path => JSON.parse(await readFile(new URL(path, root)));
-const [snapshot, parliament, profiles] = await Promise.all(['data/influence.json', 'data/parliament.json', 'data/member-profiles.json'].map(read));
-const influence = publicInfluence(snapshot, await readPolicy());
+const [snapshot, raw, originalProfiles] = await Promise.all(['data/influence.json', 'data/parliament.json', 'data/member-profiles.json'].map(read));
+const policy = await readPolicy();
+const influence = publicInfluence(snapshot, policy);
+const parliament = publicParliament(raw, policy);
+const profiles = publicProfiles(originalProfiles, policy);
 const clean = value => String(value || '').normalize('NFC').replace(/\s+/gu, ' ').trim().toLocaleLowerCase('fi');
 const records = new Map(['interests', 'gifts', 'lobbying'].flatMap((key, i) => influence[key].map(row => [`${['sidonnaisuus', 'lahja', 'lobbaus'][i]}:${row.id}`, row])));
 const targets = new Map(influence.targets.map(row => [String(row.id), row]));
@@ -37,7 +40,7 @@ for (const [index, edge] of graph.edges.entries()) {
     assert.ok(row && original, `${detail.id}: source record exists`);
     assert.equal(row.id, original.id); assert.equal(row.layer, detail.layer);
     assert.equal(row.snapshotAt, influence.metadata.generatedAt);
-    assert.equal(row.last_fetched_at, influence.metadata.last_fetched_at);
+    assert.equal(row.last_fetched_at, original.last_fetched_at || influence.metadata.last_fetched_at);
     if (!org.yTunnus) assert.equal(new Set(edge.details.map(item => item.id)).size, 1, 'Unidentified organisations cannot be merged');
     if (detail.layer !== 'lobbaus') {
       assert.equal(row.mpId, mp.mpId, `${detail.id}: disclosed member identity`);

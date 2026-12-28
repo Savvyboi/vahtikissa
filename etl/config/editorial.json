@@ -3,7 +3,12 @@
     "gifts": [],
     "interests": [],
     "lobbying": [],
-    "ai": []
+    "ai": [],
+    "members": [],
+    "votes": [],
+    "legislation": []
   },
+  "corrections": {},
+  "responsible_editor": null,
   "reviews": {}
 }

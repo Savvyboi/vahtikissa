@@ -48,6 +48,37 @@ export function validateRollCalls({ votes, ballots, members }) {
   }
 }
 
+// A parser can reverse every choice while still agreeing with its own totals.
+// Compare the same official division across releases, ignoring genuinely new votes.
+export function validateVoteChanges(previous, current) {
+  const prior = new Map(previous.votes.map(vote => [vote.id, vote]));
+  const byVote = Map.groupBy(previous.ballots, row => row[0]);
+  const next = Map.groupBy(current.ballots, row => row[0]);
+  for (const vote of current.votes) {
+    const old = prior.get(vote.id);
+    if (!old) continue;
+    const alternatives = text => (text.match(/\b(JAA|EI)\b/gu) || []).join(' ');
+    const before = alternatives(old.question);
+    const after = alternatives(vote.question);
+    if (before && after && before !== after) throw new Error('Changed ballot alternatives: ' + vote.id);
+    if (Math.abs(old.abstain - vote.abstain) >= Math.max(3, old.total * 0.05)) {
+      throw new Error('Unexpected change in abstentions: ' + vote.id);
+    }
+    const choices = new Map(byVote.get(vote.id).map(([, id, , choice]) => [String(id), choice]));
+    let reversed = 0;
+    let changedAbstentions = 0;
+    for (const [, id, , choice] of next.get(vote.id)) {
+      const original = choices.get(String(id));
+      if (!original || original === choice) continue;
+      if (original === 'abstain' || choice === 'abstain') changedAbstentions++;
+      else if (original !== 'absent' && choice !== 'absent') reversed++;
+    }
+    if (reversed >= Math.max(2, old.total * 0.05) || changedAbstentions >= Math.max(3, old.total * 0.05)) {
+      throw new Error('Unexpected changes in roll call choices: ' + vote.id);
+    }
+  }
+}
+
 export function textFromXml(xml = '') {
   return String(xml).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }

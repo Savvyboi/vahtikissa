@@ -1,3 +1,4 @@
+import { snapshotTime } from './editorial.js';
 import { escapeHTML as e, policyTopicLabel, policyTopicOptions, formatDate } from './app-utils.js';
 import { createNetworkLoader, relationshipExport, downloadRelationships, commonBallotEvidence } from './network-data.js';
 import { relationshipLabel } from './relationship-labels.js';
@@ -79,7 +80,7 @@ export async function renderRelationships(root,{lang='fi',view='full',current=()
   const inspect=(a,b)=>`<button type="button" data-pair="${e(a)}" data-other="${e(b)}">${tr('Äänet','Röster','Ballots')}</button>`;
   const partyInspect=(a,b='')=>`<button type="button" data-party-a="${e(a)}" data-party-b="${e(b)}">${tr('Äänestykset','Omröstningar','Votes')}</button>`;
   function showEvidence(html,trigger){evidencePanel.open(()=>html,trigger);}
-  async function showVote(file){const x=await loader.load(file);if(!current())return;return `<h4>${e(recordText(x.vote,'title'))}</h4><p>${e(x.vote.date)} · ${e(recordText(x.vote,'document'))}</p><p>${e(recordText(x.vote,'question'))}</p><a href="${e(x.vote.resultUrl)}" target="_blank" rel="noopener">${tr('Virallinen lähde','Officiell källa','Official source')}</a>${tables.render(['MP','Party','Choice'],x.ballots,b=>td([memberLink(b[1]),e(b[2]),e(l(b[3]))]),tr('Tallennetut äänet','Lagrade röster','Stored ballots'))}`;}
+  async function showVote(file){const x=await loader.load(file);if(!current())return;return `<h4>${e(recordText(x.vote,'title'))}</h4><p>${e(x.vote.date)} · ${e(recordText(x.vote,'document'))}</p><p>${e(recordText(x.vote,'question'))}</p><a href="${e(x.vote.resultUrl)}" target="_blank" rel="noopener">${tr('Virallinen lähde','Officiell källa','Official source')}</a> ${snapshotTime(lang, x.vote)}${tables.render(['MP','Party','Choice'],x.ballots,b=>td([memberLink(b[1]),e(b[2]),e(l(b[3]))]),tr('Tallennetut äänet','Lagrade röster','Stored ballots'))}`;}
   async function showPair(a,b){
     const [left,right,index]=await Promise.all([loader.load(`ballots-${a}.json`),loader.load(`ballots-${b}.json`),loader.load('vote-index.json')]);if(!current())return;
     const active=manifest.scopes.find(s=>s.id===effectiveScope()),common=commonBallotEvidence(left,right,index,active),agree=common.filter(r=>r.agreement).length;

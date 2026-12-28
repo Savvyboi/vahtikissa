@@ -17,7 +17,7 @@ export async function fetchParliamentMembers(request, { memberIds = [], activeOn
       await ready;
       const member=await request(`/kansanedustajat/${encodeURIComponent(id)}`);
       if (String(member?.henkilonro)!==id) throw new Error(`Incomplete Parliament member record: ${id}`);
-      byId.set(id,member);
+      byId.set(id, { ...member, last_fetched_at: new Date().toISOString() });
     }
   }));
   return { members:needed.map(id=>byId.get(id)), activeIds };

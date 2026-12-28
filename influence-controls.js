@@ -158,5 +158,5 @@ export function disclosureSource(item, metadata, lang) {
     : item.mpId ? 'https://api.eduskunta.fi/api/v1/kansanedustajat/' + encodeURIComponent(item.mpId) : '';
   if (!source) return '';
   const label = item.diaryNumber ? L('Avoimuusrekisteri', 'Öppenhetsregistret', 'Transparency Register') : L('Eduskunta', 'Riksdagen', 'Parliament');
-  return `<p class="record-notice"><a href="${e(source)}" target="_blank" rel="noopener noreferrer">${label} · ${e(item.diaryNumber || item.id)} ↗</a> ${snapshotTime(lang, metadata)}</p>`;
+  return `<p class="record-notice"><a href="${e(source)}" target="_blank" rel="noopener noreferrer">${label} · ${e(item.diaryNumber || item.id)} ↗</a> ${snapshotTime(lang, item, metadata)}</p>`;
 }

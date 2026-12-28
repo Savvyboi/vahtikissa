@@ -9,7 +9,7 @@ export function normalizeMemberProfile(member) {
   const id = text(String(member.henkilonro || ''));
   if (!id) throw new Error('Official profile has no member ID');
   return {
-    id, sourceUrl:'https://api.eduskunta.fi/api/v1/kansanedustajat/'+encodeURIComponent(id),
+    id, last_fetched_at: member.last_fetched_at, sourceUrl:'https://api.eduskunta.fi/api/v1/kansanedustajat/'+encodeURIComponent(id),
     pageUrl:'https://www.eduskunta.fi/fi/kansanedustajat-ja-toimielimet/kansanedustajat/'+encodeURIComponent(id),
     status:text(member.edustajantoimenTila), municipality:text(member.kotikunta),
     birthYear:member.syntymavuosi || null, birthPlace:text(member.syntymapaikka),

@@ -54,7 +54,7 @@ export function aiTagBadges(kind, item, lang, { follow = false } = {}) {
 export function programmeAITags(id, lang) {
   const programme = index.programmes[id];
   if (!programme) return '';
-  return '<details class="ai-programme-tags"><summary>' + L(lang, 'AI: teemat ja lupaukset', 'AI: teman och löften', 'AI: themes and promises') + '</summary><p>' +
+  return '<details class="ai-programme-tags"><summary>' + aiLabel(lang, programme) + ' · ' + L(lang, 'Teemat ja lupaukset', 'Teman och löften', 'Themes and promises') + '</summary><p>' +
     L(lang, 'AI voi erehtyä. Teemayhteys ei osoita lupauksen toteutumista.', 'AI kan göra fel. Ett gemensamt tema visar inte att ett löfte har uppfyllts.', 'AI can make mistakes. A shared theme does not establish that a promise was kept.') +
     '</p>' + programme.tags.map(tag => '<div class="ai-programme-theme"><strong>' + e(text(tag.label, lang)) + '</strong><p>' +
       L(lang, tag.promise ? 'Ohjelman lupaus' : 'Ohjelman teema', tag.promise ? 'Löfte i programmet' : 'Tema i programmet', tag.promise ? 'Programme promise' : 'Programme theme') +

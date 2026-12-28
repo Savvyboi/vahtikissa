@@ -5,10 +5,10 @@ import {
   VTV, businessId, candidateDatasets, cleanText, elections2027, expires2023,
   helsinkiDate, normalized, partyBusinessIds, partyDatasets, trackerRows
 } from '../campaign-finance-data.js';
-import { createMpResolver } from '../etl/lib/normalize.mjs';
+import { donationId, linkCandidates, readElectionIdentities, writeReviewQueue } from '../etl/lib/election-identities.mjs';
 import { linkDonorStatements } from '../etl/pipelines/experts.mjs';
 import { publicInfluence, readPolicy } from '../etl/lib/editorial.mjs';
-import { addLobbyingEvidence, donorType, electionParties, validBusinessId } from './campaign-finance-evidence.mjs';
+import { addLobbyingEvidence, donorType, validBusinessId } from './campaign-finance-evidence.mjs';
 
 const root = new URL('../', import.meta.url);
 const output = new URL('data/campaign-finance.json', root);
@@ -130,25 +130,29 @@ function sameCandidate(result, first, last) {
     && resultTokens.slice(lastTokens.length).some(word => nameTokens(first).includes(word));
 }
 
-export function parseCandidateDonations(csv, candidates) {
+export function parseCandidateDonations(csv, candidates, verified = {}, pending = []) {
   const [header, ...rows] = readVtvCsv(csv);
   if (headerKey(header[1]) !== 'tukijan y-tunnus/yhdistysrekisterinumero jos on' || headerKey(header[8]) !== 'tuen maara') {
     throw new Error('Unexpected VTV candidate donation CSV columns');
   }
-  const byName = new Map(candidates.map(candidate => [normalized([candidate.first, candidate.last, candidate.district, candidate.party].join('|')), candidate.key]));
+  const keys = new Set(candidates.map(candidate => candidate.key));
   const donations = [];
   for (const row of rows) {
     if (row.length !== 13) continue;
-    const [organisation, rawId, first, last, , category, , , amount, recipientFirst, recipientLast, district, sourceParty] = row;
+    const [organisation, rawId, first, last, , category, , , amount] = row;
     const person = [first, last].filter(Boolean).join(' ');
     const name = person || organisation;
     const value = cents(amount);
     if (!name || !value || !/^2\.[3-8]$/u.test(category)) continue;
     const type = donorType(category, organisation, person);
     const id = type === 'individual' ? '' : validBusinessId(rawId);
-    const party = sourceParty.toUpperCase() === 'LIIK' ? 'LIIKE' : sourceParty.toUpperCase();
-    const candidateKey = byName.get(normalized([recipientFirst, recipientLast, district, party].join('|')));
-    if (candidateKey) donations.push({ name, candidateKey, amount: value, transferred: category === '2.8', donorType: type, ...(id && { id }) });
+    const hash = donationId(row);
+    const candidateKey = verified[hash]?.key;
+    if (!keys.has(candidateKey)) {
+      pending.push({ hash, row });
+      continue;
+    }
+    donations.push({ name, candidateKey, verification: hash, amount: value, transferred: category === '2.8', donorType: type, ...(id && { id }) });
   }
   return donations;
 }
@@ -245,8 +249,10 @@ async function loadCandidateData(links, elections, get) {
   if (candidates.length < 273 || candidates.filter(row => row.resultId).length !== elections.candidates.length) {
     throw new Error('The 2023 VTV snapshot has fewer than 273 disclosures or is missing elected results.');
   }
-  const contributions = parseCandidateDonations(await get(donor, 'donors'), candidates);
-  if (!contributions.length) throw new Error('Candidate contribution export contains no matching named rows');
+  const pending = [];
+  const { donations } = await readElectionIdentities();
+  const contributions = parseCandidateDonations(await get(donor, 'donors'), candidates, donations, pending);
+  await writeReviewQueue('donations', pending);
   return { candidates, contributions };
 }
 
@@ -255,17 +261,7 @@ async function loadTrackerFile(links, elections, get, type) {
   return url ? parseCandidates(await get(url, '2027-' + type), elections, 2027, type) : null;
 }
 
-export function linkMembers(candidates, members, profiles, { overrides, parties = new Map() } = {}) {
-  const resolveMp = createMpResolver(members.map(member => ({ ...member, party: parties.get(String(member.id)) || member.party })),
-    { profiles, overrides });
-  const proposed = candidates.map(row => resolveMp(row.name || `${row.first || ''} ${row.last || ''}`, row.party, row.district));
-  const counts = new Map();
-  for (const id of proposed) if (id) counts.set(id, (counts.get(id) || 0) + 1);
-  return candidates.map(({ mpId, ...row }, index) => {
-    const id = proposed[index];
-    return counts.get(id) === 1 ? { ...row, mpId: id } : row;
-  });
-}
+export const linkMembers = linkCandidates;
 
 export function pruneFinance(snapshot, today) {
   const candidates = today < expires2023 && Array.isArray(snapshot.candidates) ? snapshot.candidates : [];
@@ -394,7 +390,7 @@ export async function syncCampaignFinance({
     const [candidates, annual, recentAnnual, loans, statements, advance, final] = await Promise.all([
       today < expires2023 ? track('candidates', async () => {
         const next = await loadCandidateData(await links, elections, get);
-        if (prior.contributions?.length && next.contributions.length < prior.contributions.length * 0.9) {
+        if (prior.contributions?.some(row => row.verification) && next.contributions.length < prior.contributions.length * 0.9) {
           throw new Error('Named contribution export shrank unexpectedly');
         }
         return next;
@@ -415,13 +411,15 @@ export async function syncCampaignFinance({
       advanceAsOf: sources.advance?.state === 'current' && !directory ? today : prior.tracker?.advanceAsOf || ''
     } };
     if (snapshot.candidates?.length) {
-      const [parliament, profiles, overrides, snapshotInfluence] = await Promise.all([
+      const [parliament, profiles, identities, snapshotInfluence] = await Promise.all([
         readJSON(new URL('data/parliament.json', root)), readJSON(new URL('data/member-profiles.json', root)),
-        readJSON(new URL('etl/config/mp_overrides.json', root)), readJSON(new URL('data/influence.json', root))
+        readElectionIdentities(), readJSON(new URL('data/influence.json', root))
       ]);
       const influence = publicInfluence(snapshotInfluence, await readPolicy());
-      snapshot.candidates = linkMembers(snapshot.candidates, parliament.members, profiles.members,
-        { overrides, parties: electionParties(parliament) });
+      const pending = [];
+      snapshot.candidates = linkMembers(snapshot.candidates, parliament.members, identities.candidates, pending);
+      await writeReviewQueue('candidates', pending);
+      snapshot.contributions = snapshot.contributions?.filter(row => identities.donations[row.verification]?.key === row.candidateKey) ?? null;
       const matched = new Set(snapshot.candidates.map(candidate => candidate.mpId));
       const sitting = parliament.members.filter(member => profiles.members[member.id]?.status === 'Nykyinen');
       const unmatched = sitting.filter(member => !matched.has(String(member.id)));

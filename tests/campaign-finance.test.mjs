@@ -40,18 +40,13 @@ test('parliamentary campaign results join on district and number with a name che
   assert.equal(record.fundingSources.loans, null);
   assert.equal(record.filed, '2023-06-05');
   const member = { id: '123', firstName: 'Anna', lastName: 'Mallikas', party: 'kok' };
-  const profiles = { 123: { district: { fi: record.district } } };
-  const linked = linkMembers([record], [member], profiles);
+  const identities = { '2023:020068': { mpId: '123' } };
+  const linked = linkMembers([record], [member], identities);
   assert.equal(memberCampaign(linked, member)?.key, record.key);
-  assert.equal(memberCampaign(linkMembers([record], [{ ...member, party: 'sd' }], profiles), member), null);
-  const parties = electionParties({
-    votes: [{ id: 'later', date: '2023-10-12' }, { id: 'first', date: '2023-05-04' }, { id: 'new', date: '2024-09-10' }],
-    ballots: [['later', '123', 'sd'], ['new', '123', 'sd'], ['first', '123', 'kok']]
-  });
-  const replacement = { ...record, resultId: null };
-  assert.equal(linkMembers([replacement], [{ ...member, party: 'sd' }], profiles, { parties })[0].mpId, '123');
-  assert.equal(linkMembers([replacement], [{ ...member, party: 'sd' }], { 123: { district: { fi: 'Muu vaalipiiri' } } }, { parties })[0].mpId, undefined);
-  assert.equal(memberCampaign(linkMembers([record, record], [member], profiles), member), null);
+  assert.equal(memberCampaign(linkMembers([record], [member], {}), member), null);
+  assert.equal(linkMembers([{ ...record, mpId: '123' }], [member], {})[0].mpId, undefined);
+  assert.equal(linkMembers([record], [], identities)[0].mpId, undefined);
+  assert.equal(memberCampaign(linkMembers([record, record], [member], identities), member), null);
   assert.equal(memberCampaign([record], member), null);
   assert.throws(() => parseCandidates(csv.replace('Mallikas', 'Toinen'), elections, 2023, 'final'), /identity mismatch/);
 });
@@ -67,7 +62,13 @@ test('named contributions include people and organisations while cross-register 
   ].join('\n');
   assert.equal(businessId('0771677-4'), '');
   const candidate = { first: 'Anna', last: 'Mallikas', district: 'Uudenmaan vaalipiiri', party: 'KOK', key: '020068' };
-  assert.deepEqual(parseCandidateDonations(csv, [candidate]), [
+  const pending = [];
+  assert.deepEqual(parseCandidateDonations(csv, [candidate], {}, pending), []);
+  assert.equal(pending.length, 4);
+  const approved = Object.fromEntries(pending.slice(0, 3).map(({ hash }) => [hash, { key: candidate.key }]));
+  const rows = parseCandidateDonations(csv, [candidate], approved);
+  assert.deepEqual(rows.map(({ verification }) => verification), Object.keys(approved));
+  assert.deepEqual(rows.map(({ verification, ...row }) => row), [
     { id: '0771677-3', name: 'Esimerkki ry', candidateKey: '020068', amount: 220050, transferred: false, donorType: 'association' },
     { name: 'Esa Esimerkki', candidateKey: '020068', amount: 120000, transferred: false, donorType: 'individual' },
     { name: 'Toinen ry', candidateKey: '020068', amount: 1000000, transferred: true, donorType: 'association' }
