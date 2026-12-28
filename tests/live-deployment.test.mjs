@@ -4,7 +4,11 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { verifyLiveDeployment } from '../scripts/check-live-deployment.mjs';
+import { DEPLOYMENT_FILES, verifyLiveDeployment } from '../scripts/check-live-deployment.mjs';
+
+test('the published asset list contains each path only once', () => {
+  assert.equal(new Set(DEPLOYMENT_FILES).size, DEPLOYMENT_FILES.length);
+});
 
 async function fixture(t, contents = { 'index.html': '<!doctype html>new page', 'data/snapshot.json': '{"version":2}' }) {
   const directory = await mkdtemp(join(tmpdir(), 'vahtikissa-live-'));
