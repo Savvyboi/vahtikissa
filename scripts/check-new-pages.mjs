@@ -43,7 +43,10 @@ export async function checkElection2027(page, navigate) {
   await checkTabs('simulator');
   assert.equal(await startingPoint.inputValue(), polls[1].id);
   assert.equal(await page.locator('.e27-chamber circle').count(), 200);
-  assert.equal(await page.locator('.e27-score img').count(), 9);
+  const chairs = await page.locator('.e27-score .e27-score-party small').allTextContents();
+  assert.equal(chairs.length, 9);
+  assert.ok(chairs.every(name => name.trim()));
+  assert.equal(await page.locator('.e27-score img').count(), 0);
   const publishedShares = polls[1].shares;
   const pollTotal = Object.values(publishedShares).reduce((sum, value) => sum + value, 0);
   const formattedSupport = new Intl.NumberFormat('fi-FI', { maximumFractionDigits: 2, useGrouping: false });

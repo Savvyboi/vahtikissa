@@ -61,7 +61,7 @@ export async function checkUI(page, navigate, data) {
   for(const tab of ['parties','candidates']){await navigate('elections');await page.locator(`[data-election-tab="${tab}"]`).click();await inspectFields();}
   for(const tab of ['gifts','interests','lobbying']){await navigate('influence');await page.locator(`[data-influence-tab="${tab}"]`).click();await inspectFields();}
 
-  // Every member image must decode, including lazy images below the viewport.
+  // Each member has a linked profile and the directory uses text labels.
   await navigate('members');await openFilterPanels(page);await page.locator('[data-member-query]').fill('');
   if(!await page.locator('[data-member-party]').isVisible())await page.locator('[data-member-party]').evaluate(e=>e.closest('details').open=true);
   await page.locator('[data-member-party]').selectOption('all');
