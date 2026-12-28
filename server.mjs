@@ -40,6 +40,7 @@ createServer(async (request, response) => {
   try {
     const raw = request.url.split('?')[0];
     const path = decodeURIComponent(raw.slice(1)) + (raw.endsWith('/') ? 'index.html' : '');
+    if (path.endsWith('.json')) response.setHeader('Link', '</data/attribution.json>; rel="describedby"');
     if (!raw.startsWith('/') || path.includes('\\') || path.includes(':')
       || path.split('/').some(piece => !piece || piece.startsWith('.'))) throw new Error('Invalid public path');
     if (watchdog && path.startsWith('data/diffs/')) {

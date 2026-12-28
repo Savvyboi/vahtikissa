@@ -2,7 +2,9 @@ import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { policyTopicKeys } from '../app-utils.js';
 import { helsinkiDay } from '../helsinki-day.js';
+import { publicParliament, publicProfiles, readPolicy, policyPath } from '../etl/lib/editorial.mjs';
 import { buildMEPData } from './build-meps.mjs';
+import { attribution } from './attribution.mjs';
 import { buildAttendance } from '../etl/pipelines/attendance.mjs';
 import { buildIdeology } from '../etl/pipelines/ideology.mjs';
 import { buildRhetoric } from '../etl/pipelines/rhetoric.mjs';
@@ -127,7 +129,7 @@ export async function buildParliamentData({ force = false } = {}) {
   const inputs = [source, committees, calendarSource, profiles, euSource];
   if (!force) {
     const dependencies = [...inputs, new URL(import.meta.url), dataPath('rhetoric-signatories.json'),
-      ...['app-utils.js', 'helsinki-day.js', 'etl/pipelines/attendance.mjs', 'etl/pipelines/ideology.mjs',
+      ...[policyPath, 'etl/lib/editorial.mjs', 'app-utils.js', 'helsinki-day.js', 'etl/pipelines/attendance.mjs', 'etl/pipelines/ideology.mjs',
           'etl/pipelines/rhetoric.mjs'].map(file => new URL('../' + file, import.meta.url))];
     try {
       const [core, overview, ...sources] = await Promise.all([
@@ -136,7 +138,9 @@ export async function buildParliamentData({ force = false } = {}) {
       if (Math.min(core.mtimeMs, overview.mtimeMs) >= Math.max(...sources.map(info => info.mtimeMs))) return;
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  const [data, index, calendar, profileData, euData] = await Promise.all(inputs.map(readJSON));
+  const [snapshot, index, calendar, profilesData, euData, policy] = await Promise.all([...inputs.map(readJSON), readPolicy()]);
+  const data = publicParliament(snapshot, policy);
+  const profileData = publicProfiles(profilesData, policy);
   const chunks = parliamentChunks(data, index, calendar);
   const { tags = [], links = {} } = euData;
   const euByMatter = new Map(tags.map(row => [row.he_id, row]));
@@ -156,7 +160,7 @@ export async function buildParliamentData({ force = false } = {}) {
   const entries = [...chunks].filter(([name]) => name !== 'core.json' && name !== 'overview.json');
   const write = async (name, payload) => {
     const target = new URL(name, output), temporary = new URL(name + '.tmp', output);
-    await writeFile(temporary, JSON.stringify(payload));
+    await writeFile(temporary, JSON.stringify({ ...payload, attribution: attribution('data/parliament/' + name) }));
     await rename(temporary, target);
   };
   for (let start = 0; start < entries.length; start += 32) {

@@ -62,7 +62,7 @@ export async function mountPromiseIndices(root, { lang = 'fi', data, current = (
     <dl><dt>${strings.promise}</dt><dd>${L('Samaan suuntaan annetut äänet / vertailukelpoiset vastaus–äänestysparit. Ylen neljässä vastausvaihtoehdossa koodit 1 ja 2 ilmaisevat eri mieltä ja 4 ja 5 samaa mieltä. Kunkin kysymyksen odotettu äänestyssuunta perustuu äänestyksen vaihtoehtoihin. Puuttuvat vastaukset, tyhjät, poissaolot ja puuttuvat äänet rajataan pois.', 'Röster i samma riktning / jämförbara svars- och röstpar. Yles fyra svarsalternativ använder koderna 1 och 2 för oenighet och 4 och 5 för enighet. Förväntad röstriktning utgår från omröstningens alternativ. Uteblivna svar, blanka röster, frånvaro och saknade röster utesluts.', 'Votes in the same direction / eligible answer–vote pairs. Yle’s four response options use codes 1 and 2 for disagreement and 4 and 5 for agreement. Each expected vote follows the actual ballot alternatives. Missing answers, abstentions, absences and missing ballots are excluded.')}</dd>
     <dt>${strings.consistency}</dt><dd>${L('Samaan suuntaan annetut äänestysparit / vertailukelpoiset äänestysparit. Molemmissa äänestyksissä tarvitaan jaa- tai ei-ääni. Vertailu koskee alla nimettyjä, samaa politiikkatoimea koskevia päätöksiä.', 'Omröstningspar i samma riktning / jämförbara omröstningspar. Båda kräver en ja- eller nej-röst. Endast de angivna besluten om samma slags åtgärd ingår.', 'Vote pairs in the same policy direction / eligible vote pairs. Both ballots must be yes or no. The index covers the specifically listed decisions on the same type of policy.')}</dd>
     <dt>${strings.partySection}</dt><dd>${L('Vaaliohjelman kohta, hallitusohjelman vastaava kirjaus ja toteutumisnäyttö esitetään rinnakkain. Luokitukset koskevat valittuja toimia. Voimassa oleva laki on näyttöä säädöksestä. Sen vaikutukset tarvitsevat erillistä näyttöä.', 'Vallöfte, förankring i regeringsprogrammet och belägg för genomförande visas sida vid sida. Klassificeringen gäller de valda åtgärderna. En lag i kraft belägger lagstiftningen. Dess effekter kräver egna belägg.', 'Campaign commitments, corresponding programme entries and delivery evidence appear side by side. Classifications apply to the selected actions. A law in force establishes enactment. Its real-world effects require separate evidence.')}</dd></dl>
-    <p>${L('Vastaukset ovat Ylen vuoden 2023 vaalikoneen julkisilta ehdokassivuilta. Vaalipiiri, ehdokasnumero ja nimi yhdistettiin vaalitulokseen. Nimi yhdistettiin eduskunnan henkilötunnisteeseen vain yksiselitteisellä osumalla.', 'Svaren hämtades från Yles publika kandidatsidor för valkompassen 2023. Valkrets, kandidatnummer och namn länkades till valresultatet. Endast entydiga namnträffar länkades till riksdagens person-ID.', 'The answers come from the public candidate records in Yle’s 2023 election questionnaire. Constituency, candidate number and name were matched to the election result. Only unambiguous name matches were linked to Parliament’s member IDs.')} ${source('https://vaalit.yle.fi/tulospalvelu/', L('Ylen vaaliarkisto', 'Yles valarkiv', 'Yle election archive'))}</p></details>`;
+    <p>${L('Vastaukset ovat Ylen vuoden 2023 vaalikoneen julkisilta ehdokassivuilta. Henkilölinkit tarkistetaan vaalipiirin, ehdokasnumeron ja eduskunnan henkilötunnisteen perusteella.', 'Svaren hämtades från Yles publika kandidatsidor för valkompassen 2023. Personkopplingarna kontrolleras med valkrets, kandidatnummer och riksdagens person-ID.', 'The answers come from the public candidate records in Yle’s 2023 election questionnaire. Each link requires a verified constituency, candidate number and Parliament person ID.')} ${source('https://vaalit.yle.fi/tulospalvelu/', L('Ylen vaaliarkisto', 'Yles valarkiv', 'Yle election archive'))}</p></details>`;
 
   const formula = L(
     'Toteutusaste = kokonaan toteutuneet / arvioitavissa olevat hallituspuolueiden lupaukset. Osittainen toteutus ei ole täysi toteutus. Etenevä tarkoittaa käsittelyssä olevaa hanketta, viivästynyt aikataulusta jäänyttä hanketta. Päätös eri suuntaan tarkoittaa, että päätös tai äänestys poikkeaa lupauksesta. Epäselvät tapaukset rajataan pois.',
@@ -104,18 +104,18 @@ export async function mountPromiseIndices(root, { lang = 'fi', data, current = (
     const memberName = member => `${member.firstName} ${member.lastName}`;
     const memberOptions = rows.map(row => `<option value="${escape(row.member.id)}">${escape(memberName(row.member))} · ${escape(row.member.party?.toUpperCase())}</option>`).join('');
     const answerCount = answers.entries.filter(candidate => Object.keys(candidate.answers).length > 0).length;
-    const coverage = L(
+    const coverage = answerCount ? L(
       `${answerCount}/${answers.elected} vuoden 2023 vaaleissa valitulla edustajalla on vähintään yksi tähän otokseen kuuluva vastaus.`,
       `${answerCount}/${answers.elected} ledamöter valda 2023 har minst ett svar i urvalet.`,
       `${answerCount}/${answers.elected} MPs elected in 2023 have at least one answer in this sample.`
-    );
+    ) : L('Ehdokkaiden henkilötunnisteiden tarkistus on kesken.', 'Kontrollen av kandidaternas person-ID pågår.', 'Candidate identities are awaiting verification.');
     const incomplete = ballots.size !== voteIds.length || !budget;
     content.innerHTML = `
       ${incomplete ? `<p role="status">${L('Osa lähdeaineistosta puuttuu. Puuttuvat tiedot on jätetty vertailun ulkopuolelle.', 'Delar av källmaterialet saknas och har utelämnats.', 'Some sources are unavailable. Missing evidence is excluded.')}</p>
         <button type="button" class="button" data-promise-retry>${retryLabel}</button>` : ''}
       <div class="pledge-tracker"></div>
       <section class="promise-section" aria-labelledby="promise-members-title">
-        <h2 id="promise-members-title">${strings.memberSection}</h2><p>${escape(coverage)} ${source(answers.licenceSource, answers.attribution + ' · ' + answers.licence)}</p>
+        <h2 id="promise-members-title">${strings.memberSection}</h2><p>${escape(coverage)} ${answerCount ? source(answers.licenceSource, answers.attribution) : ''}</p>
         <label class="promise-picker"><span>${strings.member}</span><select data-promise-member>${memberOptions}</select></label>
         <div data-promise-result aria-live="polite"></div>
       </section>`;
@@ -154,8 +154,8 @@ function renderMember(row, { lang, L, strings, text, percent, choices, answers, 
   const candidateLink = candidate && source(`${answers.source}/${candidate.districtId}/candidates/${candidate.candidateId}`, answers.attribution);
 
   return `<div class="promise-member-result"><p><a href="${href('members', member.id)}">${escape(memberName(member))}</a>${candidateLink ? ` · ${candidateLink}` : ''}</p>
-    <div class="promise-metrics">${showMetric(strings.promise, promise)}${showMetric(strings.consistency, consistency)}</div>
-    <h3>${L('Vaalikonevertailun perusteet', 'Underlag för valkompassjämförelsen', 'Evidence for the questionnaire comparison')}</h3>
+    <div class="promise-metrics">${candidate ? showMetric(strings.promise, promise) : ''}${showMetric(strings.consistency, consistency)}</div>
+    ${candidate ? `<h3>${L('Vaalikonevertailun perusteet', 'Underlag för valkompassjämförelsen', 'Evidence for the questionnaire comparison')}</h3>
     <ul class="promise-evidence-list">${comparisons.map(({ item, question, answer, expected, actual, available, vote, match }) => {
       const excluded = !available ? strings.unavailableBallot : !choices[answer] ? strings.missingAnswer : strings.missingBallot;
       return `<li><strong>${text(question?.text || strings.missing)}</strong>
@@ -163,7 +163,7 @@ function renderMember(row, { lang, L, strings, text, percent, choices, answers, 
         ${strings.actual} · ${choice(actual)}${expected ? ` · ${L('Vertailusuunta', 'Förväntad röst', 'Expected vote')} ${choice(expected)}` : ''}</p>
         <p>${text(item.reason)}</p><strong>${scoreText(match, excluded)}</strong>${sourceChip(lang, voteLink(vote, item) + ' · ' + source(item.source, strings.original))}</li>`;
     }).join('')}</ul>
-    <h3>${L('Johdonmukaisuusvertailun perusteet', 'Underlag för konsekvensjämförelsen', 'Evidence for the consistency comparison')}</h3>
+    ` : ''}<h3>${L('Johdonmukaisuusvertailun perusteet', 'Underlag för konsekvensjämförelsen', 'Evidence for the consistency comparison')}</h3>
     <ul class="promise-evidence-list">${pairs.map(({ pair, decisions, match }) => `<li><strong>${text(pair.name)}</strong>
       <p>${text(pair.reason)}</p><ul>${decisions.map(({ item, vote, actual }) => `<li>${escape(vote?.date?.slice(0,10) || '')} · ${choice(actual)}${sourceChip(lang, voteLink(vote, item) + ' · ' + source(item.source, strings.original))}</li>`).join('')}</ul>
       <p><strong>${scoreText(match, strings.excluded)}</strong></p></li>`).join('')}</ul></div>`;

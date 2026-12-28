@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { helsinkiDay } from '../../app-utils.js';
 import { businessId } from '../../campaign-finance-data.js';
 import { normalizeBusinessId, normalizeMpId } from '../lib/normalize.mjs';
-import { publicInfluence, readPolicy } from '../lib/editorial.mjs';
+import { publicInfluence, publicProfiles, readPolicy } from '../lib/editorial.mjs';
 
 const DATA = new URL('../../data/', import.meta.url);
 const OUT = new URL('finance/', DATA);
@@ -198,7 +198,8 @@ export function buildInterests(influence, profiles) {
 export async function writeInterests() {
   const [influence, profiles] = await Promise.all(['influence.json', 'member-profiles.json']
     .map(async name => JSON.parse(await readFile(new URL(name, DATA), 'utf8'))));
-  const output = buildInterests(publicInfluence(influence, await readPolicy()), profiles);
+  const policy = await readPolicy();
+  const output = buildInterests(publicInfluence(influence, policy), publicProfiles(profiles, policy));
   const file = new URL('mp-interests.json', OUT);
   const temporary = new URL(`mp-interests.json.${process.pid}.tmp`, OUT);
   await mkdir(OUT, { recursive: true });

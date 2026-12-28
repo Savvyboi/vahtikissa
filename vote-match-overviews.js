@@ -2,7 +2,7 @@ import { escapeHTML as e } from './app-utils.js';
 import { aiLabel } from './editorial.js';
 
 // Static background for each roll call. Link labels describe the article in the reader’s language.
-const overviews = {
+export const overviews = {
   '2024-72-1': {
     fi: 'Yleinen arvonlisävero nousi syyskuussa 2024 24 prosentista 25,5 prosenttiin. Jos kauppa siirsi koko korotuksen hintaan, 100 euron tuote maksoi noin 101,21 euroa. Vaatteiden hinnat nousivat tuolloin noin 1,2 prosenttia, lelujen hinnat vähemmän.',
     sv: 'I september 2024 steg den allmänna momsen från 24 till 25,5 procent. En vara för 100 euro kostade då cirka 101,21 euro om butiken lade hela höjningen på priset. Klädpriserna steg med ungefär 1,2 procent medan priserna på leksaker steg mindre.',

@@ -1,3 +1,4 @@
+import { aiLabel } from './editorial.js';
 import { escapeHTML as e, fetchJSONWithTimeout, formatDate } from './app-utils.js';
 import { bindExportButtons, exportButtons } from './data-tools.js';
 import { choices, documentURL, inOffice, matchesRecord, mepDirectory, memberStats, sourceText, voteStats } from './meps.js';
@@ -95,11 +96,11 @@ export async function renderMEPs(root, { id, lang, view, params, current, retry 
   }
   const lawRow = l => `<a class="ep-vote ep-law" href="#/meps/legislation/${l.id}"><div>
     <small>${date(l.date)} · ${e(l.procedure || l.id)} · ${votes} ${l.voteIds.length}</small><h2>${e(l.title)}</h2>
-    ${l.overview ? `<p data-ai-generated="true"><b>${ai}</b> · ${e(l.overview)}</p>` : ''}</div><b aria-hidden="true">→</b></a>`;
+    ${l.overview ? `<p data-ai-generated="true">${aiLabel(lang, l)} · ${e(l.overview)}</p>` : ''}</div><b aria-hidden="true">→</b></a>`;
   if (law) {
     const related = data.votes.filter(v => law.voteIds.includes(v.id));
     root.innerHTML = page(back('/legislation', legislation) + head(law.title, date(law.date) + ' · ' + e(law.procedure || law.id))
-      + (law.overview ? `<section class="ep-brief" data-ai-generated="true"><h2>${ai}</h2><p>${e(law.overview)}</p>
+      + (law.overview ? `<section class="ep-brief" data-ai-generated="true"><h2>${aiLabel(lang, law)}</h2><p>${e(law.overview)}</p>
         <small>${e(law.model)} · ${t('Tarkista tiedot lähteestä', 'Kontrollera uppgifterna i källan', 'Check details against the source')}</small></section>` : '')
       + `<p>${e(law.description)}</p>${link(documentURL(law.id, lang), law.id + ' (PDF)')}
       <h2 class="ep-former">${votes} · ${related.length}</h2><p class="ep-language">${coverage}</p>

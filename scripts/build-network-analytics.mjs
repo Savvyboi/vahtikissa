@@ -9,7 +9,8 @@ import { buildCommitteeAnalysis, compareLayers } from '../network-institutions.j
 import { buildLobbyingAnalysis } from '../network-lobbying.js';
 import { buildSpeechAnalysis } from '../network-speech.js';
 import { packPairs } from '../network-format.js';
-import { parsePolicy, policyPath, publicInfluence } from '../etl/lib/editorial.mjs';
+import { attribution } from './attribution.mjs';
+import { parsePolicy, policyPath, publicInfluence, publicParliament, publicProfiles } from '../etl/lib/editorial.mjs';
 
 const root = new URL('../', import.meta.url);
 const output = new URL('data/networks/', root);
@@ -21,10 +22,10 @@ const methodPaths = ['scripts/network-dashboard.mjs','network-dashboard-model.js
 
 export async function buildNetworkAnalytics({ force = false } = {}) {
   const parliamentBytes=await readFile(new URL('data/parliament.json',root));
-  const parliament = JSON.parse(parliamentBytes);
-  const chunks = [...new Set(parliament.speeches.map(s => s.textChunk))].sort((a,b)=>a-b);
+  const raw = JSON.parse(parliamentBytes);
+  const chunks = [...new Set(raw.speeches.map(s => s.textChunk))].sort((a,b)=>a-b);
   const sourcePaths = ['data/parliament.json','data/member-profiles.json','data/influence.json','data/committee-index.json',...chunks.map(n=>`data/speech-texts-${n}.json`)];
-  const paths = [...sourcePaths,...methodPaths,policyPath,'etl/lib/editorial.mjs'];
+  const paths = [...sourcePaths,...methodPaths,policyPath,'etl/lib/editorial.mjs','scripts/attribution.mjs'];
   const inputStats = await Promise.all(paths.map(async path => { const info=await stat(new URL(path,root));return {path,size:info.size,mtimeMs:info.mtimeMs}; }));
   if (!force) {
     try { const old=JSON.parse(await readFile(new URL('index.json',output),'utf8')); if(JSON.stringify(old.inputStats)===JSON.stringify(inputStats))return old; }
@@ -40,20 +41,22 @@ export async function buildNetworkAnalytics({ force = false } = {}) {
   for(const path of workerPaths){const bytes=contents.get(path);code[path]={sha256:hash(bytes),bytes:bytes.length};await writeFile(new URL(path,target),bytes);}
   async function emit(name,data) {
     if(!/^[a-z0-9-]+\.json$/.test(name))throw Error(`Invalid payload name: ${name}`);
-    const body=JSON.stringify({manifestId:id,data});
+    const body=JSON.stringify({manifestId:id,data,attribution:attribution('data/networks/' + name)});
     files[name]={sha256:hash(body),bytes:Buffer.byteLength(body)};
     const destination=new URL(name,target);
     try {const prior=await readFile(destination,'utf8');if(prior!==body)throw Error(`Immutable payload collision: ${name}`);}
     catch(error){if(error.code!=='ENOENT')throw error;await writeFile(destination,body);}
   }
   const parse=path=>JSON.parse(contents.get(path));
-  const profiles=parse('data/member-profiles.json'), committeeIndex=parse('data/committee-index.json');
-  const influence = publicInfluence(parse('data/influence.json'), parsePolicy(contents.get(policyPath)));
-  const votes=parliament.votes.map(v=>({...v,committees:committeeIndex.matters?.[v.document]||[]}));
+  const policy = parsePolicy(contents.get(policyPath));
+  const parliament = publicParliament(raw, policy);
+  const profiles=publicProfiles(parse('data/member-profiles.json'), policy), committeeIndex=parse('data/committee-index.json');
+  const influence = publicInfluence(parse('data/influence.json'), policy);
+  const votes=parliament.votes.map(v=>({...v,last_fetched_at:v.last_fetched_at||parliament.metadata.last_fetched_at,committees:committeeIndex.matters?.[v.document]||[]}));
   const dates=[...votes.map(v=>v.date.slice(0,10)),...parliament.speeches.map(s=>s.date.slice(0,10))].sort();
   const from=dates[0],to=dates.at(-1);
   const committee=buildCommitteeAnalysis(profiles,parliament.members,{from,to});
-  await emit('committee-source.json',{members:Object.fromEntries(Object.entries(profiles.members).map(([key,p])=>[key,{id:p.id,sourceUrl:p.sourceUrl,committees:p.committees,bodies:p.bodies}]))});
+  await emit('committee-source.json',{members:Object.fromEntries(Object.entries(profiles.members).map(([key,p])=>[key,{id:p.id,sourceUrl:p.sourceUrl,last_fetched_at:p.last_fetched_at||profiles.metadata?.last_fetched_at,committees:p.committees,bodies:p.bodies}]))});
   for(const m of parliament.members)await emit(`committee-member-${m.id}.json`,{memberships:committee.memberships.filter(r=>r.mpId===String(m.id)),pairs:committee.pairs.filter(r=>r.a===String(m.id)||r.b===String(m.id)),coverage:committee.coverage,method:committee.method});
   const lobbying=buildLobbyingAnalysis(influence,parliament.members);
   const organisations=[];
@@ -77,7 +80,7 @@ export async function buildNetworkAnalytics({ force = false } = {}) {
   for(const b of parliament.ballots){ballotsByMember.get(String(b[1]))?.push(b);ballotsByVote.get(b[0])?.push(b);}
   for(const [mpId,ballots] of ballotsByMember)await emit(`ballots-${mpId}.json`,ballots);
   for(let n=0;n<votes.length;n++)await emit(`vote-${n}.json`,{vote:votes[n],ballots:ballotsByVote.get(votes[n].id)});
-  await emit('vote-index.json',votes.map((v,n)=>({id:v.id,date:v.date,document:v.document,title:v.title,topics:policyTopicKeys(v),file:`vote-${n}.json`})));
+  await emit('vote-index.json',votes.map((v,n)=>({id:v.id,date:v.date,document:v.document,title:v.title,resultUrl:v.resultUrl,last_fetched_at:v.last_fetched_at,topics:policyTopicKeys(v),file:`vote-${n}.json`})));
   const byVoteId=new Map(votes.map(v=>[v.id,v]));
   await emit('party-events.json',buildPartyEvidence({...parliament,votes}).map(event=>({...event,topics:policyTopicKeys(byVoteId.get(event.id))})));
   await emit('dashboard-opposition.json',dashboardOpposition(votes,ballotsByVote));

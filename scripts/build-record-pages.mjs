@@ -3,13 +3,14 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { escapeHTML as e, hydrateBallots } from '../app-utils.js';
 import { budgetTotals } from '../budget-utils.js';
-import { stories, structure } from '../bill-stories/structure.js';
+import { stories as allStories, structure } from '../bill-stories/structure.js';
 import { frames as fi } from '../bill-stories/content-fi.js';
 import { frames as sv } from '../bill-stories/content-sv.js';
 import { frames as en } from '../bill-stories/content-en.js';
 import { SITE_URL, siteMetadata } from '../seo.js';
 import { correctionLink, snapshotTime } from '../editorial.js';
-import { sourceCredits } from './attribution.mjs';
+import { publicParliament, publicProfiles, readPolicy } from '../etl/lib/editorial.mjs';
+import { sourceCredits, photos } from './attribution.mjs';
 import { freshnessFile, readSearchFreshness, searchFreshness } from './search-freshness.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
@@ -217,7 +218,7 @@ function memberPages(add, { members, metadata }, profiles) {
       ['Äänestysmerkinnät', member.stats?.votes, voteUntil], ['Puheenvuorot', member.stats?.speeches, speechUntil]
     ].filter(([, count]) => Number.isInteger(count));
     add({
-      path, title: name, description, parent: memberDirectory, sources: [{ url: source }], record: id, metadata: profiles.metadata,
+      path, title: name, description, parent: memberDirectory, sources: [{ url: source }], record: id, metadata: profile.last_fetched_at ? profile : profiles.metadata,
       entity: { '@type': 'Person', name, url: absolute(path),
         ...(source !== parliamentAPI && { sameAs: source }) },
       body: `${status ? `<p class="lead">${e(status)}${district ? ' · ' + e(district) : ''}</p>` : ''}
@@ -272,7 +273,7 @@ function votePages(add, bills, { votes, ballots, members, metadata }, memberPath
         party ? party.toUpperCase() : '—', choices[choice] || choices.other];
     });
     add({ path, title, description: snippet(`${bill.topic}. ${summary} ${vote.question}`),
-      parent: voteDirectory, sources, trackChanges: true, record: vote.id, metadata,
+      parent: voteDirectory, sources, trackChanges: true, record: vote.id, metadata: vote.last_fetched_at ? vote : metadata,
       body: `<p class="lead">${e(vote.title || bill.title)}</p>
         <p>${link(billPaths(bill.id).fi, bill.title)} · ${time(date)} · ${e(vote.id)}</p>
         ${section('Mistä äänestettiin?', `<p>${e(vote.question)}</p>`)}
@@ -288,7 +289,8 @@ function votePages(add, bills, { votes, ballots, members, metadata }, memberPath
   return entries;
 }
 
-function billPages(add, parliament, memberPaths) {
+function billPages(add, parliament, memberPaths, policy) {
+  const stories = allStories.filter(story => !policy?.suppress.legislation.includes(story.proposal));
   const parliamentBills = new Map(parliament.legislation.map(bill => [bill.id, bill]));
   const bills = new Map(stories.map(story => [story.proposal, {
     id: story.proposal, title: storyFrames.fi[`${story.id}-${story.frames[0]}`].title,
@@ -336,7 +338,7 @@ function billPages(add, parliament, memberPaths) {
         return frameIndex ? section(frame.title, body) : body;
       }).join('');
       const citations = [...sources.values()];
-      add({ path, lang, title, description, parent: billDirectories[lang], variants: paths, sources: citations, record: id, metadata: parliament.metadata,
+      add({ path, lang, title, description, parent: billDirectories[lang], variants: paths, sources: citations, record: id, metadata: bill.last_fetched_at ? bill : parliament.metadata,
         entity: { '@type': 'Article', '@id': absolute(path) + '#article', headline: title, inLanguage: lang,
           identifier: docket, mainEntityOfPage: { '@id': absolute(path) }, citation: [...sources.keys()] },
         body: `<article><p class="record-meta">${e(docket)}${intro.tag !== intro.step ? ' · ' + e(intro.tag) : ''}</p>
@@ -355,7 +357,7 @@ function billPages(add, parliament, memberPaths) {
     const [, proposal, year] = /^HE (\d+)\/(\d{4}) vp$/u.exec(bill.id);
     const sources = [{ url: bill.url, label: 'Asian käsittely · Eduskunta' },
       { url: `https://www.finlex.fi/fi/hallituksen-esitykset/${year}/${proposal}`, label: 'Hallituksen esitys · Finlex' }];
-    add({ path, title, parent: billDirectories.fi, description: snippet(bill.title), sources, trackChanges: true, record: bill.id, metadata: parliament.metadata,
+    add({ path, title, parent: billDirectories.fi, description: snippet(bill.title), sources, trackChanges: true, record: bill.id, metadata: bill.last_fetched_at ? bill : parliament.metadata,
       body: `<p class="lead">${e(bill.title)}</p>
         ${facts([['Asiakirjatunnus', e(bill.id)],
           ...(bill.decision ? [['Ratkaisu Eduskunnan aineistossa', e(bill.decision)]] : []),
@@ -380,7 +382,7 @@ function billPages(add, parliament, memberPaths) {
   return votes;
 }
 
-function methodsPages(add) {
+function methodsPages(add, editor) {
   const variants = Object.fromEntries(languages.map(lang => [lang, methods[lang].path]));
   for (const [index, lang] of languages.entries()) {
     const local = (fi, sv, en) => [fi, sv, en][index];
@@ -424,6 +426,7 @@ function methodsPages(add) {
       body: `<p class="lead">${e(description)}</p>
         <section id="publisher"><h2>${local('Julkaisija ja yhteystiedot', 'Utgivare och kontakt', 'Publisher and contact')}</h2>
           <p>${local('Vahtikissa on yksityinen, riippumaton julkaisu. Sivuston ylläpitäjälle voi lähettää korjaus- ja poistopyynnöt sähköpostitse.', 'Vaktkatt är en privat, oberoende publikation. Skicka begäran om rättelse eller radering till webbplatsens ansvariga via e-post.', 'Vahtikissa is an independent personal publication. Send correction or removal requests to the site operator by email.')}</p>
+          ${editor ? `<p>${local("Vastaava toimittaja", "Ansvarig redaktör", "Responsible editor")} · ${e(editor.name)} · <a href="mailto:${e(editor.email)}">${e(editor.email)}</a></p>` : ''}
           <p>${link(app('about'), local('Yhteystiedot ja korjauslomake', 'Kontakt och rättelseformulär', 'Contact and correction form'))}</p>
         </section>
         <section id="privacy"><h2>${local('Tietosuojaseloste', 'Dataskyddsbeskrivning', 'Privacy notice')}</h2>
@@ -434,6 +437,8 @@ function methodsPages(add) {
         </section>
         ${section(local('Aineiston kattavuus', 'Materialets omfattning', 'Data coverage'), `<p>${e(coverage)}</p>`)}
         ${section(local('Viralliset datalähteet', 'Officiella datakällor', 'Official data sources'), sourceLinks(sources))}
+        ${section(local('Valokuvat', 'Fotografier', 'Photographs'), list(Object.values(photos).map(photo =>
+          link(photo.source, photo.credit) + ' · ' + link(photo.license, 'CC BY 4.0'))))}
         ${section(local('Tietojen tarkistaminen ja siteeraaminen', 'Kontrollera och hänvisa till uppgifter', 'Checking and citing data'),
           `<p>${e(citation)}</p><p>${more.join(' · ')}</p>`)}` });
   }
@@ -490,7 +495,7 @@ function civicPages(add, budget, elections) {
       <p>${link(app('elections'), 'Katso vaalipiirien tulokset ja valitut kansanedustajat')}</p>` });
 }
 
-export function recordPages(parliament, profiles, { budget, elections, previous, now = new Date() }) {
+export function recordPages(parliament, profiles, { budget, elections, previous, now = new Date(), policy }) {
   const pages = new Map();
   const tracked = new Map();
   const add = page => {
@@ -500,8 +505,8 @@ export function recordPages(parliament, profiles, { budget, elections, previous,
   };
   memberPages(add, parliament, profiles);
   const memberPaths = new Set([...pages.keys()].filter(file => file.startsWith('edustajat/')).map(file => '/' + file));
-  const votes = billPages(add, parliament, memberPaths);
-  methodsPages(add);
+  const votes = billPages(add, parliament, memberPaths, policy);
+  methodsPages(add, policy?.responsible_editor);
   civicPages(add, budget, elections);
   const state = searchFreshness(tracked, previous, now);
   const locations = ['', ...[...pages.keys()].sort()];
@@ -522,7 +527,9 @@ export async function loadRecordPages({ published = false, now } = {}) {
     read('parliament'), read('member-profiles'),
     read('budget'), read('elections-2023'), readSearchFreshness(resolve(project, freshnessFile), { published })
   ]);
-  return recordPages(parliament, profiles, { budget, elections, previous, now });
+  const policy = await readPolicy();
+  return recordPages(publicParliament(parliament, policy), publicProfiles(profiles, policy),
+    { budget, elections, previous, now, policy });
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

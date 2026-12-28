@@ -1,7 +1,7 @@
 import { loadAIInsights, aiInsightsState, decorateAI, aiTagBadges, filterAIItems } from './ai-insights-app.js';
 import { voteBadges, voteFlags, voteFlagLabel, attendanceContext, attendanceComparison, participation, participationVotes } from './attendance.js';
 import { snapshotNote } from './data-freshness.js';
-let correctionLink, snapshotTime;
+let recordNotice;
 import { readingMode, readingModeURL } from './reading-mode.js';
 import { createParliamentLoader } from './parliament-data.js';
 import { setupBackToTop } from './back-to-top.js';
@@ -134,7 +134,7 @@ const fmtDate = value => formatDate(value,locale());
 const topicOptionsHTML = selected => `<option value="all">${ui('Kaikki aihealueet','Alla ämnen','All topics')}</option>${policyTopicOptions(lang).map(topic=>`<option value="${e(topic.key)}" ${selected===topic.key?'selected':''}>${e(topic.label)}</option>`).join('')}`;
 const topicTags = item => `<div class="topic-tags">${policyTopicKeys(item).map(key=>`<span class="topic-tag topic-${e(key)}">${e(policyTopicLabel(key,lang))}</span>`).join(' ')}</div>`;
 const committeeTags = item => (item.committees||[]).length?`<div class="committee-tags">${item.committees.slice(0,3).map(committee=>{const name=lang==='sv'?committee.nameSv||committee.name:committee.name||committee.nameSv;return `<details class="committee-tag" title="${e(name)}"><summary>${e(String(committee.id||'').replace(/01$/,''))}</summary> <span>${e(name)}</span></details>`}).join(' ')}</div>`:'';
-const voteExportRows = items => items.map(vote=>({id:vote.id,date:vote.date,document:voteText(vote,'document'),title:voteText(vote,'title'),question:voteText(vote,'question'),stage:voteText(vote,'stage'),topics:policyTopicKeys(vote).map(key=>policyTopicLabel(key,lang)),committees:(vote.committees||[]).map(committee=>lang==='sv'?committee.nameSv||committee.name:committee.name||committee.nameSv),yes:vote.yes,no:vote.no,abstain:vote.abstain,absent:vote.absent,total:vote.total,officialUrl:vote.resultUrl}));
+const voteExportRows = items => items.map(vote=>({id:vote.id,date:vote.date,document:voteText(vote,'document'),title:voteText(vote,'title'),question:voteText(vote,'question'),stage:voteText(vote,'stage'),topics:policyTopicKeys(vote).map(key=>policyTopicLabel(key,lang)),committees:(vote.committees||[]).map(committee=>lang==='sv'?committee.nameSv||committee.name:committee.name||committee.nameSv),yes:vote.yes,no:vote.no,abstain:vote.abstain,absent:vote.absent,total:vote.total,officialUrl:vote.resultUrl,last_fetched_at:vote.last_fetched_at||data.metadata.last_fetched_at}));
 const ballotExportRows = ballots => ballots.map(ballot=>({voteId:ballot.voteId,mpId:ballot.mpId,name:memberName(ballot),party:ballot.party,choice:choice(ballot.choice)}));
 const speechExportRows = items => items.map(speech=>({id:speech.id,date:speech.date,mpId:speech.mpId,name:memberName(speech),party:speech.party,topic:policyTopicKeys(speech).map(key=>policyTopicLabel(key,lang)),agenda:(lang==='sv'&&speech.agendaSv)||speech.agenda,type:speech.type,documents:(lang==='sv'&&speech.documentsSv?.length?speech.documentsSv:speech.documents)?.map(document=>document.label)}));
 const speechElementId = id => `speech-${String(id || '').replace(/[^\p{L}\p{N}_-]+/gu,'-')}`;
@@ -196,8 +196,7 @@ function updateRouteContext(route,{announce=true}={}){
   const header = root.querySelector('.page-head, .member-cover, .easy-hero, .frame-heading, .sna-presets-section, .relationship-subnav');
   if (header && reportable.includes(route.page) && !root.querySelector('[data-record-notice]')) {
     const record = root.querySelector('.story-frame')?.id || route.id || route.page;
-    const stamp = ['members', 'votes', 'legislation'].includes(route.page) ? snapshotTime(lang, data.metadata) : '';
-    header.insertAdjacentHTML('afterend', `<p class="record-notice" data-record-notice>${correctionLink(lang, location.href, record)} ${stamp}</p>`);
+    header.insertAdjacentHTML('afterend', `${recordNotice(lang, route, data, record)}`);
   }
   if (!route.id && ['members', 'votes'].includes(route.page) && !root.querySelector('[data-ideology-link]')) {
       root.querySelector('.page-head,.easy-hero')?.insertAdjacentHTML('afterend',
@@ -554,7 +553,7 @@ function legislation(id, { matterTypeNames, statuses, legislationSteps, legislat
   $('[data-legislation-topic]').onchange=event=>{controls.topic=event.target.value;state.legislation=1;redraw()};
   $('[data-legislation-committee]').onchange=event=>{controls.committee=event.target.value;state.legislation=1;redraw()};
   addTools(root.querySelector('[data-legislation-count]'),'legislation',extra,config,()=>{state.legislation=1;redraw()});
-  bindExportButtons(root,'legislation',()=>filtered.map(item=>({document:lang==='sv'&&item.documentSv||item.document,title:lang==='sv'&&item.titleSv||item.title,type:legislationMatterType(item),topics:policyTopicKeys(item).map(key=>policyTopicLabel(key,lang)),committees:(item.committees||[]).map(committee=>lang==='sv'?committee.nameSv||committee.name:committee.name||committee.nameSv),status:lang==='sv'&&item.decisionSv||item.decision,firstDate:item.firstDate,latestDate:item.latestDate,votes:item.voteIds.length,amendments:item.amendmentCount,officialUrl:item.url})),'vahtikissa-lakiasiat');redraw();
+  bindExportButtons(root,'legislation',()=>filtered.map(item=>({document:lang==='sv'&&item.documentSv||item.document,title:lang==='sv'&&item.titleSv||item.title,type:legislationMatterType(item),topics:policyTopicKeys(item).map(key=>policyTopicLabel(key,lang)),committees:(item.committees||[]).map(committee=>lang==='sv'?committee.nameSv||committee.name:committee.name||committee.nameSv),status:lang==='sv'&&item.decisionSv||item.decision,firstDate:item.firstDate,latestDate:item.latestDate,votes:item.voteIds.length,amendments:item.amendmentCount,officialUrl:item.url,last_fetched_at:item.last_fetched_at||data.metadata.last_fetched_at})),'vahtikissa-lakiasiat');redraw();
 }
 
 
@@ -685,7 +684,7 @@ function render(position){
     r.page==='overview'?import('./bill-stories/home.js'):null,
     r.page==='legislation'?import('./lawmaking-app.js'):null,
     r.page!=='overview'?loadCollectionTools():null,
-    r.page!=='overview'?import('./editorial.js').then(module=>{({correctionLink,snapshotTime}=module)}):null,
+    r.page!=='overview'?import('./editorial.js').then(module=>{({recordNotice}=module)}):null,
     r.page === 'speeches' || (r.id && ['members', 'sessions'].includes(r.page)) ? loadSpeechVideos() : null
   ]);
   if(!current())return;

@@ -128,6 +128,7 @@ export function buildTransparencyGraph({ influence, parliament, profiles = {}, c
     for (const row of profile.committees || []) { const code = row.id.replace(/\d+$/u, ''); committeeNodes.set(code, { id: `committee:${code}`, type: 'committee', name: code, fullName: row.name?.fi || row.name?.sv || code }); }
     const node = { id: `mp:${member.id}`, mpId: String(member.id), type: 'mp', name, party: member.party, isGovernment: governmentParties.includes(member.party), committees: unique(memberships.filter(r => r.from <= asOf && r.to >= asOf).map(r => r.id)), memberships, electoralDistrict: profile.district?.fi || '', status: profile.status || '', isMinister: (profile.government?.fi || []).some(r => r.from <= asOf && (!r.to || r.to >= asOf)), eiIndex: 0 };
     nodes.push(node); mpMap.set(String(member.id), node);
+    node.last_fetched_at = profile.last_fetched_at || profiles.metadata?.last_fetched_at;
     node.sourceUrl = profile.sourceUrl || `${influence.metadata.parliamentSource}/${member.id}`;
   }
   const organizations = new Map(), records = {}, edgeMap = new Map();
@@ -148,7 +149,7 @@ export function buildTransparencyGraph({ influence, parliament, profiles = {}, c
     const recordId = `${layer}:${row.id}`;
     const lobbyingSource = row.diaryNumber ? `${influence.metadata.transparencySource}/diary-number/${encodeURIComponent(row.diaryNumber)}` : influence.metadata.transparencySource;
     if (!records[recordId]) records[recordId] = { ...row, layer, snapshotAt: influence.metadata.generatedAt,
-      last_fetched_at: influence.metadata.last_fetched_at,
+      last_fetched_at: row.last_fetched_at || influence.metadata.last_fetched_at,
       sourceUrl: row.sourceUrl || (layer === 'lobbaus' ? lobbyingSource : profileMap[mp.mpId]?.sourceUrl || `${influence.metadata.parliamentSource}/${mp.mpId}`) };
     const key = `${mp.id}|${org.id}`;
     if (!edgeMap.has(key)) edgeMap.set(key, { id: `tie:${hash(key)}`, source: org.id, target: mp.id, details: [] });

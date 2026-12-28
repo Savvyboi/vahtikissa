@@ -285,11 +285,13 @@ export async function syncInfluence() {
   for (const member of members) {
     const fi = member.sidonnaisuudet?.fi || [];
     const sv = member.sidonnaisuudet?.sv || [];
+    const source = { last_fetched_at: member.last_fetched_at, sourceUrl: `https://api.eduskunta.fi/api/v1/kansanedustajat/${member.henkilonro}` };
     for (const disclosure of fi.filter(item => item.ilmoitusTyyppi === 'lahjailmoitus')) {
       const translated = sv.find(item => item.ilmoitusTyyppi === 'lahjailmoitus' && item.jarjestys === disclosure.jarjestys && item.vuosi === disclosure.vuosi);
       const parsed = parseGiftDisclosure(disclosure.sidonta);
       const translatedParsed = parseGiftDisclosure(translated?.sidonta || disclosure.sidonta);
       gifts.push({
+        ...source,
         id: `${member.henkilonro}-${disclosure.vuosi}-${disclosure.jarjestys}`, mpId: clean(member.henkilonro),
         mpName: `${clean(member.kutsumanimi || member.etunimet)} ${clean(member.sukunimi)}`.trim(),
         party: normalizeParty(clean(member.viimeisinEduskuntaryhma?.tunnus).split('~')[0].replace(/\d+$/, '')), year: Number(disclosure.vuosi),
@@ -301,6 +303,7 @@ export async function syncInfluence() {
       const translated = sv.find(item => item.ilmoitusTyyppi === disclosure.ilmoitusTyyppi && item.jarjestys === disclosure.jarjestys && item.vuosi === disclosure.vuosi);
       const description = clean(disclosure.sidonta);
       interests.push({
+        ...source,
         id: `${member.henkilonro}-${disclosure.vuosi}-${disclosure.ilmoitusTyyppi}-${disclosure.jarjestys}`,
         mpId: clean(member.henkilonro), mpName: `${clean(member.kutsumanimi || member.etunimet)} ${clean(member.sukunimi)}`.trim(),
         party: normalizeParty(clean(member.viimeisinEduskuntaryhma?.tunnus).split('~')[0].replace(/\d+$/, '')), year: Number(disclosure.vuosi),
@@ -315,7 +318,11 @@ export async function syncInfluence() {
   interests.sort((a, b) => b.year - a.year || a.mpName.localeCompare(b.mpName, 'fi') || a.category.localeCompare(b.category, 'fi'));
 
   const closedTerms = terms.filter(term => term.status === 'closed');
-  const notifications = (await Promise.all(closedTerms.map(term => json(`${TRANSPARENCY}/open-data-activity-notification/term/${term.id}`, { timeout: 300_000 })))).flat();
+  const notifications = (await Promise.all(closedTerms.map(async term => {
+    const rows = await json(`${TRANSPARENCY}/open-data-activity-notification/term/${term.id}`, { timeout: 300_000 });
+    const fetched = new Date().toISOString();
+    return rows.map(row => ({ ...row, last_fetched_at: fetched }));
+  }))).flat();
   const last_fetched_at = new Date().toISOString();
   const targetById = new Map(targets.map(target => [target.id, target]));
   const parliamentTargets = new Map();
@@ -338,6 +345,8 @@ export async function syncInfluence() {
       }
       contactCount += contacts.length;
       lobbying.push({
+        last_fetched_at: notification.last_fetched_at,
+        sourceUrl: `${TRANSPARENCY}/open-data-activity-notification/diary-number/${encodeURIComponent(notification.diaryNumber)}`,
         id: `${notification.id}-${topic.id}`,
         notificationId: notification.id, diaryNumber: notification.diaryNumber, actor: clean(notification.companyName),
         companyId: clean(notification.companyId || notification.otherCompanyId), industry: clean(notification.mainIndustry),

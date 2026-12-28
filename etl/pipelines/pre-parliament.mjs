@@ -82,6 +82,7 @@ export function buildProjects(hankeRows, ministries, consultations, today) {
       status: linked ? 'SUBMITTED_TO_PARLIAMENT' : consultation ? 'OPEN_FOR_COMMENT' : 'PREPARATION',
       start_date: k.aloitusPaiva || '', ...(k.valmistumisPaiva ? {target_date:k.valmistumisPaiva} : {}),
       summary: k.tiivistelma?.fi || k.kuvaus?.fi || k.tavoitteet?.fi || '',
+      last_fetched_at: k.last_fetched_at,
       hankeikkuna_url: 'https://valtioneuvosto.fi/hanke?tunnus=' + encodeURIComponent(code),
       ...(consultation && { consultation }), ...(requests.length > 1 && { consultations:requests }),
       ...(linked && { linked_he_id: linked })
@@ -105,7 +106,8 @@ export async function collectPreParliament({ fetcher = fetch, now = new Date() }
     const page = await (await get(HANKES + '/kohteet/haku', {method:'POST', headers:{'content-type':'application/json'},
       body:JSON.stringify({tyyppi:['LAINSAADANTO'], tila:['KAYNNISSA'], size:500, ...(cursor ? {searchAfter:cursor} : {})})})).json();
     if (!Array.isArray(page.result) || !page.result.length && !rows.length) throw new Error('Invalid Hankeikkuna results');
-    rows.push(...page.result);
+    const last_fetched_at = new Date().toISOString();
+    rows.push(...page.result.map(row => ({ ...row, last_fetched_at })));
     cursor = page.nextSearchAfter;
     if (cursor && cursors.has(cursor)) throw new Error('Repeated Hankeikkuna cursor');
     if (cursor) cursors.add(cursor);

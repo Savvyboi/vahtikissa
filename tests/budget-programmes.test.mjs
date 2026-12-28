@@ -34,12 +34,13 @@ test('member imports use the directory and individual records without the remove
     throw new Error('404 '+path);
   };
   const result=await fetchParliamentMembers(request,{memberIds:['tracked','active','tracked']});
-  assert.deepEqual(result.members,[records.active,records.tracked]);
+  assert.ok(result.members.every(row => Number.isFinite(Date.parse(row.last_fetched_at))));
+  assert.deepEqual(result.members.map(({ last_fetched_at, ...member }) => member), [records.active, records.tracked]);
   assert.deepEqual(result.activeIds,['active']);
   assert.deepEqual(requests,['/reference-data/kansanedustajat','/kansanedustajat/active','/kansanedustajat/tracked']);
   requests.length=0;
   const active=await fetchParliamentMembers(request,{activeOnly:true,memberIds:['tracked']});
-  assert.deepEqual(active.members,[records.active]);
+  assert.deepEqual(active.members.map(member => member.henkilonro), [records.active.henkilonro]);
   assert.deepEqual(requests,['/reference-data/kansanedustajat','/kansanedustajat/active']);
 });
 test('incomplete individual member responses fail rather than publishing missing disclosures',async()=>{

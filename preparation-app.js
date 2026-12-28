@@ -1,3 +1,4 @@
+import { snapshotTime } from './editorial.js';
 import { escapeHTML as e, fetchJSONWithTimeout } from './app-utils.js';
 
 const labels = {
@@ -28,7 +29,7 @@ const date = value => /^\d{4}-\d{2}-\d{2}$/u.test(value || '')
 const safeHanke = url => /^https:\/\/valtioneuvosto\.fi\/hanke\?tunnus=[A-Z0-9%:/.]+$/iu.test(url || '');
 const safeConsultation = url => /^https:\/\/uusi\.lausuntopalvelu\.fi\/fi\/proposals\/[\da-f-]{36}$/iu.test(url || '');
 const link = (url, label) => `<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(label)} <span aria-hidden="true">↗</span></a>`;
-function card(p, today) {
+function card(p, today, lang) {
   const requests = openRequests(p,today);
   const open = requests.length > 0;
   const status = open ? 'OPEN_FOR_COMMENT' : p.linked_he_id ? 'SUBMITTED_TO_PARLIAMENT' : 'PREPARATION';
@@ -45,7 +46,7 @@ function card(p, today) {
       <span>${remaining === 0 ? 'Tänään' : remaining === 1 ? 'Huomiseen' : remaining + ' päivää jäljellä'}</span>
       ${link(c.lausuntopalvelu_url,'Anna lausunto Lausuntopalvelussa')}</div>`;
     }).join('')}
-    <div class="prep-links">${safeHanke(p.hankeikkuna_url) ? link(p.hankeikkuna_url,'Hankeikkunan hanke') : ''}
+    <div class="prep-links">${safeHanke(p.hankeikkuna_url) ? link(p.hankeikkuna_url,'Hankeikkunan hanke') : ''} ${snapshotTime(lang, p)}
     ${/^HE \d+\/\d{4} vp$/u.test(p.linked_he_id || '') ? link('https://www.eduskunta.fi/asiat-ja-aanestykset/valtiopaivaasiat/' + encodeURIComponent(p.linked_he_id), p.linked_he_id) : ''}</div>
   </article>`;
 }
@@ -100,7 +101,7 @@ export async function renderPreparation(root, {route, params, current = () => tr
       && (!query || [p.title,p.project_id,p.ministry,p.summary].join(' ').toLocaleLowerCase('fi').includes(query)));
     if (tab === 'open') rows.sort((a,b)=>openRequests(a,today)[0].deadline.localeCompare(openRequests(b,today)[0].deadline) || a.title.localeCompare(b.title,'fi'));
     host.querySelector('[data-prep-count]').textContent = rows.length.toLocaleString('fi-FI') + ' hanketta';
-    result.innerHTML = rows.length ? rows.slice(0,limit).map(p=>card(p,today)).join('') :
+    result.innerHTML = rows.length ? rows.slice(0,limit).map(p=>card(p,today,lang)).join('') :
       '<p>Ei hankkeita tällä rajauksella.</p>';
     more.hidden = limit >= rows.length;
   };

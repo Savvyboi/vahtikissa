@@ -1,4 +1,5 @@
 import { escapeHTML as e, formatDate } from '../../app-utils.js';
+import { snapshotTime } from '../../editorial.js';
 import { agreement, compareVotes, hasVote } from './model.js';
 import { answerName, button, startOver } from './questionnaire.js';
 
@@ -119,7 +120,7 @@ export function division({ state, t, lang, items, records }, groups) {
     <div class="row"><b>${t.yourVote} · ${answerName(t,state.answers[item.id])}</b>
       <button type="button" data-edit="${state.index}">${t.edit}</button></div>
     ${chamber(record.totals,t)}
-    <div class="row sources">${link(record.documentUrl,t.bill)}${link(record.resultUrl,t.votingData)}</div>
+    <div class="row sources">${link(record.documentUrl,t.bill)}${link(record.resultUrl,t.votingData)} ${snapshotTime(lang, record)}</div>
     <details class="fold"><summary>${t.byGroup}</summary>
       ${groups.filter(g => g.votes[item.id]).map(g =>
         `<div class="row tally"><b>${e(g.name)}</b><small>${breakdown(t,g,item.id)}</small></div>`).join('')}</details>

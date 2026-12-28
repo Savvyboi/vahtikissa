@@ -57,7 +57,9 @@ export function officialRecords(data, lang, briefs = {}) {
     const related = votes.filter(v => v.date === date && (references.has(v.label[lang].match(/\b[ABC]10-\d{4}\/\d{4}\b/u)?.[0])
       || subjects[v.subject][lang].replace(/\s+\*+[IV]*$/u, '') === title));
     return { id, date, procedure, title, description, voteIds: related.map(v => v.id),
-      ...(overview ? { overview, model: cached.model } : {}) };
+      ...(overview ? { overview, model: cached.model, ai_generated: true,
+        human_reviewed: cached.human_reviewed === true, reviewer: cached.reviewer ?? null,
+        reviewed_at: cached.reviewed_at ?? null, review_key: cached.review_key } : {}) };
   });
   return { updated: data.updated, lang, members: data.members, subjects, votes, speeches, legislation };
 }
