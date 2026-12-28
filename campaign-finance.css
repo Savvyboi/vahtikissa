@@ -184,7 +184,12 @@
   gap: .1rem .75rem;
   font-size: .85em;
 }
-.finance-report-links a { display: inline-flex; align-items: center; min-height: 26px; }
+.finance-report-links a,
+[data-party-leaderboard] a[href^="#/parties/"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
 .finance-type-detail { margin-top: .3rem; }
 .finance-type-detail summary { white-space: normal; }
 .finance-breakdown {
