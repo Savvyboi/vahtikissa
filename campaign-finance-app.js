@@ -115,7 +115,7 @@ function donorBadge(row, L) {
   const examples = (row.lobbying.contacts || []).map(({ diaryNumber, target }) =>
     external(registryUrl + encodeURIComponent(diaryNumber),
       (target === 'mp' ? L('Edustaja', 'Ledamot', 'MP') : L('Eduskuntaryhmä', 'Riksdagsgrupp', 'Parliamentary group')) + ' · ' + diaryNumber));
-  return `<a class="finance-overlap-badge" href="#/organisaatio/${encodeURIComponent(id)}">${L('Rekisteröity lobbari', 'Registrerad lobbyist', 'Registered lobbyist')} <span aria-hidden="true">→</span></a>
+  return `<a class="finance-overlap-badge" href="#/organisaatio/${encodeURIComponent(id)}">${L('Avoimuusrekisterin ilmoitukset', 'Anmälningar i öppenhetsregistret', 'Transparency Register disclosures')} <span aria-hidden="true">→</span></a>
     ${hearing}${contact ? `<details class="finance-details"><summary>${L('Edustajaan tai eduskuntaryhmään liittyviä aiheita', 'Ämnen som rör ledamoten eller riksdagsgruppen', 'Topics related to the MP or parliamentary group')} (${e(contact)})</summary>
       <small>${L('Esimerkkejä rekisteristä', 'Exempel ur registret', 'Examples from the register')}</small>
       ${[...new Set(examples)].join('<br>')}</details>` : ''}`;

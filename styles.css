@@ -185,15 +185,16 @@ html:is([data-theme="dark"],[data-theme="dusk"],[data-theme$="-dark"]) .choice-a
 .cat-character-link .cat-character{margin:0}
 .site-footer{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 200px;align-items:start}
 .site-footer>div{min-width:0}
+.source-credits,.record-notice{overflow-wrap:anywhere;font-size:.88rem;line-height:1.55}
+.record-notice{display:flex;align-items:center;gap:.45rem 1rem;flex-wrap:wrap;margin:.6rem 0 1rem}
+.correction-link{display:inline-block;color:inherit;text-decoration:underline;text-underline-offset:.18em;font-weight:600}
+.source-credits a{color:inherit;text-decoration:underline;text-underline-offset:.16em}
+.ai-label{font-weight:600}
 .site-footer .footer-cat{width:200px;max-width:100%;margin:0;justify-self:end}
 @media(max-width:760px){.site-footer{grid-template-columns:minmax(0,1fr);gap:1.5rem}.site-footer .footer-cat{justify-self:start}}
 .hero{align-items:center;gap:3rem;grid-template-columns:minmax(0,1fr) 300px;padding-top:1.5rem}
 .member-identity{display:flex;align-items:center;gap:.8rem;min-width:0}
 .member-identity>div{min-width:0}
-.member-portrait{display:block;flex:0 0 auto;width:48px;height:64px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:6px;background:var(--white)}
-.member-portrait-large{width:160px;height:235px;max-width:100%;margin-bottom:.4rem}
-.portrait-credit{color:var(--muted);font-size:.76rem;margin:.5rem 0 1.25rem}
-.portrait-credit a{color:var(--blue)}
 .legislation-timeline .upcoming{color:var(--muted)}
 @media(max-width:980px){.hero{grid-template-columns:1fr;gap:1.5rem}}
 @media(max-width:600px){
@@ -254,13 +255,10 @@ html:is([data-theme="dark"],[data-theme="dusk"],[data-theme$="-dark"]) .choice-a
 .member-cover{border:1px solid var(--line);border-radius:12px;background:var(--white);overflow:hidden;margin-bottom:1.2rem;box-shadow:var(--shadow)}
 .member-cover-banner{height:105px;background:linear-gradient(115deg,var(--light-blue),var(--paper));border-bottom:1px solid var(--line)}
 .member-identity{position:relative;display:flex;align-items:center;gap:1.2rem;padding:0 1.5rem 1.15rem}
-.member-avatar{position:relative;flex:0 0 auto;margin-top:-40px;padding:5px;background:var(--white);border-radius:50%}
-.member-avatar .member-portrait-large{width:112px;height:112px;margin:0;border-radius:50%;object-position:50% 22%}
 .member-identity-text{min-width:0;padding-top:1rem}
 .member-identity h1{font:750 clamp(1.6rem,3vw,2.25rem)/1.15 'DM Sans',sans-serif;letter-spacing:-.035em;margin:.2rem 0 .4rem;overflow-wrap:anywhere}
 .member-party-link{font-size:.85rem;font-weight:650;color:var(--blue);text-decoration:none}
 .member-party-link:hover{text-decoration:underline}.member-identity .eyebrow{font-size:.62rem;letter-spacing:.1em}
-.member-identity .portrait-credit{margin:auto 0 0 auto;padding-left:.75rem;font-size:.65rem;white-space:nowrap}
 .member-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;padding:.6rem 1.2rem;border-top:1px solid var(--line)}
 .member-tabs button,.member-tabs a{display:inline-flex;align-items:center;min-height:44px;border:0;border-radius:6px;padding:.6rem .85rem;background:transparent;color:var(--muted);font-size:.82rem;font-weight:700;cursor:pointer;text-decoration:none}
 .member-tabs button:hover,.member-tabs a:hover{color:var(--blue);background:var(--light-blue)}
@@ -304,8 +302,8 @@ html:is([data-theme="dark"],[data-theme="dusk"],[data-theme$="-dark"]) .choice-a
 .member-page .member-insights .table-wrap{margin-top:.75rem}
 #member-activity,#member-about,#member-vocabulary{scroll-margin-top:90px}
 @media(max-width:1000px){.member-columns{grid-template-columns:290px minmax(0,1fr);gap:1rem}.member-page .collection-facets,.member-page .collection-order{grid-template-columns:1fr}.member-feed-card{padding:1rem}}
-@media(max-width:760px){.member-columns{grid-template-columns:1fr}.member-feed{grid-column:1;grid-row:1}.member-sidebar{grid-column:1;grid-row:2}.member-identity .portrait-credit{display:none}.member-identity{gap:.8rem;padding-inline:1rem}.member-avatar .member-portrait-large{width:88px;height:88px}.member-tabs{padding:.4rem .6rem}.member-tabs button,.member-tabs a{font-size:.75rem;padding:.5rem .65rem}.member-page .collection-facets,.member-page .collection-order{grid-template-columns:repeat(2,minmax(0,1fr))}.member-page .member-insights{grid-template-columns:1fr 1fr;align-items:start}.member-page .wordcloud a{font-size:min(var(--word-size),1.5rem)}}
-@media(max-width:600px){.member-page{padding-top:.8rem}.member-cover-banner{height:80px}.member-identity{align-items:flex-start}.member-avatar{margin-top:-28px}.member-avatar .member-portrait-large{width:72px;height:72px}.member-identity-text{padding-top:.65rem}.member-identity h1{font-size:1.5rem}.member-identity .sub{font-size:.67rem}.member-page .member-insights{grid-template-columns:1fr}.member-page .collection-facets,.member-page .collection-order{grid-template-columns:1fr}.member-feed-card{padding:.8rem}.member-page .table-wrap td{padding:.45rem 0}.member-page .table-wrap th:first-child,.member-page .table-wrap th:last-child{width:auto}.member-page .member-insights .table-wrap td{font-size:.75rem}}
+@media(max-width:760px){.member-columns{grid-template-columns:1fr}.member-feed{grid-column:1;grid-row:1}.member-sidebar{grid-column:1;grid-row:2}.member-identity{gap:.8rem;padding-inline:1rem}.member-tabs{padding:.4rem .6rem}.member-tabs button,.member-tabs a{font-size:.75rem;padding:.5rem .65rem}.member-page .collection-facets,.member-page .collection-order{grid-template-columns:repeat(2,minmax(0,1fr))}.member-page .member-insights{grid-template-columns:1fr 1fr;align-items:start}.member-page .wordcloud a{font-size:min(var(--word-size),1.5rem)}}
+@media(max-width:600px){.member-page{padding-top:.8rem}.member-cover-banner{height:80px}.member-identity{align-items:flex-start}.member-identity-text{padding-top:.65rem}.member-identity h1{font-size:1.5rem}.member-identity .sub{font-size:.67rem}.member-page .member-insights{grid-template-columns:1fr}.member-page .collection-facets,.member-page .collection-order{grid-template-columns:1fr}.member-feed-card{padding:.8rem}.member-page .table-wrap td{padding:.45rem 0}.member-page .table-wrap th:first-child,.member-page .table-wrap th:last-child{width:auto}.member-page .member-insights .table-wrap td{font-size:.75rem}}
 
 .member-page .table-wrap td.date{white-space:normal}
 /* Readable profile facts and direct contact actions. */

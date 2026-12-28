@@ -75,7 +75,10 @@ try {
   assert.ok(exported.edges.length > 0 && exported.edges.length <= 200);
   assert.equal(Object.keys(exported.positions).length, exported.nodes.length);
   assert.equal(exported.snapshotId.length, 24);
-  for (const preset of ['backbone', 'dual', 'brokers', 'interlocks', 'bills']) {
+  const presets = ['backbone', 'brokers', 'bills'];
+  if (localGraph.edges.some(edge => edge.isDualRole)) presets.push('dual');
+  if (localGraph.mpInterlocks.length) presets.push('interlocks');
+  for (const preset of presets) {
     await page.locator(`[data-sna-preset="${preset}"]`).click(); exported = await json();
     assert.equal(exported.preset, preset); assert.ok(exported.edges.length > 0, `${preset} has visible connections`);
     if (preset === 'dual') assert.ok(exported.edges.every(edge => edge.isDualRole));
@@ -88,7 +91,7 @@ try {
     }
     console.log(`Canvas preset ${preset}: ${exported.nodes.length} actors, ${exported.edges.length} ties.`);
   }
-  await page.locator('[data-sna-preset="dual"]').click();
+  await page.locator('[data-sna-preset="backbone"]').click();
   await page.locator('[data-sna-records] [data-sna-inspect-edge]').first().click();
   await page.locator('[data-sna-evidence] .sna-disclosure').first().waitFor();
   await page.locator('[data-sna-evidence] summary').first().click();
@@ -109,7 +112,7 @@ try {
   await page.locator('.theme-select').selectOption('light');
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 1100 });
-    await page.goto(`${url}/?view=full#/relationships?preset=dual`);
+    await page.goto(`${url}/?view=full#/relationships?preset=bills`);
     if (width === 390) await page.locator('[data-sna-open]').click();
     await page.locator('[data-sna-canvas] canvas').first().waitFor();
     if (!await page.locator('.sna-map-tools').evaluate(details => details.open)) await page.locator('.sna-map-tools > summary').click();

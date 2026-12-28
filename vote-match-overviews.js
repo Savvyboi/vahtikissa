@@ -1,4 +1,5 @@
 import { escapeHTML as e } from './app-utils.js';
+import { aiLabel } from './editorial.js';
 
 // Static background for each roll call. Link labels describe the article in the reader’s language.
 const overviews = {
@@ -179,6 +180,7 @@ export function questionOverview({ id, headline }, lang) {
   </li>`).join('');
   return `<details class="vm-overview">
     <summary>${labels[lang]}<span class="sr-only"> · ${e(headline)}</span></summary>
+    ${aiLabel(lang, overview)}
     <p>${e(overview[lang])}</p>
     <ul>${links}</ul>
   </details>`;

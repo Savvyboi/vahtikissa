@@ -42,7 +42,7 @@ try {
     await page.locator('[data-ai-brief]').waitFor();
     assert.equal(await page.locator('[data-ai-brief]').getAttribute('open'), null);
     assert.equal(requests.length, 0, 'Collapsed panel must not request brief files');
-    assert.match(await page.locator('[data-ai-brief]>summary').innerText(), /AI/);
+    assert.equal(await page.locator('[data-ai-brief]>summary [data-ai-generated="true"]').count(), 1);
     await page.locator('[data-ai-brief]>summary').click();
     await page.locator('[data-ai-language="fi"]').waitFor();
     assert.equal(await page.locator('[data-ai-brief-text] p').count(),2);

@@ -1,4 +1,5 @@
 import { escapeHTML as e, fetchJSONWithTimeout } from './app-utils.js';
+let aiLabel;
 import { emptyInsights, insightTags, currentInsight, matchesAITags, sameSource, validateRecordResult, voteSourcesPublishedByVote } from './ai-insights.js';
 
 let index = emptyInsights(), pending, loadFailed = false, followingStore;
@@ -15,6 +16,7 @@ export async function loadAIInsights({ refresh = false } = {}) {
   if (refresh) pending = null;
   if (!pending) pending = Promise.all([
     fetchJSONWithTimeout('./data/ai-insights.json', { cache: 'no-cache' }),
+    import('./editorial.js').then(module => { aiLabel = module.aiLabel; }),
     import('./following-store.js').then(module => { followingStore = module.followingStore; })
   ]).then(([value]) => {
     if (!validIndex(value)) throw new Error('Invalid AI index');
@@ -74,7 +76,7 @@ function notice(lang) {
     'AI-generated briefs and tags can contain mistakes. Check the original source. A shared theme does not establish party support or fulfilment of a promise.');
 }
 function briefPanel(kind, item, lang) {
-  return '<details class="ai-brief" data-ai-brief><summary><strong>' + L(lang, 'AI-lyhennelmä', 'AI-sammanfattning', 'AI brief') +
+  return '<details class="ai-brief" data-ai-brief><summary><strong>' + aiLabel(lang) +
     '</strong><span>' + L(lang, 'AI voi erehtyä – tarkista lähde', 'AI kan göra fel – kontrollera källan', 'AI can make mistakes — check the source') +
     '</span></summary><div class="ai-brief-body"><div data-ai-brief-content role="status"></div><p class="ai-brief-scope" data-ai-scope hidden>' +
     L(lang, 'Vain metatiedot: ehdotuksen varsinaiset muutokset eivät sisälly tähän lyhennelmään.', 'Endast metadata: förslagets konkreta ändringar ingår inte i denna sammanfattning.', 'Metadata only: this brief does not describe the proposal’s substantive changes.') +
@@ -129,6 +131,7 @@ function mountBrief(holder, kind, item, lang) {
         }
         const validated = validateRecordResult(result, new Set(insightTags(index).map(tag => tag.id)));
         if (!holder.isConnected) return;
+        details.querySelector('summary strong').innerHTML = aiLabel(lang, entry);
         holder.querySelector('[data-ai-scope]').hidden = false;
         const uid = 'ai-' + kind + '-' + String(item.id).replace(/[^a-z0-9-]/gi, '-');
         content.removeAttribute('role');

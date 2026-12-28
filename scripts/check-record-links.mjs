@@ -37,7 +37,11 @@ for (const [file, html] of pages) {
       continue;
     }
     if (url.pathname === '/' && url.hash.startsWith('#/')) {
-      if (!routes.has(url.hash.slice(2))) {
+      if (url.hash.startsWith('#/about?')) {
+        const params = new URLSearchParams(url.hash.split('?')[1]);
+        assert.equal(params.get('page'), SITE_URL + file);
+        assert.ok(params.get('record'));
+      } else if (!routes.has(url.hash.slice(2))) {
         const { page, id } = routeFromHash(url.hash);
         assert.ok(details[page]?.has(id), file + ' links to unknown route ' + href);
       }

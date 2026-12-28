@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { unpackTransparencyGraph, edgeWeight } from '../transparency-model.js';
+import { readPolicy, publicInfluence } from '../etl/lib/editorial.mjs';
 
 const root = new URL('../', import.meta.url), base = new URL('data/networks/', root);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -14,7 +15,8 @@ assert.equal(graph.snapshotId, manifest.id); assert.equal(evidence.snapshotId, m
 const nodes = new Map(graph.nodes.map(node => [node.id, node])), edges = new Map(graph.edges.map(edge => [edge.id, edge]));
 const degree = new Map(graph.nodes.map(node => [node.id, 0]));
 const read = async path => JSON.parse(await readFile(new URL(path, root)));
-const [influence, parliament, profiles] = await Promise.all(['data/influence.json', 'data/parliament.json', 'data/member-profiles.json'].map(read));
+const [snapshot, parliament, profiles] = await Promise.all(['data/influence.json', 'data/parliament.json', 'data/member-profiles.json'].map(read));
+const influence = publicInfluence(snapshot, await readPolicy());
 const clean = value => String(value || '').normalize('NFC').replace(/\s+/gu, ' ').trim().toLocaleLowerCase('fi');
 const records = new Map(['interests', 'gifts', 'lobbying'].flatMap((key, i) => influence[key].map(row => [`${['sidonnaisuus', 'lahja', 'lobbaus'][i]}:${row.id}`, row])));
 const targets = new Map(influence.targets.map(row => [String(row.id), row]));
@@ -34,6 +36,9 @@ for (const [index, edge] of graph.edges.entries()) {
     const row = evidence.records[detail.id], original = records.get(detail.id);
     assert.ok(row && original, `${detail.id}: source record exists`);
     assert.equal(row.id, original.id); assert.equal(row.layer, detail.layer);
+    assert.equal(row.snapshotAt, influence.metadata.generatedAt);
+    assert.equal(row.last_fetched_at, influence.metadata.last_fetched_at);
+    if (!org.yTunnus) assert.equal(new Set(edge.details.map(item => item.id)).size, 1, 'Unidentified organisations cannot be merged');
     if (detail.layer !== 'lobbaus') {
       assert.equal(row.mpId, mp.mpId, `${detail.id}: disclosed member identity`);
       assert.deepEqual(detail.periods, [String(row.year)]);
@@ -63,9 +68,8 @@ for (const [index, edge] of graph.edges.entries()) {
         assert.ok(supported, `${detail.id}/${mp.mpId}: ordinary membership overlapping this exact reporting period`);
       } else {
         directCount++;
-        const name = clean(target.fi?.name || target.sv?.name);
-        assert.equal(name, clean(`${members.get(mp.mpId).firstName} ${members.get(mp.mpId).lastName}`), `${detail.id}: exact recipient name`);
-        assert.equal(parliament.members.filter(member => clean(`${member.firstName} ${member.lastName}`) === name).length, 1, `${detail.id}: unambiguous recipient`);
+        assert.equal(String(target.mpId), mp.mpId, detail.id + ': explicit parliamentary ID');
+        assert.ok(members.has(mp.mpId));
       }
       assert.ok(row.sourceUrl.endsWith(`/diary-number/${encodeURIComponent(row.diaryNumber)}`), `${detail.id}: exact official declaration URL`);
     }
@@ -143,4 +147,4 @@ for (let a = 0; a < orgIds.length; a++) for (let b = a + 1; b < orgIds.length; b
 }
 assert.deepEqual(graph.orgCoalitions.map(edge => [edge.id, edge.weight]), topCoalitions.map(edge => [edge.id, edge.weight]), 'Top 150 shared-target organisation pairs');
 graph.orgCoalitions.forEach((edge, i) => assert.deepEqual([...edge.sharedTopics].sort(), topCoalitions[i].sharedTopics.sort(), `${edge.id}: exact shared HE/committee-set support`));
-console.log(`Validated transparency snapshot ${manifest.id}: ${nodes.size} nodes, ${edges.size} ties; ${directCount} direct and ${inferredCount} inferred lobbying references. Packed weights, exact recipient IDs/names, original gifts, membership intervals, business IDs, E–I, party shares, PageRank equations and board support reconcile. This does not independently authenticate every upstream declaration.`);
+console.log(`Validated transparency snapshot ${manifest.id}: ${nodes.size} nodes, ${edges.size} ties; ${directCount} direct and ${inferredCount} inferred lobbying references. Packed weights, explicit recipient IDs, original gifts, membership intervals, business IDs, E–I, party shares, PageRank equations and board support reconcile. This does not independently authenticate every upstream declaration.`);

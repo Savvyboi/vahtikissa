@@ -1,6 +1,7 @@
 import { loadAIInsights, aiInsightsState, decorateAI, aiTagBadges, filterAIItems } from './ai-insights-app.js';
 import { voteBadges, voteFlags, voteFlagLabel, attendanceContext, attendanceComparison, participation, participationVotes } from './attendance.js';
 import { snapshotNote } from './data-freshness.js';
+let correctionLink, snapshotTime;
 import { readingMode, readingModeURL } from './reading-mode.js';
 import { createParliamentLoader } from './parliament-data.js';
 import { setupBackToTop } from './back-to-top.js';
@@ -64,9 +65,9 @@ function loadViewModule(route, view) {
   if (isCampaignFinance(route)) return import('./campaign-finance-app.js');
   if (election2027Page(route) === 'ads') return import('./political-ads-app.js');
   if (election2027Page(route)) return import('./election-2027-app.js?v=2');
+  if (route.page === 'about') return import('./about-project.js?v=methods');
   if (view === 'simple') return import('./simple-mode.js?v=colonnade-lines');
   if (route.page === 'legislation') return import('./legislation-labels.js');
-  if (route.page === 'about') return import('./about-project.js?v=methods');
   if (route.page === 'members' && route.id) return import('./member-insights.js');
   if (route.page === 'speeches') return import('./speech-research-app.js?v=novus');
   if (route.page === 'programmes') return import('./programmes-app.js');
@@ -191,6 +192,13 @@ function updateRouteContext(route,{announce=true}={}){
   const heading=root.querySelector('h1')?.textContent?.trim();
   const label=route.page==='overview'?t('overview'):heading||t(route.page);
   updatePageMetadata({lang,route,heading});root.setAttribute('aria-busy','false');
+  const reportable = ['members', 'votes', 'legislation', 'stories', 'relationships', 'meps', 'valiokunnat'];
+  const header = root.querySelector('.page-head, .member-cover, .easy-hero, .frame-heading, .sna-presets-section, .relationship-subnav');
+  if (header && reportable.includes(route.page) && !root.querySelector('[data-record-notice]')) {
+    const record = root.querySelector('.story-frame')?.id || route.id || route.page;
+    const stamp = ['members', 'votes', 'legislation'].includes(route.page) ? snapshotTime(lang, data.metadata) : '';
+    header.insertAdjacentHTML('afterend', `<p class="record-notice" data-record-notice>${correctionLink(lang, location.href, record)} ${stamp}</p>`);
+  }
   if (!route.id && ['members', 'votes'].includes(route.page) && !root.querySelector('[data-ideology-link]')) {
       root.querySelector('.page-head,.easy-hero')?.insertAdjacentHTML('afterend',
         `<p class="analysis-entry"><a data-ideology-link href="#/analyysi/ideologia">${ui('Äänestyskartta ja ryhmäkuri', 'Röstningskarta och gruppdisciplin', 'Voting map and party discipline')} →</a></p>`);
@@ -250,8 +258,7 @@ function applyChrome(){
   $('.footer-cat').setAttribute('aria-label',ui('Avaa tarkempi ASCII-kuva uuteen välilehteen','Öppna ASCII-bilden i full storlek i en ny flik','Open the full-size ASCII cat image in a new tab'));
   $('.footer-cat').title=ui('Avaa tarkempi ASCII-kuva','Öppna en större ASCII-bild','Open the full-size ASCII cat image');
   $('.footer-cat .cat-character').alt=ui('Valokuvasta muunnettu ASCII-kissa korissa lelujen kanssa','ASCII-version av fotografiet med katten och leksakerna i korgen','ASCII version of a photograph of a cat in a basket with toys');
-  $('.footer-open-data').textContent=ui('Suomen eduskunta · avoin data ↗','Finlands riksdag · öppna data ↗','Finnish Parliament · open data ↗');
-  $('.footer-budget-data').textContent=ui('Valtiokonttori · budjetti ↗','Statskontoret · budget ↗','State Treasury · budget ↗');$('.footer-election-data').textContent=ui('Tilastokeskus · vaalit ↗','Statistikcentralen · val ↗','Statistics Finland · elections ↗');$('.footer-transparency-data').textContent=ui('Avoimuusrekisteri ↗','Öppenhetsregistret ↗','Transparency Register ↗');
+  $('.footer-modified').textContent=ui('Vahtikissa on muokannut aineistoa.','Vaktkatt har bearbetat materialet.','Data adapted by Vahtikissa.');
   const language=$('.language-select');language.value=lang;language.setAttribute('aria-label',ui('Kieli','Språk','Language'));language.previousElementSibling.textContent=language.getAttribute('aria-label');
   $('.search-head label').textContent=t('search');$('#global-search').placeholder=ui('Kirjoita hakusana…','Skriv ett sökord…','Enter a search term…');$('.search-panel').setAttribute('aria-label',ui('Sivustohaku','Webbplatssökning','Site search'));$('.search-close').setAttribute('aria-label',ui('Sulje haku','Stäng sökning','Close search'));
 }
@@ -287,6 +294,11 @@ function applyLocalizedExtras(){
   records.textContent = ui('Lähteet ja menetelmät', 'Källor och metoder', 'Sources and methods');
   records.setAttribute('href', ui('/tietoa.html', '/sv/om.html', '/en/about.html'));
   records.hreflang = lang;
+  $('.footer-publisher').textContent = ui('Julkaisija ja yhteystiedot', 'Utgivare och kontakt', 'Publisher and contact');
+  $('.footer-privacy').textContent = ui('Tietosuojaseloste', 'Dataskyddsbeskrivning', 'Privacy notice');
+  $('.footer-publisher').href = records.pathname + '#publisher';
+  $('.footer-privacy').href = records.pathname + '#privacy';
+
   updateFooterTimestamp();
 }
 function applyTheme(){
@@ -309,8 +321,7 @@ function memberName(m){return `${m.firstName||''} ${m.lastName||''}`.trim()||`${
 function table(head,body){const labeled=body.replace(/<tr>([\s\S]*?)<\/tr>/g,(_,cells)=>{let index=0;return `<tr>${cells.replace(/<td([^>]*)>/g,(match,attrs)=>`<td${attrs} data-label="${e(head[index++]||'')}">`)}</tr>`});return `<div class="table-wrap"><table aria-label="${e(head.join(' · '))}"><thead><tr>${head.map(h=>`<th scope="col">${e(h)}</th>`).join('')}</tr></thead><tbody>${labeled}</tbody></table></div>`}
 function pagination(key,total){const pages=Math.max(1,Math.ceil(total/PAGE[key])),current=Math.min(state[key],pages);if(pages<=1)return '';return `<nav class="pagination" data-pagination="${key}" aria-label="${e(t(key==='memberVotes'?'votes':key==='memberSpeeches'?'speeches':key))}: ${ui('Sivutus','Sidindelning','Pagination')}"><button type="button" data-page="${current-1}" ${current===1?'disabled':''} aria-label="${ui('Edellinen sivu','Föregående sida','Previous page')}">←</button>${paginationItems(current,pages).map(item=>item==='ellipsis'?'<span aria-hidden="true">…</span>':`<button type="button" data-page="${item}" aria-label="${ui('Sivu','Sida','Page')} ${item}" ${item===current?'aria-current="page"':''}>${item}</button>`).join('')}<button type="button" data-page="${current+1}" ${current===pages?'disabled':''} aria-label="${ui('Seuraava sivu','Nästa sida','Next page')}">→</button></nav>`}
 function bindPagination(key,redraw){root.querySelectorAll(`[data-pagination="${key}"] button[data-page]`).forEach(button=>button.onclick=()=>{preserveFocus(root,()=>{state[key]=Number(button.dataset.page);redraw()})})}
-function memberPortrait(m,large=false){return `<img class="member-portrait${large?' member-portrait-large':''}" src="assets/members/${encodeURIComponent(m.id)}.webp" alt="${e(memberName(m))}" width="${large?160:48}" height="${large?235:64}" loading="lazy" decoding="async">`}
-function memberRows(items){return items.map(m=>`<tr><td><div class="member-identity">${memberPortrait(m)}<div><a class="row-link" href="${href('members',m.id)}">${e(memberName(m))}</a><span class="sub"><span class="party-label" data-party="${e(m.party)}">${e(titleFor(m.party))}</span></span></div></div></td><td>${attendanceContext(m,ui)}${participationMetric(participation(m))}<span class="sub">${participationVotes(m)??0} ${t('recordedVotes')}</span></td><td>${m.stats?.loyalty??0}%</td><td>${m.stats?.speeches??0}</td></tr>`).join('')}
+function memberRows(items){return items.map(m=>`<tr><td><div class="member-identity"><div><a class="row-link" href="${href('members',m.id)}">${e(memberName(m))}</a><span class="sub"><span class="party-label" data-party="${e(m.party)}">${e(titleFor(m.party))}</span></span></div></div></td><td>${attendanceContext(m,ui)}${participationMetric(participation(m))}<span class="sub">${participationVotes(m)??0} ${t('recordedVotes')}</span></td><td>${m.stats?.loyalty??0}%</td><td>${m.stats?.speeches??0}</td></tr>`).join('')}
 function programmeEntry(party=''){return `<aside class="programme-entry" aria-label="${ui('Puolueohjelmat · vaalit 2023','Partiprogram · valet 2023','Party platforms · 2023 election')}"><h2><a href="#/programmes${party?'?party='+encodeURIComponent(party):''}">${ui('Mitä puolueet lupaavat?','Vad lovar partierna?','What do the parties promise?')} →</a></h2><p>${ui('Vuoden 2023 eduskuntavaalien ohjelmakokoelma. Mukana on myös vanhempia asiakirjoja: tarkista ohjelman vuosi, kieli ja lähde.','Programsamlingen för riksdagsvalet 2023. Även äldre dokument ingår: kontrollera år, språk och källa.','The 2023 parliamentary election collection includes older documents. Check each document’s year, language and source.')}</p></aside>`}
 function overview(stories) {
   const counts=data.metadata.counts;
@@ -379,7 +390,7 @@ function members(id,insights){
   if(id)return memberDetail(data.members.find(m=>m.id===id),insights);
   const controls=state.memberFilters,extra=toolState('members','name'),config=memberTools(data.members),parties=[...new Set(data.members.map(m=>m.party).filter(Boolean))].sort((a,b)=>titleFor(a).localeCompare(titleFor(b),lang));
   const renderList=items=>items.length?table([t('members'),t('participation'),t('partyLine'),t('speeches')],memberRows(items)):`<div class="empty">${t('noData')}</div>`;
-  root.innerHTML=`<div class="page">${header(t('parliament'),t('members'))}<p class="portrait-credit">${ui('Viralliset muotokuvat: Eduskunta. Mukana myös seuranta-ajanjakson entiset edustajat.','Officiella porträtt: Riksdagen. Även tidigare ledamöter under uppföljningsperioden ingår.','Official portraits from Parliament. Includes MPs who served earlier in the reporting period.')} <a href="https://www.eduskunta.fi/kansanedustajat-ja-toimielimet/kansanedustajat" target="_blank" rel="noreferrer">${ui('Kuvien lähde','Bildkälla','Image source')} ↗</a></p><div class="filters member-filters"><input data-member-query aria-label="${e(t('searchMembers'))}" placeholder="${e(t('searchMembers'))}" value="${e(controls.query)}"><label class="filter-control"><span>${ui('Puolue','Parti','Party')}</span><select data-member-party><option value="all">${ui('Kaikki puolueet','Alla partier','All parties')}</option>${parties.map(party=>`<option value="${e(party)}">${e(titleFor(party))}</option>`).join('')}</select></label></div><div class="data-actions"><p class="filter-summary" data-member-count aria-live="polite"></p>${exportButtons('members',lang)}</div><div data-list></div></div>`;
+  root.innerHTML=`<div class="page">${header(t('parliament'),t('members'))}<p class="sub">${ui('Mukana ovat myös seuranta-ajanjakson entiset edustajat.','Även tidigare ledamöter under uppföljningsperioden ingår.','Includes MPs who served earlier in the reporting period.')}</p><div class="filters member-filters"><input data-member-query aria-label="${e(t('searchMembers'))}" placeholder="${e(t('searchMembers'))}" value="${e(controls.query)}"><label class="filter-control"><span>${ui('Puolue','Parti','Party')}</span><select data-member-party><option value="all">${ui('Kaikki puolueet','Alla partier','All parties')}</option>${parties.map(party=>`<option value="${e(party)}">${e(titleFor(party))}</option>`).join('')}</select></label></div><div class="data-actions"><p class="filter-summary" data-member-count aria-live="polite"></p>${exportButtons('members',lang)}</div><div data-list></div></div>`;
   const query=$('[data-member-query]'),party=$('[data-member-party]');party.value=controls.party;
   let filtered=[];const redraw=()=>{filtered=compare(applyCollection(filterAndSortMembers(data.members,controls,partyNames),extra,config,lang));$('[data-member-count]').textContent=countText('members',filtered.length);$('[data-list]').innerHTML=renderList(filtered)};
   const compare=attendanceComparison(root.querySelector('.data-actions'),extra,ui,redraw);
@@ -417,9 +428,7 @@ function memberDetail(m,{mountMemberInsights,memberSectionNavigation,bindMemberS
     <header class="member-cover">
       <div class="member-cover-banner" aria-hidden="true"></div>
       <div class="member-identity">
-        <div class="member-avatar">${memberPortrait(m,true)}</div>
         <div class="member-identity-text"><span class="eyebrow">${t('parliament')}</span><h1>${e(memberName(m))}</h1><a class="member-party-link" href="${href('parties',m.party)}">${e(titleFor(m.party))}</a><p class="sub">${t('mpActivity')}</p></div>
-        <p class="portrait-credit">${ui('Kuva: Eduskunta','Foto: Riksdagen','Photo by Parliament of Finland')}</p>
       </div>
       ${memberSectionNavigation(m,lang)}
     </header>
@@ -676,6 +685,7 @@ function render(position){
     r.page==='overview'?import('./bill-stories/home.js'):null,
     r.page==='legislation'?import('./lawmaking-app.js'):null,
     r.page!=='overview'?loadCollectionTools():null,
+    r.page!=='overview'?import('./editorial.js').then(module=>{({correctionLink,snapshotTime}=module)}):null,
     r.page === 'speeches' || (r.id && ['members', 'sessions'].includes(r.page)) ? loadSpeechVideos() : null
   ]);
   if(!current())return;
@@ -800,7 +810,7 @@ function render(position){
     if (r.page !== 'votes' || !r.id || !data.votes.some(vote => vote.id === r.id)) return;
     import('./vote-share.js').then(module => module.mountVoteShare(root, { voteId: r.id, lang, current })).catch(() => {});
   };
-  if(readingView==='simple'){
+  if(readingView==='simple' && r.page !== 'about'){
     const pending=viewModule.renderSimple(root,{data,lang,route:r,loadSpeechTexts,speechTexts,titleFor,lawModule});
     if (r.page === 'overview') loadOverviewCalendar(root.querySelector('[data-home-data]'), data.calendar, current);
     if(homeStories) {

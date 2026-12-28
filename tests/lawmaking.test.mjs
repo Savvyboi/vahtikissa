@@ -72,16 +72,15 @@ test('committee titles preserve the source label and separate names, ranks and o
   assert.equal(expertCategory('valtiovarainministeriö'), 'public');
 });
 
-test('only unique register matches count and missing attachments and committees are excluded', () => {
+test('only explicit business IDs count and missing attachments and committees are excluded', () => {
   const doc = { nimeketeksti: title + org, liiteSaatavilla: true, edktunnus: 'EDK-2025-AK-5',
     vireilletuloEduskuntatunnus: 'HE 1/2025 vp', laadintapvm: '2025-04-01' };
   const registry = [{ actor: 'ESIMERKKI RY', companyId: id }];
-  const { overview, years } = buildExperts([doc, { liiteSaatavilla: false }, { ...doc, nimeketeksti: 'Lisäselvitys' }],registry);
+  const { overview, years } = buildExperts([{ ...doc, y_tunnus: id }, { liiteSaatavilla: false }, { ...doc, nimeketeksti: 'Lisäselvitys' }],registry);
   assert.deepEqual(overview.excluded,{ noPdf: 1, noCommittee: 1 });
   assert.equal(overview.byCommittee.PeV.registered, 1);
   assert.equal(years[2025][0].y_tunnus, id);
-  const ambiguous = buildExperts([doc], [...registry, { actor: org, companyId: '0000000-0' }]);
-  assert.equal(ambiguous.overview.byCommittee.PeV.registered, 0);
+  assert.equal(buildExperts([doc], registry).overview.byCommittee.PeV.registered, 0);
 });
 
 test('donor badges require an active committee assignment on the statement date', () => {
@@ -89,7 +88,7 @@ test('donor badges require an active committee assignment on the statement date'
   const candidates = [{ key: 'person', mpId: 5 }];
   const profiles = { 5: { committees: [{ id: 'PEV01', from: '2025-04-01', to: '2025-06-01' }] } };
   const lookup = date => linkDonorStatements(donations, candidates, profiles,
-    [{ committee_code: 'PeV', date, y_tunnus: id, statement_url: 'pdf' }])[0].hearing;
+    [{ committee_code: 'PeV', date, y_tunnus: id, identity: 'business-id', statement_url: 'pdf' }])[0].hearing;
   assert.equal(lookup('2025-04-01').url,'pdf');
   assert.equal(lookup('2025-03-31'),undefined);
   assert.equal(lookup('2025-06-01'),undefined);

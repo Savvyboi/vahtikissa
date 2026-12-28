@@ -53,7 +53,7 @@ export const frames = {
         ["Vuokranantajien edustajat","Kannattivat työryhmän 30 päivän määräaikaa."]
       ] },
       notes: ["Vakiokorvausta pidettiin yhtäältä vuokralaisen suojana ja toisaalta vaikeasti tulkittavana ja uusia riitoja aiheuttavana."],
-      more: ["Hallitus kertoo tarkistaneensa ehdotusta lausuntopalautteen perusteella. Esityksen yhteenveto kertoo ryhmien kannoista, ja yksittäisen lausunnon osuus ratkaisuun jää avoimeksi."],
+      more: ["Hallitus kertoo tarkistaneensa ehdotusta lausuntopalautteen perusteella. Esityksen yhteenveto kertoo ryhmien kannoista."],
       sources: [
         "HE 33/2026 vp, 6 kohta: lausuntopalaute",
         "YmVM 8/2026 vp, vakuuden käsittely"
@@ -415,7 +415,7 @@ export const frames = {
       ['Miksi määräaika säilyi', 'Ministeriön mukaan pidempi varoitusaika voisi vähentää yhtiöiden halua tarjota vakuutuksia.'],
       ['Miksi vakuutuksenottaja lisättiin', 'Valiokunta katsoi, että ilmoitus auttaa turvaamaan vakuutuksen ottaneen seuran tai henkilön aseman.']
     ]},
-    notes: ['Valiokunta käsitteli kuulemisissa esitettyjä pyyntöjä yhdessä. JPY:n osuus lopullisen sanamuodon synnyssä jää avoimeksi.'],
+    notes: ['Valiokunta käsitteli kuulemisissa esitettyjä pyyntöjä yhdessä.'],
     more: [
       'Hallitus pelkäsi, että pidempi ilmoitusaika tai laajempi saajajoukko voisi vähentää yhtiöiden halua tarjota vakuutuksia. Se nosti esiin tämän huolen, kun se antoi lakiesityksen eduskunnalle.',
       'Valiokunta otti ministeriön huolen määräajasta huomioon. Se perusteli saajajoukon laajentamista vakuutussopimuksen tehneen tahon suojalla.'
@@ -428,7 +428,7 @@ export const frames = {
     step: 'Mitä JPY ilmoitti',
     tag: 'Avoimuusrekisteri',
     title: 'JPY ilmoitti lobbauksesta',
-    lead: 'Pelaajayhdistys ilmoitti vaikuttaneensa ministeriöön urheilijoiden vakuutusturvaa koskevassa hankkeessa.',
+    lead: 'Pelaajayhdistys ilmoitti olleensa yhteydessä ministeriöön urheilijoiden vakuutusturvaa koskevasta hankkeesta.',
     chart: {caption: 'Ilmoitusjakso', period: 'Tammi–kesäkuu 2026', months: ['Tammi', 'Helmi', 'Maalis', 'Huhti', 'Touko', 'Kesä']},
     notes: ['Rekisterissä näkyvät hankkeen nimi ja kuuden kuukauden ilmoitusjakso. JPY:n kirjallisilla lausunnoilla on omat päiväyksensä. Lobbausyhteydenottojen tarkat päivät eivät käy ilmi.'],
     more: [
@@ -500,7 +500,7 @@ export const frames = {
     ]},
     notes: [
       'Kuvitellaan, että lupahakemus arvioidaan 1.3.2026. Heinäkuun 2024 päätös on alle kaksi vuotta vanha. Se jää säännön ulkopuolelle, koska se tehtiin ennen rajapäivää. Vastaava päätös 2.9.2024 mahtuu molempiin aikarajoihin.',
-      'Tutkija Jani Selinin mukaan alan vastustus saattoi vaikuttaa tarkasteluajan lyhenemiseen. Betssonin osuus jää avoimeksi.'
+      'Tutkija Jani Selinin mukaan alan vastustus saattoi vaikuttaa tarkasteluajan lyhenemiseen.'
     ],
     more: [
       'Sääntö koskee arpajaislain vastaisesta rahapelien tarjoamisesta tai markkinoinnista annettuja kieltoja ja määrättyjä seuraamusmaksuja. Hallitus perusteli pykälää tarpeella arvioida hakijan soveltuvuutta rahapelitoimintaan.',
@@ -519,7 +519,7 @@ export const frames = {
     chart: {caption: '', rows: [['Heinäkuun 2024 luonnos', 'Vain Veikkaus'], ['Vahvistettu laki', 'Avoin luvan saaneille']]},
     notes: [
       'Talouspoliittinen ministerivaliokunta linjasi 1.11.2024, että totopelit avataan kilpailulle muun vedonlyönnin tavoin. Lakiesitys oli silloin vielä valmisteilla.',
-      'Myös Suomen Hippos kannatti avaamista. Paf halusi pitää totopelit yksinoikeuden piirissä. ATG:n vaikutus päätökseen jää avoimeksi.'
+      'Myös Suomen Hippos kannatti avaamista. Paf halusi pitää totopelit yksinoikeuden piirissä.'
     ],
     more: [
       'Hallitus punnitsi, oliko perusteltua kohdella hevosvedonlyöntiä eri tavalla kuin muuta vedonlyöntiä. Esityksen mukaan toimiluvan saaneiden yhtiöiden kansainvälinen yhteistyö voisi parantaa hevospelien kilpailukykyä.',
@@ -536,7 +536,7 @@ export const frames = {
     step: 'Mitä Veikkaus ilmoitti',
     tag: 'Avoimuusrekisteri',
     title: 'Veikkaus ilmoitti lobbauksesta',
-    lead: 'Valtion rahapeliyhtiö ilmoitti vaikuttaneensa ministeriöön ja eduskuntaan rahapeliuudistuksesta.',
+    lead: 'Veikkaus ilmoitti olleensa yhteydessä sisäministeriöön ja eduskuntaan rahapeliuudistuksesta.',
     chart: {caption: 'Ilmoitusjakso', period: 'Huhti–kesäkuu 2024', months: ['Huhti', 'Touko', 'Kesä']},
     notes: ['Ilmoitusjakso päättyi ennen kuin ministeriö julkaisi luonnoksensa heinäkuussa 2024. Ilmoituksen aihe on uudistus kokonaisuudessaan. Yksittäisten yhteydenottojen tarkat päivät eivät käy ilmi.'],
     more: [
@@ -547,30 +547,5 @@ export const frames = {
     sourceURLs: {2: registerGuide},
     terms: [register, ['Lobbaus', 'Yhteydenpito päättäjiin tavoitteena vaikuttaa käsiteltävään asiaan. Tässä Veikkaus ilmoitti omasta toiminnastaan.'],
       period, ['Hanketunnus SM053:00/2023', 'Sisäministeriön rahapelihankkeen tunnus. Sen avulla rekisteri-ilmoitus voidaan yhdistää valmisteluasiakirjoihin.']]
-  },
-  'gambling-disclosures': {
-    step: 'Mitä kansanedustaja ilmoitti',
-    tag: 'Lahjailmoitus',
-    title: 'Edustaja ilmoitti Veikkaukselta saadun lipun',
-    lead: 'Ville Kaunisto oli talousvaliokunnan varapuheenjohtaja, kun valiokunta käsitteli rahapeliesitystä.',
-    chart: {ticket: ['Koripallolippu', '490 €'], rows: [
-      ['7.5.2025', 'Valiokunnan asiakirja', 'Kaunisto osallistuu lausunnon ratkaisevaan käsittelyyn'],
-      ['27.8.2025', 'Lahjailmoitus', 'Ilmoitettu käyttöpäivä'],
-      ['16.9.2025', 'Lahjailmoitus', 'Kaunisto jättää ilmoituksen']
-    ]},
-    notes: [
-      'Lippu oli Suomen ja Ruotsin koripallo-otteluun. Lahjan antajaksi on merkitty Veikkaus, jonka yksinoikeutta esitys koski. Toukokuun päivämäärä on valiokunnan asiakirjasta. Myöhemmät päivät ovat Kauniston ilmoituksesta.',
-      'Tarjoamis- ja vastaanottopäivät ovat tuntemattomia. Lipun mahdollinen vaikutus valiokunnan lausuntoon jää avoimeksi.'
-    ],
-    more: [
-      'Talousvaliokunta antoi lakiesityksestä lausunnon. Esityksen käsittelystä vastasi hallintovaliokunta, joka antoi mietintönsä joulukuussa 2025.',
-      'Osallistujaluettelo kertoo Kauniston tehtävästä valiokunnassa. Lipun käyttöpäivä ja arvo ovat hänen omasta ilmoituksestaan. Veikkauksen aiempi rekisterimerkintä koskee sen lobbausta rahapeliuudistuksesta.'
-    ],
-    sources: ['Talousvaliokunnan lausunto TaVL 12/2025 vp, osallistujat', 'Eduskunnan lahjailmoitus, edustaja 1425, vuoden 2025 merkintä 20',
-      'Lahjan antajan ilmoitus uudistuksesta, aihe 2864', 'Hallintovaliokunnan mietintö HaVM 28/2025 vp'],
-    terms: [['Kansanedustaja', 'Vaalilla eduskuntaan valittu edustaja. Lahjan ilmoitti kansanedustaja Ville Kaunisto.'],
-      ['Lahjailmoitus', 'Kansanedustajan ilmoitus saadusta lahjasta tai edusta. Siinä voidaan ilmoittaa esimerkiksi antaja ja lahjan arvo.'],
-      ['TaVL 12/2025 vp', 'Talousvaliokunnan lausunto rahapeliesityksestä. Valiokunta antoi siinä näkemyksensä esitystä käsittelevälle hallintovaliokunnalle.'],
-      administrationReport]
   }
 };

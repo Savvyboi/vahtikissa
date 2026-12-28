@@ -3,14 +3,6 @@ import { escapeHTML } from './app-utils.js';
 const same = value => [value, value, value];
 const option = (id, label = same(id)) => ({ id, label });
 const pick = (labels, index) => labels[index] ?? labels[0];
-function face(memberId, lang) {
-  const credit = ['Kuva: Eduskunta', 'Foto: Riksdagen', 'Photo: Parliament of Finland'][lang];
-  return `<figure class="triathlon-person">
-    <img class="triathlon-portrait" src="assets/members/${memberId}.webp" width="160" height="235" alt="" draggable="false" data-quiz-tile>
-    <figcaption class="triathlon-credit">${credit}</figcaption>
-  </figure>`;
-}
-
 export const stages = [
   { id: 'party', label: ['Puolueet', 'Partierna', 'Match the party'] },
   { id: 'civics', label: ['Eduskuntatieto', 'Riksdagskunskap', 'Civics'] },
@@ -138,11 +130,11 @@ function shuffled(values) {
 function partyQuestion({ id, name, party, district }, choices, lang) {
   const [fi, sv, en] = parties[party];
   return {
-    id, stage: 'party', correct: party, placement: true, context: face(id, lang),
+    id, stage: 'party', correct: party, placement: true, context: '<span class="triathlon-person" data-quiz-tile>' + escapeHTML(name) + '</span>',
     prompt: [
-      `Minkä puolueen listalta ${name} valittiin eduskuntaan vuonna 2023?`,
-      `För vilket parti valdes ${name} in i riksdagen 2023?`,
-      `Which party did ${name} represent when elected to Parliament in 2023?`,
+      `Minkä puolueen listalta hänet valittiin eduskuntaan vuonna 2023?`,
+      `För vilket parti valdes personen in i riksdagen 2023?`,
+      `Which party did this MP represent when elected to Parliament in 2023?`,
     ],
     options: choices.map(code => option(code, parties[code])),
     explanation: [

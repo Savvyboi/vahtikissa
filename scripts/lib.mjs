@@ -23,6 +23,31 @@ export function normalizeVote(value) {
   return 'other';
 }
 
+export function validateRollCalls({ votes, ballots, members }) {
+  const ids = new Set(members.map(member => String(member.id)));
+  if (ids.size !== members.length) throw new Error('Duplicate parliamentary person ID');
+  const tallies = new Map(votes.map(vote => [vote.id, { seen: new Set(), yes: 0, no: 0, abstain: 0, absent: 0 }]));
+  if (tallies.size !== votes.length) throw new Error('Duplicate roll call ID');
+  for (const [voteId, mpId, , choice] of ballots) {
+    const tally = tallies.get(voteId);
+    if (!tally || !ids.has(String(mpId)) || tally.seen.has(String(mpId)) || !['yes', 'no', 'abstain', 'absent'].includes(choice)) {
+      throw new Error('Invalid or duplicate ballot: ' + voteId + '/' + mpId);
+    }
+    tally.seen.add(String(mpId));
+    tally[choice]++;
+  }
+  for (const vote of votes) {
+    const tally = tallies.get(vote.id);
+    if (tally.seen.size !== vote.total || ['yes', 'no', 'abstain', 'absent'].some(choice => vote[choice] !== tally[choice])) {
+      throw new Error('Roll call tally mismatch: ' + vote.id);
+    }
+    const alternatives = vote.question.match(/\b(JAA|EI)\b/gu) || [];
+    if (alternatives.length === 2 && alternatives[0] === alternatives[1]) {
+      throw new Error('Repeated ballot polarity: ' + vote.id);
+    }
+  }
+}
+
 export function textFromXml(xml = '') {
   return String(xml).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }

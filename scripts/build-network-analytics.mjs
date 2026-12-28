@@ -9,6 +9,7 @@ import { buildCommitteeAnalysis, compareLayers } from '../network-institutions.j
 import { buildLobbyingAnalysis } from '../network-lobbying.js';
 import { buildSpeechAnalysis } from '../network-speech.js';
 import { packPairs } from '../network-format.js';
+import { parsePolicy, policyPath, publicInfluence } from '../etl/lib/editorial.mjs';
 
 const root = new URL('../', import.meta.url);
 const output = new URL('data/networks/', root);
@@ -23,7 +24,7 @@ export async function buildNetworkAnalytics({ force = false } = {}) {
   const parliament = JSON.parse(parliamentBytes);
   const chunks = [...new Set(parliament.speeches.map(s => s.textChunk))].sort((a,b)=>a-b);
   const sourcePaths = ['data/parliament.json','data/member-profiles.json','data/influence.json','data/committee-index.json',...chunks.map(n=>`data/speech-texts-${n}.json`)];
-  const paths = [...sourcePaths,...methodPaths];
+  const paths = [...sourcePaths,...methodPaths,policyPath,'etl/lib/editorial.mjs'];
   const inputStats = await Promise.all(paths.map(async path => { const info=await stat(new URL(path,root));return {path,size:info.size,mtimeMs:info.mtimeMs}; }));
   if (!force) {
     try { const old=JSON.parse(await readFile(new URL('index.json',output),'utf8')); if(JSON.stringify(old.inputStats)===JSON.stringify(inputStats))return old; }
@@ -46,7 +47,8 @@ export async function buildNetworkAnalytics({ force = false } = {}) {
     catch(error){if(error.code!=='ENOENT')throw error;await writeFile(destination,body);}
   }
   const parse=path=>JSON.parse(contents.get(path));
-  const profiles=parse('data/member-profiles.json'), influence=parse('data/influence.json'), committeeIndex=parse('data/committee-index.json');
+  const profiles=parse('data/member-profiles.json'), committeeIndex=parse('data/committee-index.json');
+  const influence = publicInfluence(parse('data/influence.json'), parsePolicy(contents.get(policyPath)));
   const votes=parliament.votes.map(v=>({...v,committees:committeeIndex.matters?.[v.document]||[]}));
   const dates=[...votes.map(v=>v.date.slice(0,10)),...parliament.speeches.map(s=>s.date.slice(0,10))].sort();
   const from=dates[0],to=dates.at(-1);

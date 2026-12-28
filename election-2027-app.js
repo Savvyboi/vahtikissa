@@ -60,7 +60,6 @@ const words = {
   parliament: ['Eduskunta', 'Riksdagen', 'Parliament'],
   details: ['Näytä paikkavertailu', 'Visa mandatjämförelsen', 'Show seat comparison'],
   partyChairs: ['Puolueiden puheenjohtajat', 'Partiledare', 'Party chairs'],
-  portraits: ['Kuvat: Eduskunta', 'Bilder: Riksdagen', 'Portraits: Finnish Parliament'],
   mapUnavailable: ['Kartta ei ole tällä hetkellä saatavilla.', 'Kartan är för närvarande otillgänglig.', 'The map is currently unavailable.'],
   normalized: ['Kyselyn luvut on skaalattu yhteensä sataan prosenttiin.', 'Mätningens andelar har skalats till sammanlagt hundra procent.', 'The published poll shares are scaled to total 100%.'],
   seats: ['Paikat', 'Mandat', 'Seats'],
@@ -443,9 +442,9 @@ function paintParliament(result, shares, ui) {
   <div class="e27-score-head"><span>${t('party')}</span><span>${t('share')}</span><span>${t('seats')}</span></div>
   <ul class="e27-score" role="list">
   ${rows.map(({ code, color }) => {
-    const [id, chair] = partyChairs[code];
+    const [, chair] = partyChairs[code];
     return `<li data-e27-score="${code}" style="--e27-party:${e(color)}">
-      <span class="e27-score-party"><img src="assets/members/${id}.webp" width="32" height="32" alt="" decoding="async">
+      <span class="e27-score-party">
         <span><strong>${e(partyText(code, lang, true))}</strong><small>${e(chair)}</small></span></span>
       <span>${fmt.percent(shares[code])}</span><strong>${fmt.number(result.seats[code])}</strong>
     </li>`;
@@ -622,7 +621,7 @@ function mountSimulator(host, election, polls, pollFailure, geometry, ui) {
       <section class="e27-panel e27-board-result" id="e27-map-result" data-e27-result aria-labelledby="e27-result-heading">
         <div class="e27-result-head"><h2 id="e27-result-heading">${t('parliament')}</h2><strong data-e27-parliament-total></strong></div>
         <div data-e27-scoreboard></div>
-        <p class="e27-muted e27-chairs-credit"><a href="https://www.presidentti.fi/en/president-stubb-meets-with-parliamentary-party-chairs-5/">${t('partyChairs')}</a> · <a href="https://www.kd.fi/puoluejohto/">KD</a> · ${t('portraits')}</p>
+        <p class="e27-muted e27-chairs-credit"><a href="https://www.presidentti.fi/en/president-stubb-meets-with-parliamentary-party-chairs-5/">${t('partyChairs')}</a> · <a href="https://www.kd.fi/puoluejohto/">KD</a></p>
         <details class="e27-details">
           <summary>${t('details')}</summary>
           <div data-e27-map-comparison></div>

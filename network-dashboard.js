@@ -40,7 +40,7 @@ export async function renderDashboard(root,{lang,current,loader}) {
   if(!current())return;
   const members=new Map(manifest.members.map(m=>[String(m.id),m]));
   const name=id=>members.has(String(id))?[members.get(String(id)).firstName,members.get(String(id)).lastName].join(' '):id;
-  const intro=t('Kenen puoleen lobbarit kääntyvät ja ketkä äänestävät samoin?','Vem kontaktar lobbyisterna och vilka röstar lika?','Who do lobbyists approach and who votes alike?');
+  const intro=t('Tutki avoimuusrekisterin ilmoituksia ja eduskunnan äänestystietoja.','Utforska anmälningar i öppenhetsregistret och riksdagens omröstningar.','Explore Transparency Register disclosures and parliamentary voting records.');
   const method=t(
     'Lobbaus kattaa vain eduskuntaan liittyvät ilmoitukset suljetuilta kausilta. Sama ilmoitus, aihe ja kohdetunnus lasketaan kerran. Vuosi on kauden alkamisvuosi. Toimiala ja vastaanottajan yksikkö ovat ilmoituksesta. Aihe on ensimmäinen osuva avainsanaryhmä. Luvut eivät mittaa tapaamisia tai vaikutusta. Rahamääriä ei ole.',
     'Endast riksdagsanknutna anmälningar från avslutade perioder ingår. Varje kombination av anmälan, ämne och mottagar-ID räknas en gång under periodens startår. Bransch och enhet följer registret. Ämne är första matchande nyckelordsgrupp. Antalet mäter varken möten eller inflytande. Belopp saknas.',

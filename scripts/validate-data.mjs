@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { validateRollCalls } from './lib.mjs';
 import { STOPWORD_VERSION, STOPWORDS, PARLIAMENT_GENERIC_WORDS } from '../speech-research.js';
 
 const path = new URL('../data/parliament.json', import.meta.url);
@@ -22,6 +23,7 @@ for (const key of ['votes', 'ballots', 'speeches', 'members', 'sessions', 'legis
   if (!Array.isArray(data[key])) throw new Error(`data.${key} must be an array`);
 }
 if (data.metadata?.startDate !== '2023-04-02') throw new Error('Unexpected data start date');
+validateRollCalls(data);
 if (data.votes.some(vote => String(vote.date).slice(0, 10) < data.metadata.startDate)) throw new Error('Vote before configured start date');
 if (data.metadata.counts.votes !== data.votes.length || data.metadata.counts.ballots !== data.ballots.length) throw new Error('Metadata counts do not match collections');
 for (const key of ['speeches','members','sessions','legislation','parties']) if (data.metadata.counts[key] !== data[key].length) throw new Error('Metadata count mismatch: ' + key);
@@ -47,6 +49,23 @@ const [budget, election, influence] = await Promise.all([
   readFile(new URL('../data/elections-2023.json', import.meta.url), 'utf8').then(JSON.parse),
   readFile(new URL('../data/influence.json', import.meta.url), 'utf8').then(JSON.parse)
 ]);
+const memberIds = new Set(data.members.map(member => member.id));
+const targetIds = new Set(influence.targets.map(target => target.id));
+for (const key of ['gifts', 'interests', 'targets', 'lobbying']) {
+  if (new Set(influence[key].map(row => row.id)).size !== influence[key].length ||
+      influence[key].some(row => !row.id)) throw new Error('Missing or duplicate disclosure ID: ' + key);
+}
+for (const row of [...influence.gifts, ...influence.interests]) {
+  if (!memberIds.has(row.mpId) || !row.id.startsWith(row.mpId + '-')) throw new Error('Invalid disclosure owner: ' + row.id);
+}
+for (const row of influence.lobbying) {
+  if (!row.diaryNumber || !row.targetIds.length || row.targetIds.some(id => !targetIds.has(id))) {
+    throw new Error('Unresolved register record: ' + row.id);
+  }
+}
+for (const target of influence.targets) {
+  if (target.mpId && !memberIds.has(String(target.mpId))) throw new Error('Unknown parliamentary ID for target ' + target.id);
+}
 if (!Array.isArray(budget.years) || !budget.years.some(item => item.year === 2020) || budget.years.some(item => !item.income?.length || !item.expense?.length)) throw new Error('Budget data must contain complete annual income and expense views from 2020');
 if (!budget.years.some(item => item.expense.some(group => group.name?.sv))) throw new Error('Swedish budget headings are missing');
 if (election.metadata?.year !== 2023 || election.summary?.seats !== 200 || election.candidates?.length !== 200) throw new Error('The 2023 election data must contain all 200 elected candidates');

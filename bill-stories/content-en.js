@@ -32,7 +32,7 @@ export const frames = {
         ["Landlord representatives","Supported the working group’s 30-day deadline."]
       ] },
       notes: ["Some respondents saw standard compensation as protection for tenants. Others argued that it would be difficult to interpret and could generate disputes."],
-      more: ["The government says it revised the bill following the consultation. Its summary records the positions of groups. The part played by any one submission remains open."],
+      more: ["The government says it revised the bill following the consultation. Its summary records the positions of groups."],
       sources: [
         "Government bill, section 6: consultation feedback",
         "Environment Committee report, deposit section"
@@ -586,7 +586,7 @@ export const frames = {
       ]
     },
     "notes": [
-      "The committee discussed the hearing requests together. JPY’s role in the final wording remains unclear."
+      "The committee discussed the hearing requests together."
     ],
     "more": [
       "When the government sent the bill to Parliament, it raised a concern about the supply of insurance. It said that giving more warning or having to warn more people could make insurers less willing to offer cover.",
@@ -849,7 +849,7 @@ export const frames = {
     },
     "notes": [
       "Suppose a regulator checked an application on 1 March 2026. An order from July 2024 would be less than two years old. It falls outside this rule because it predates the cutoff. A similar order from 2 September 2024 falls within both limits.",
-      "Researcher Jani Selin suggests industry objections may have shaped the shorter limit. Betsson’s role remains unclear."
+      "Researcher Jani Selin suggests industry objections may have shaped the shorter limit."
     ],
     "more": [
       "The rule covers orders and penalties for offering or marketing gambling in breach of the Lotteries Act. The government described it as one of the checks on whether an applicant was fit to run gambling.",
@@ -906,7 +906,7 @@ export const frames = {
     },
     "notes": [
       "A cabinet committee announced on 1 November 2024 that horse-race pools would join other kinds of betting in the licensed market. The ministry was still working on the bill when that decision was made.",
-      "Others, including Suomen Hippos, backed the change. Paf wanted to keep it exclusive. ATG’s role in the decision remains unclear."
+      "Others, including Suomen Hippos, backed the change. Paf wanted to keep it exclusive."
     ],
     "more": [
       "The government’s bill weighed whether it made sense to treat horse-race pools like other betting. It said international cooperation among licensed operators could help make horse-race betting more competitive.",
@@ -987,67 +987,6 @@ export const frames = {
       [
         "Project number SM053:00/2023",
         "The Interior Ministry’s reference for the gambling reform project. It lets readers match a register entry to the government’s project documents."
-      ]
-    ]
-  },
-  "gambling-disclosures": {
-    "step": "What an MP declared",
-    "tag": "Gift declaration",
-    "title": "An MP declared a ticket from Veikkaus",
-    "lead": "Ville Kaunisto served as vice-chair of the Economic Affairs Committee during its review of the bill.",
-    "chart": {
-      "ticket": [
-        "Basketball ticket",
-        "€490"
-      ],
-      "rows": [
-        [
-          "7 May 2025",
-          "Committee record",
-          "Kaunisto took part in the final review of the opinion"
-        ],
-        [
-          "27 Aug 2025",
-          "Gift declaration",
-          "Reported date of use"
-        ],
-        [
-          "16 Sep 2025",
-          "Gift declaration",
-          "Kaunisto filed the declaration"
-        ]
-      ]
-    },
-    "notes": [
-      "The ticket was for a Finland–Sweden basketball game. The declaration names Veikkaus, whose monopoly was under review, as the donor. The May date comes from Parliament’s committee record. The two later dates come from Kaunisto’s declaration.",
-      "The offer and receipt dates are unknown, as is any effect on the committee’s opinion."
-    ],
-    "more": [
-      "The Economic Affairs Committee gave an advisory opinion. The Administration Committee led Parliament’s review of the bill and issued its main report in December 2025.",
-      "The participant list is the source for Kaunisto’s committee role. The use date and value of the ticket come from his own declaration. Veikkaus’s earlier register entry records the company’s lobbying on the reform."
-    ],
-    "sources": [
-      "Economic Affairs Committee opinion, TaVL 12/2025 vp, participants",
-      "Parliament’s gift declaration, member 1425, 2025 entry 20",
-      "Donor’s gambling reform disclosure, topic 2864",
-      "Administration Committee’s main report, HaVM 28/2025 vp"
-    ],
-    "terms": [
-      [
-        "MP",
-        "Member of Parliament."
-      ],
-      [
-        "Gift declaration",
-        "A public filing in which an MP reports receiving a gift or benefit, with details such as who gave it and what it was worth."
-      ],
-      [
-        "TaVL 12/2025 vp",
-        "The Economic Affairs Committee’s advisory opinion on the gambling bill. TaVL is short for talousvaliokunnan lausunto."
-      ],
-      [
-        "HaVM 28/2025 vp",
-        "The Administration Committee’s main report on the gambling bill. HaVM is short for hallintovaliokunnan mietintö."
       ]
     ]
   }

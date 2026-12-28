@@ -8,9 +8,9 @@ function fixture() {
     parliament: { members: [{ id: '1', firstName: 'Aino', lastName: 'Testi', party: 'kok' }, { id: '2', firstName: 'Bertil', lastName: 'Testi', party: 'sd' }, { id: '3', firstName: 'Cecilia', lastName: 'Testi', party: 'ps' }], legislation: [{ id: 'HE 151/2024 vp', title: 'Test bill', voteIds: ['vote-1'] }] },
     profiles: { members: { '1': { committees: [{ id: 'STV01', name: { fi: 'Sosiaali- ja terveysvaliokunta' }, role: { fi: 'Jäsen' }, from: '2023-04-01', to: '' }], government: { fi: [{ from: '2023-06-01', to: '' }] } }, '2': { committees: [{ id: 'STV01', name: { fi: 'Sosiaali- ja terveysvaliokunta' }, role: { fi: 'Jäsen' }, from: '2023-04-01', to: '2025-01-01' }] }, '3': { committees: [{ id: 'STV01', name: { fi: 'Sosiaali- ja terveysvaliokunta' }, role: { fi: 'Varajäsen' }, from: '2023-04-01', to: '' }] } } },
     influence: { metadata: { generatedAt: '2026-11-01T00:00:00Z', transparencySource: 'https://example.org/lobbying', parliamentSource: 'https://example.org/members' },
-      interests: [{ id: 'i1', mpId: '1', declared: true, type: 'interest', category: 'Hallinto- ja luottamustehtävät', organization: 'Example Oy', description: 'hallituksen jäsen', year: 2024 }, { id: 'i2', mpId: '2', declared: true, type: 'interest', category: 'Hallinto- ja luottamustehtävät', organization: 'Example Ab', description: 'hallituksen jäsen', year: 2024 }],
-      gifts: [{ id: 'g1', mpId: '1', donor: 'Example Oyj', year: 2024, description: 'Book', amount: 20, reported: '1.6.2024' }],
-      targets: [{ id: 10, kind: 'mp', fi: { name: 'Aino Testi' } }, { id: 20, kind: 'parliament', fi: { unit: 'Sosiaali- ja terveysvaliokunta' } }],
+      interests: [{ id: 'i1', companyId: '1234567-8', mpId: '1', declared: true, type: 'interest', category: 'Hallinto- ja luottamustehtävät', organization: 'Example Oy', description: 'hallituksen jäsen', year: 2024 }, { id: 'i2', companyId: '1234567-8', mpId: '2', declared: true, type: 'interest', category: 'Hallinto- ja luottamustehtävät', organization: 'Example Ab', description: 'hallituksen jäsen', year: 2024 }],
+      gifts: [{ id: 'g1', companyId: '1234567-8', mpId: '1', donor: 'Example Oyj', year: 2024, description: 'Book', amount: 20, reported: '1.6.2024' }],
+      targets: [{ id: 10, kind: 'mp', mpId: '1', fi: { name: 'Aino Testi' } }, { id: 20, kind: 'parliament', fi: { unit: 'Sosiaali- ja terveysvaliokunta' } }],
       lobbying: [{ id: 'l1', notificationId: 'n1', actor: 'Example Oy', companyId: '1234567-8', topic: 'HE 151/2024 vp; HE 151/2024', methods: ['meeting'], period: { start: '2024-01-01', end: '2024-06-30' }, targetIds: [10, 10, 20] }]
     }
   };
@@ -66,10 +66,14 @@ test('conflicting business IDs and ambiguous recipient names never manufacture m
   const input = fixture();
   input.influence.lobbying.push({ ...input.influence.lobbying[0], id: 'l2', companyId: '9999999-9' });
   input.parliament.members[2].firstName = 'Aino';
+  delete input.influence.targets[0].mpId;
+  delete input.influence.gifts[0].companyId;
   const { graph } = buildTransparencyGraph(input);
   assert.ok(graph.nodes.some(node => node.id === 'org:yt:1234567-8'));
   assert.ok(graph.nodes.some(node => node.id === 'org:yt:9999999-9'));
-  assert.ok(graph.coverage.ambiguousTargets > 0);
+  assert.ok(graph.coverage.unresolvedTargets > 0);
+  assert.ok(graph.nodes.some(node => node.identity === 'single-disclosure'));
+  assert.equal(graph.edges.some(edge => edge.target === 'mp:1' && edge.details.some(detail => detail.layer === 'lobbaus' && !detail.inferred)), false);
   assert.equal(graph.edges.some(edge => edge.details.some(d => d.identity === 'unique-exact-name')), false);
   const closed = fixture(); closed.influence.lobbying[0].period.end = '2026-11-01';
   assert.equal(buildTransparencyGraph(closed).graph.edges.some(edge => edge.counts.lobbaus), false);

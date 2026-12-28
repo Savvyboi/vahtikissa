@@ -55,7 +55,10 @@ export function mountAboutProject(container, L) {
             </select>
           </label>
           <label>${pageLabel} (${optional})
-            <input name="page" type="url" maxlength="500" placeholder="https://">
+            <input name="page" type="url" maxlength="4096" placeholder="https://">
+          </label>
+          <label>${L('Tietueen tunniste', 'Postens ID', 'Record ID')} (${optional})
+            <input name="record" type="text" maxlength="250">
           </label>
           <label>${L('Kuvaus', 'Beskrivning', 'Description')}
             <textarea name="message" rows="4" maxlength="1500" required aria-describedby="about-report-hint"></textarea>
@@ -91,6 +94,14 @@ export function mountAboutProject(container, L) {
 
   const form = container.querySelector('form');
   const description = form.elements.message;
+  const report = new URLSearchParams(location.hash.split('?')[1]);
+  const page = report.get('page');
+  if (page && page.startsWith(location.origin + '/') && page.length <= 4096) {
+    form.elements.type.value = 'correction';
+    form.elements.page.value = page;
+    form.elements.record.value = (report.get('record') || '').slice(0, 250);
+    description.focus();
+  }
   description.addEventListener('input', () => description.setCustomValidity(''));
   form.addEventListener('submit', event => {
     const message = description.value.trim();
@@ -105,7 +116,9 @@ export function mountAboutProject(container, L) {
     event.preventDefault();
     const page = form.elements.page.value.trim();
     const subject = `Vahtikissa · ${form.elements.type.selectedOptions[0].textContent}`;
-    const body = (page ? `${pageLabel}: ${page}\n\n${message}` : message).replace(/\r?\n/g, '\r\n');
+    const record = form.elements.record.value.trim();
+    const fields = [page && `${pageLabel}: ${page}`, record && `ID: ${record}`].filter(Boolean);
+    const body = [...fields, message].join('\n\n').replace(/\r?\n/g, '\r\n');
     location.href = `mailto:${contactAddress()}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     form.querySelector('[data-about-report-status]').textContent = L(
       'Viimeistele lähetys sähköpostisovelluksessasi. Voit myös kopioida kuvauksen ja lähettää sen Yhteystiedot-kohdassa olevaan osoitteeseen.',

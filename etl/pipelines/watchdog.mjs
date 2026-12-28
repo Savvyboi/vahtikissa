@@ -163,7 +163,7 @@ export async function publishedCheckpoint(url, today, fetchImpl = fetch) {
 
 // The private baseline and append-only history are one atomic checkpoint.
 // Only the derived monthly files below can reach the static site.
-export async function updateWatchdog(root, finance, now = new Date()) {
+export async function updateWatchdog(root, finance, now = new Date(), publishedInfluence) {
   const directory = join(root, 'etl', 'cache', 'watchdog');
   const file = join(directory, 'state.json');
   const previous = await readFile(file, 'utf8').then(JSON.parse).catch(error => {
@@ -172,7 +172,7 @@ export async function updateWatchdog(root, finance, now = new Date()) {
     throw error;
   });
   if (previous && previous.version !== 1) throw new Error('Unsupported watchdog checkpoint format');
-  const influence = JSON.parse(await readFile(join(root, 'data', 'influence.json'), 'utf8'));
+  const influence = publishedInfluence ?? JSON.parse(await readFile(join(root, 'data', 'influence.json'), 'utf8'));
   const state = compareWatchdog(previous, watchSources(influence, finance, helsinkiDate(now)), now);
   const pending = file + '.' + randomUUID() + '.tmp';
   await mkdir(directory, { recursive: true });
@@ -185,9 +185,10 @@ export async function updateWatchdog(root, finance, now = new Date()) {
   return state;
 }
 
-export function watchdogPages(state, today = helsinkiDate()) {
+export function watchdogPages(state, today = helsinkiDate(), policy) {
   const pages = new Map(), months = new Map();
   for (const event of [...state.events].reverse()) {
+    if (policy?.suppress[event.dataset]?.includes(event.record_id)) continue;
     if (today >= expires2023 && event.source === 'vaalirahoitus') continue;
     const month = helsinkiDate(new Date(event.detected_at)).slice(0, 7);
     if (!months.has(month)) months.set(month, []);

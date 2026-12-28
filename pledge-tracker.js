@@ -48,12 +48,12 @@ export function mountTracker(root, { rows, lang, L, strings, budget, evidence, d
     migration: L('Maahanmuutto','Invandring','Migration'), defence: L('Puolustus','Försvar','Defence')
   };
   const labels = {
-    kept: L('Toteutunut','Uppfyllt','Kept'), partial: L('Osittain','Delvis','Compromise'),
-    progress: L('Etenee','Pågår','In progress'), stalled: L('Viivästynyt','Försenat','Off track'),
-    broken: L('Rikottu','Brutet','Broken'), unclear: L('Ei varmennettavissa','Kan inte verifieras','Unverifiable')
+    kept: L('Toteutunut','Uppfyllt','Kept'), partial: L('Osittain','Delvis','Partial'),
+    progress: L('Etenee','Pågår','In progress'), stalled: L('Viivästynyt','Försenat','Delayed'),
+    broken: L('Päätös eri suuntaan','Beslut i annan riktning','Decision in a different direction'), unclear: L('Ei varmennettavissa','Kan inte verifieras','Unverifiable')
   };
   const alignment = {
-    kept: L('Linjassa','I linje','Aligned'), broken: L('Vastoin lupausta','Mot löftet','Contradicted'),
+    kept: L('Linjassa','I linje','Aligned'), broken: L('Äänestys eri suuntaan','Röst i annan riktning','Vote in a different direction'),
     unclear: L('Ei vertailuääntä','Ingen jämförbar röst','No comparable vote')
   };
   const symbols = { kept:'✓', partial:'◐', progress:'↗', stalled:'Ⅱ', broken:'×', unclear:'?' };
@@ -154,7 +154,7 @@ export function mountTracker(root, { rows, lang, L, strings, budget, evidence, d
         </section>
       </div>
       <div class="pledge-tools"><h2>${L('Lupaukset','Löften','Pledges')} · ${list.length}</h2>
-        <button data-broken aria-pressed="${!!state.broken}">${L('Rikotut lupaukset ja suunnanmuutokset','Brutna löften och kursändringar','Broken promises and reversals')}</button>
+        <button data-broken aria-pressed="${!!state.broken}">${L('Päätökset eri suuntaan','Beslut i annan riktning','Decisions in a different direction')}</button>
         ${state.party || state.broken || state.vote ? `<button data-reset>${L('Näytä kaikki','Visa alla','Show all')}</button>` : ''}</div>
       <div class="promise-party-list">${list.map(r => card(r, names)).join('') || L('Ei osumia tässä otoksessa.','Inga träffar i urvalet.','No matches in this sample.')}</div>`;
   }

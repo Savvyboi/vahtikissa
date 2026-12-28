@@ -136,8 +136,8 @@ export function mountQuiz(main, { lang, draft, questions, stages = [], onRestart
     const progress = t(`Kysymys ${index + 1}/${questions.length}`, `Fråga ${index + 1}/${questions.length}`,
       `Question ${index + 1}/${questions.length}`);
     const progressLabel = t('Vastatut kysymykset', 'Besvarade frågor', 'Questions answered');
-    const placementHint = t('Vedä kuva puolueen kohdalle tai valitse puolue.', 'Dra bilden till ett parti eller välj partiet direkt.',
-      'Drag the portrait to a party or select the party directly.');
+    const placementHint = t('Vedä nimi puolueen kohdalle tai valitse puolue.', 'Dra namnet till ett parti eller välj partiet direkt.',
+      'Drag the name to a party or select the party directly.');
     const submitLabel = question.placement ? t('Vahvista sijoitus', 'Bekräfta placeringen', 'Confirm placement')
       : t('Tarkista', 'Kontrollera', 'Check answer');
     const options = question.options.map(option => {

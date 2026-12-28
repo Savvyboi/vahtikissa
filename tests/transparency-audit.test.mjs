@@ -44,7 +44,7 @@ test('real role-first source shapes resolve the named body rather than merging p
 
 function boardFixture() {
   const members = [1, 2, 3].map(id => ({ id: String(id), firstName: `Person${id}`, lastName: 'Test', party: id === 1 ? 'g' : 'o' }));
-  return { parliament: { members, legislation: [] }, governmentParties: ['g'], influence: { metadata: { generatedAt: '2026-11-01', parliamentSource: 'https://example.org/members', transparencySource: 'https://example.org/lobbying' }, lobbying: [], gifts: [], targets: [], interests: members.flatMap(member => [2024, 2025].map(year => ({ id: `${member.id}-${year}`, mpId: member.id, year, declared: true, type: 'interest', category: 'Hallinto- ja luottamustehtävät', organization: 'Shared Oy', description: 'hallituksen jäsen' }))) } };
+  return { parliament: { members, legislation: [] }, governmentParties: ['g'], influence: { metadata: { generatedAt: '2026-11-01', parliamentSource: 'https://example.org/members', transparencySource: 'https://example.org/lobbying' }, lobbying: [], gifts: [], targets: [], interests: members.flatMap(member => [2024, 2025].map(year => ({ id: `${member.id}-${year}`, mpId: member.id, companyId: '1234567-8', year, declared: true, type: 'interest', category: 'Hallinto- ja luottamustehtävät', organization: 'Shared Oy', description: 'hallituksen jäsen' }))) } };
 }
 test('interlock evidence years, E–I and party shares reconcile after period filtering', () => {
   const graph = unpackTransparencyGraph(packTransparencyGraph(buildTransparencyGraph(boardFixture()).graph));
@@ -61,7 +61,7 @@ test('interlock evidence years, E–I and party shares reconcile after period fi
 });
 test('old gift snapshots are repaired from preserved original text and provenance survives packing', () => {
   const input = boardFixture();
-  input.influence.gifts = [{ id: 'gift', mpId: '1', year: 2024, donor: '', amount: 123.45, raw: { fi: 'Ilmoitettu: 1.9.2024. Antaja: Shared Oy\n. Kuvaus: A gift, 123,45 euroa. Käyttöaika: 1.6.2024.' } }];
+  input.influence.gifts = [{ id: 'gift', mpId: '1', companyId: '1234567-8', year: 2024, donor: '', amount: 123.45, raw: { fi: 'Ilmoitettu: 1.9.2024. Antaja: Shared Oy\n. Kuvaus: A gift, 123,45 euroa. Käyttöaika: 1.6.2024.' } }];
   input.influence.interests[0].organization = undefined; input.influence.interests[0].description = 'Shared Oy, hallituksen jäsen';
   const { graph, records } = buildTransparencyGraph(input);
   assert.equal(records['lahja:gift'].donor, 'Shared Oy'); assert.equal(records['lahja:gift'].amount, 123.45);

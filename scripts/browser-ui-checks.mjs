@@ -65,11 +65,8 @@ export async function checkUI(page, navigate, data) {
   await navigate('members');await openFilterPanels(page);await page.locator('[data-member-query]').fill('');
   if(!await page.locator('[data-member-party]').isVisible())await page.locator('[data-member-party]').evaluate(e=>e.closest('details').open=true);
   await page.locator('[data-member-party]').selectOption('all');
-  assert.equal(await page.locator('.member-portrait').count(),data.members.length);
-  const broken=await page.locator('.member-portrait').evaluateAll(async elements=>{
-    return (await Promise.all(elements.map(async img=>{img.loading='eager';try{await img.decode();return img.naturalWidth?null:img.src}catch{return img.src}}))).filter(Boolean);
-  });
-  assert.deepEqual(broken,[]);
+  assert.equal(await page.locator('.member-identity .row-link').count(),data.members.length);
+  assert.equal(await page.locator('img[src*="assets/members/"]').count(),0);
 
   await checkPrimaryNavigation(page);
   await page.setViewportSize({width:1440,height:1000});
@@ -90,7 +87,7 @@ export async function checkUI(page, navigate, data) {
   assert.equal(await page.locator('html').getAttribute('data-theme'),'contrast');
   assert.equal(await page.locator('html').getAttribute('lang'),'en');
   await page.locator('.theme-select').selectOption('light');await page.locator('.language-select').selectOption('fi');
-  console.log(`${fields} filter interactions; ${links} rendered links; ${data.members.length} decoded portraits; all primary menu routes at 10 phone/tablet/desktop sizes in Finnish, Swedish and English passed.`);
+  console.log(`${fields} filter interactions; ${links} rendered links; ${data.members.length} member links; all primary menu routes at 10 phone/tablet/desktop sizes in Finnish, Swedish and English passed.`);
 }
 
 /** Exercise the grouped sidebar and drawer independently of collection/filter checks. */

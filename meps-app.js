@@ -57,7 +57,7 @@ export async function renderMEPs(root, { id, lang, view, params, current, retry 
   const tab = member ? detail || 'votes' : section;
   const title = v => local(data.subjects[v.subject]) || local(v.label);
   const legislation = t('Lainsäädäntö', 'Lagstiftning', 'Legislation');
-  const ai = t('Tekoälytiivistelmä', 'AI-sammanfattning', 'AI overview');
+  const ai = t('Tekoälyllä luotu tiivistelmä', 'AI-genererad sammanfattning', 'AI-generated summary');
   const law = section === 'legislation' && detail && data.legislation.find(l => l.id === detail);
   const speech = section === 'speeches' && detail && data.speeches.find(s => s.id === detail);
   const sections = { legislation, votes, speeches };
@@ -95,11 +95,11 @@ export async function renderMEPs(root, { id, lang, view, params, current, retry 
   }
   const lawRow = l => `<a class="ep-vote ep-law" href="#/meps/legislation/${l.id}"><div>
     <small>${date(l.date)} · ${e(l.procedure || l.id)} · ${votes} ${l.voteIds.length}</small><h2>${e(l.title)}</h2>
-    ${l.overview ? `<p><b>${ai}</b> · ${e(l.overview)}</p>` : ''}</div><b aria-hidden="true">→</b></a>`;
+    ${l.overview ? `<p data-ai-generated="true"><b>${ai}</b> · ${e(l.overview)}</p>` : ''}</div><b aria-hidden="true">→</b></a>`;
   if (law) {
     const related = data.votes.filter(v => law.voteIds.includes(v.id));
     root.innerHTML = page(back('/legislation', legislation) + head(law.title, date(law.date) + ' · ' + e(law.procedure || law.id))
-      + (law.overview ? `<section class="ep-brief"><h2>${ai}</h2><p>${e(law.overview)}</p>
+      + (law.overview ? `<section class="ep-brief" data-ai-generated="true"><h2>${ai}</h2><p>${e(law.overview)}</p>
         <small>${e(law.model)} · ${t('Tarkista tiedot lähteestä', 'Kontrollera uppgifterna i källan', 'Check details against the source')}</small></section>` : '')
       + `<p>${e(law.description)}</p>${link(documentURL(law.id, lang), law.id + ' (PDF)')}
       <h2 class="ep-former">${votes} · ${related.length}</h2><p class="ep-language">${coverage}</p>

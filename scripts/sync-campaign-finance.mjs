@@ -7,6 +7,7 @@ import {
 } from '../campaign-finance-data.js';
 import { createMpResolver } from '../etl/lib/normalize.mjs';
 import { linkDonorStatements } from '../etl/pipelines/experts.mjs';
+import { publicInfluence, readPolicy } from '../etl/lib/editorial.mjs';
 import { addLobbyingEvidence, donorType, electionParties, validBusinessId } from './campaign-finance-evidence.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -414,10 +415,11 @@ export async function syncCampaignFinance({
       advanceAsOf: sources.advance?.state === 'current' && !directory ? today : prior.tracker?.advanceAsOf || ''
     } };
     if (snapshot.candidates?.length) {
-      const [parliament, profiles, overrides, influence] = await Promise.all([
+      const [parliament, profiles, overrides, snapshotInfluence] = await Promise.all([
         readJSON(new URL('data/parliament.json', root)), readJSON(new URL('data/member-profiles.json', root)),
         readJSON(new URL('etl/config/mp_overrides.json', root)), readJSON(new URL('data/influence.json', root))
       ]);
+      const influence = publicInfluence(snapshotInfluence, await readPolicy());
       snapshot.candidates = linkMembers(snapshot.candidates, parliament.members, profiles.members,
         { overrides, parties: electionParties(parliament) });
       const matched = new Set(snapshot.candidates.map(candidate => candidate.mpId));

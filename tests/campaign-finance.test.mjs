@@ -111,7 +111,7 @@ test('lobbying evidence links organization IDs to direct MP or group disclosures
     { candidateKey: 'id', name: 'Example ry', id: '0213498-5', donorType: 'association' }
   ];
   const targets = [
-    { id: 401, kind: 'mp', fi: { organization: 'Eduskunta', name: 'Anna Mallikas' } },
+    { id: 401, kind: 'mp', mpId: '123', fi: { organization: 'Eduskunta', name: 'Anna Mallikas' } },
     { id: 402, kind: 'assistant', fi: { organization: 'Eduskunta', department: 'Kokoomuksen eduskuntaryhmä' } },
     { id: 403, kind: 'mp', fi: { organization: 'Valtiovarainministeriö', name: 'Anna Mallikas' } },
     { id: 404, kind: 'mp', fi: { organization: 'Eduskunta', name: 'Toinen Nimi', department: 'Kokoomuksen eduskuntaryhmä' } }
@@ -123,7 +123,7 @@ test('lobbying evidence links organization IDs to direct MP or group disclosures
     { id: '28-1', targetIds: [403, 404], activityType: 'direct' }
   ].map(row => ({ ...row, actor: 'Example ry', companyId: '0771677-3' }));
   const enriched = addLobbyingEvidence(donors, [candidate], [member], { targets, lobbying: rows });
-  for (const index of [0, 1]) {
+  for (const index of [0]) {
     assert.deepEqual(enriched[index].lobbying, {
       orgId: '0771677-3', actor: 'Example ry', registered: true, contactCount: 2, contacts: [
         { id: '21-1', diaryNumber: 'VTV-21', target: 'mp' },
@@ -131,7 +131,7 @@ test('lobbying evidence links organization IDs to direct MP or group disclosures
       ]
     });
   }
-  assert.deepEqual(enriched.slice(2), donors.slice(2));
+  assert.deepEqual(enriched.slice(1), donors.slice(1));
   const duplicate = { ...rows[0], companyId: '0213498-5' };
   assert.equal(addLobbyingEvidence([donors[1]], [candidate], [member], { targets, lobbying: [...rows, duplicate] })[0].lobbying, undefined);
 });

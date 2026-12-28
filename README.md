@@ -11,7 +11,6 @@ See the [implementation review](docs/implementation-audit.md) for all 13 disclos
 - Overview with current dataset totals and latest votes
 - Vote list and vote detail, including party breakdowns
 - MP list and MP detail with participation, party-line and speech statistics
-- Locally hosted official Parliament portraits for every recorded MP, with source attribution
 - Include/exclude checkboxes, search, date/value ranges and ascending/descending sorting throughout the Parliament and civic data views
 - CSV and JSON export controls on tables, vote ballots and filtered result lists
 - Policy-topic and official committee filters for votes and parliamentary matters
@@ -148,7 +147,7 @@ Run `npm run test:links` to check internal links from the homepage and generated
 
 On Windows with Microsoft Edge installed, use `$env:BROWSER_CHANNEL='msedge'` before the browser test instead of downloading Chromium. Checks cover the Finnish and Swedish data views, details, 320px layouts, light/dark/high-contrast themes, inclusion/exclusion behavior, sorting, pagination and keyboard focus. Automated checks help catch regressions; they do not replace usability testing with people who use assistive technology.
 
-Official portraits come from the `https://www.eduskunta.fi/api/memberImages/{memberId}` endpoint used by Parliament's member directory. `npm run sync:portraits` downloads missing portraits and creates 240px WebP copies; `npm run sync:portraits -- --refresh` refreshes existing images as well. It uses the same Playwright browser setup as the browser checks. The daily Parliament sync also fetches portraits when new member IDs appear. Portrait attribution is shown on the member list and detail pages.
+Member pages link to Parliament’s records. The public build excludes the local portrait archive.
 
 The ASCII logo and basket-cat character are sampled directly from the owner's two reference photos. The basket image uses 240 columns of ASCII characters, with colours and brightness sampled from a rectangular crop of `DSC_0001.jpg` that retains the basket, toys, cat's original pose and hanging paw. Contrast and exposure are adjusted for text rendering. No features or outlines are drawn by hand. The SVGs contain only ASCII text and a background; plain-text versions are included under `assets/`. The footer thumbnail is rendered from the ASCII SVG to avoid text aliasing at small sizes; clicking it opens the detailed SVG. To regenerate the assets from the photos, run `node scripts/create-cat-ascii.mjs basket-photo.jpg face-photo.jpg` after setting up the browser checks.
 
@@ -181,6 +180,8 @@ Import the repository in Netlify. `netlify.toml` publishes the repository root. 
 Connect the repository, use no framework preset, leave the build command empty (or `npm run check`) and set the output directory to `/`. Keep the scheduled GitHub Action for data updates.
 
 ### About page report form
+
+The correction form opens a mail draft with the referring URL and record ID. To suppress a disclosure before the next publication, add its exact ID to the corresponding array in `etl/config/editorial.json`. For AI summaries use `votes:<id>`, `legislation:<id>` or the content-addressed JSON filename in `suppress.ai`. To mark a reviewed summary, use its filename as the key in `reviews` with `human_reviewed: true`, the editor’s name in `reviewer` and an ISO timestamp in `reviewed_at`. An updated summary has a different filename and requires a separate review. Rebuild the public site to apply the policy.
 
 The form opens a prefilled email draft by default. To accept submissions directly on any static host, create a Formspree form with email notifications to your inbox. Copy the ID from the Integration tab into `formspreeFormId` in `about-project.js` and redeploy. Keep Formspree’s spam protection enabled and send a test report from the deployed site. [Formspree setup](https://help.formspree.io/articles/building-your-form/building-an-html-form)
 

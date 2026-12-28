@@ -286,6 +286,7 @@ export function validateBriefSources(result,record,passages){
 
 export const RECORD_PROMPT = [
   SYSTEM,
+  'Describe documented actions and decisions. Omit speculation about personal motives, gifts, lobbying, or influence. A shared date or participant is not evidence of causation.',
   `Write a plain-language brief in Finnish, Swedish and English. ${RECORD_LENGTH} Separate paragraphs with a blank line inside the JSON string. Use at most ${RECORD_BRIEF_WORD_LIMIT} words and 1800 characters per language.`,
   'Schema: {"brief":{"fi":"...","sv":"...","en":"..."},"tags":["existing-theme-id"],"evidenceIds":["document-1-passage-1"]}.',
   'Use record.fi and language=fi evidence for Finnish, record.sv and language=sv evidence for Swedish. Use only the corresponding official document identifiers and ballot labels (JAA/EI, JA/NEJ). If a language lacks excerpts, use its own metadata and explicitly flag missing detail. Use English translations for en.',
@@ -476,7 +477,7 @@ export async function syncAI({ base = new URL('../data/', import.meta.url), apiK
       const documentMetadata = documents.map(({text,...metadata})=>metadata);
       const versions = documentMetadata.map(({edkId,publishedAt,sourceHash})=>({edkId,publishedAt,sourceHash}));
       const file = hash({ kind, source, documentSv:item.documentSv, taxonomyHash, model, prompt: RECORD_PROMPT_VERSION, value, versions }) + '.json';
-      await atomicJSON(new URL('ai/' + file, base), { version: AI_SCHEMA_VERSION, kind, id: item.id, source, ...value, briefBasis:documents.length?'document-excerpt':'metadata', documents:documentMetadata, model, generatedAt });
+      await atomicJSON(new URL('ai/' + file, base), { version: AI_SCHEMA_VERSION, kind, id: item.id, source, ...value, briefBasis:documents.length?'document-excerpt':'metadata', documents:documentMetadata, model, generatedAt, ai_generated: true, human_reviewed: false, reviewer: null, reviewed_at: null });
       index.records[kind][item.id] = { fingerprint: sourceFingerprint(kind, item), tags: value.tags, file, documentSv:item.documentSv, taxonomyHash, promptVersion: RECORD_PROMPT_VERSION, model, briefBasis:documents.length?'document-excerpt':'metadata',sourceCheckedAt:generatedAt };
       if (kind==='votes' && documents.length) index.records[kind][item.id].voteSourcesVerified = true;
       if (Object.hasOwn(sourceChecks[kind], item.id)) {

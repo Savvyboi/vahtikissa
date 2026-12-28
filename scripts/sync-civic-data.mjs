@@ -316,6 +316,7 @@ export async function syncInfluence() {
 
   const closedTerms = terms.filter(term => term.status === 'closed');
   const notifications = (await Promise.all(closedTerms.map(term => json(`${TRANSPARENCY}/open-data-activity-notification/term/${term.id}`, { timeout: 300_000 })))).flat();
+  const last_fetched_at = new Date().toISOString();
   const targetById = new Map(targets.map(target => [target.id, target]));
   const parliamentTargets = new Map();
   const lobbying = [];
@@ -352,7 +353,7 @@ export async function syncInfluence() {
   }
   lobbying.sort((a, b) => b.reported.localeCompare(a.reported) || a.actor.localeCompare(b.actor, 'fi'));
   const output = {
-    metadata: { generatedAt: new Date().toISOString(), parliamentSource: PARLIAMENT, memberCoverage: parliament.members.length, activeMemberCount: memberResponse.activeIds.length, transparencySource: `${TRANSPARENCY}/open-data-activity-notification`, license: 'CC BY 4.0' },
+    metadata: { generatedAt: new Date().toISOString(), last_fetched_at, parliamentSource: PARLIAMENT, memberCoverage: parliament.members.length, activeMemberCount: memberResponse.activeIds.length, transparencySource: `${TRANSPARENCY}/open-data-activity-notification`, license: 'CC BY 4.0' },
     gifts, interests, targets: [...parliamentTargets.values()], lobbying,
     counts: { gifts: gifts.length, giftValue: Math.round(gifts.reduce((sum, gift) => sum + gift.amount, 0)), interests: interests.filter(item => item.declared).length, lobbying: contactCount, lobbyingTopics: lobbying.length, actors: new Set(lobbying.map(item => item.actor)).size }
   };

@@ -360,7 +360,6 @@ html[data-theme="contrast"] .e27-page .e27-button.e27-primary:hover { color: var
 }
 .e27-score li > strong { font-size: 1rem; }
 .e27-score-party { display: flex; gap: .4rem; align-items: center; overflow-wrap: anywhere; }
-.e27-score-party img { display: block; flex: none; width: 28px; height: 28px; object-fit: cover; object-position: center 26%; border: 2px solid var(--e27-party); border-radius: 50%; }
 .e27-score-party small { display: block; color: var(--muted); font-size: .74rem; }
 .e27-board .e27-chairs-credit { font-size: .74rem; }
 .e27-map-tools { display: flex; justify-content: flex-end; margin-bottom: .35rem; }

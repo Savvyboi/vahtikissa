@@ -74,15 +74,11 @@ function diagram({ type, icons, dates, accent, reason }, chart) {
       return `<figure class="period"><figcaption class="period-heading">${icon('register')}
         <span><span class="chart-label">${e(chart.caption)}</span><strong>${e(chart.period)}</strong></span>
       </figcaption><ol class="months" role="list">${chart.months.map((month, i) => `<li>${time(dates[i], month)}</li>`).join('')}</ol></figure>`;
-    case 'ticket':
     case 'timeline': {
-      const timeline = `<ol class="timeline" role="list">${rows.map(([dateLabel, label, detail], i) => `
+      return `<ol class="timeline" role="list">${rows.map(([dateLabel, label, detail], i) => `
         <li${i === accent ? ' class="accent"' : ''}>${time(dates[i], dateLabel)}
           <div><span class="chart-label">${e(label)}</span><strong>${e(detail)}</strong></div>
         </li>`).join('')}</ol>`;
-      if (type === 'timeline') return timeline;
-      return `<figure><figcaption class="ticket"><span class="chart-label">${e(chart.ticket[0])}</span>
-        <strong class="ticket-value">${e(chart.ticket[1])}</strong></figcaption>${timeline}</figure>`;
     }
   }
 }

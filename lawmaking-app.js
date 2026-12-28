@@ -95,9 +95,9 @@ function constitutional(host, data, params) {
       ${ranking('Viitatuimmat pykälät',rows.flatMap(x=>x.cited_sections))}</div>` };
   }, row=>opinion(row),params);
 }
-const registered = '<span class="law-pill">Rekisteröity lobbari</span>';
+const registered = '<span class="law-pill">Avoimuusrekisterin Y-tunnus</span>';
 const registryLink = id => id ? `<a href="#/organisaatio/${encodeURIComponent(id)}">${registered} ${e(id)}</a>` : '';
-const method = 'Luvut koskevat julkaistuja kirjallisia lausuntoja. Sama taho voi antaa useita lausuntoja. Rekisteriosuma edellyttää yksiselitteistä nimiosumaa eduskuntaan liittyvässä avoimuusrekisterin aineistossa. Luokat on päätelty nimistä.';
+const method = 'Luvut koskevat julkaistuja kirjallisia lausuntoja. Rekisteriosuma edellyttää samaa Y-tunnusta lausunnossa ja avoimuusrekisterin aineistossa. Ilman tunnusta lausunnot näkyvät erillisinä. Luokat perustuvat lausuntojen otsikoihin.';
 function experts(host,data,params) {
   const panels = data.byCommittee;
   host.innerHTML = note(method + ' Rekisteri ' + date(data.registerDate) + '. Rajattu pois ' + num(data.excluded.noPdf) + ' ilman PDF-liitettä ja ' + num(data.excluded.noCommittee) + ' ilman valiokuntatunnusta.') +
@@ -110,7 +110,7 @@ function experts(host,data,params) {
       if (f.committee && f.committee!==id) continue;
       total += panel.total; hits += panel.registered;
       for (const row of panel.organizations) {
-        const name = row.id || row.name.toLocaleLowerCase('fi');
+        const name = row.id || row.example;
         if (!names.has(name)) names.set(name,{ ...row, count:0 });
         names.get(name).count += row.count;
       }
@@ -138,7 +138,7 @@ async function expertDetail(host,id) {
       const names = new Map(), labels = [];
       for (const r of rows) {
         if (!r.organization) continue;
-        const key = r.y_tunnus || r.organization.toLocaleLowerCase('fi').replace(/[.,]/gu,'').replace(/\s+/gu,' ').trim();
+        const key = r.y_tunnus || r.statement_url;
         if (!names.has(key)) names.set(key,r.organization);
         labels.push(names.get(key));
       }
