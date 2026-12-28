@@ -7,9 +7,8 @@ const copy = {
   sv: { tools: 'Avgränsa och sortera', search: 'Sök i denna lista', sort: 'Sortera', direction: 'Riktning', asc: 'Stigande (A–Ö / minsta först)', desc: 'Fallande (Ö–A / största först)', include: 'Inkludera', exclude: 'Uteslut', help: 'Tom inkludering visar alla. Val inom en grupp kombineras med ELLER, olika grupper med OCH. Uteslutning har företräde.', from: 'Från', to: 'Till', min: 'Minst', max: 'Högst', clear: 'Rensa extra avgränsningar', options: 'Sök alternativ', active: 'aktiva avgränsningar', results: 'resultat' }
 };
 
-export function collectionState(sort = '', direction = 'asc') {
-  return { query: '', sort, direction, facets: {}, from: '', to: '', min: '', max: '', open: {} };
-}
+import { collectionState } from './collection-state.js';
+export { collectionState };
 
 function values(value) {
   return (Array.isArray(value) ? value : [value]).filter(value => value != null).map(String);

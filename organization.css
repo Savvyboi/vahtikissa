@@ -1,0 +1,32 @@
+.org { overflow-wrap:anywhere; min-width:0; }
+.org a { color:var(--blue); text-underline-offset:.18em; }
+.org h2 { font-size:1.28rem; line-height:1.3; margin-bottom:.8rem; }
+.org-metrics,.org-columns { display:grid; gap:1rem; margin-block:1.5rem; }
+.org-metrics { grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+.org-columns { grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr)); }
+.org-metrics div,.org-columns section,.org-years,.org-sources {
+  background:var(--white); border:1px solid var(--line); padding:clamp(.85rem,2vw,1.4rem); border-radius:var(--radius); min-width:0;
+}
+.org-metrics div { border-top:4px solid var(--blue); }
+.org-metrics dt { font-weight:700; }
+.org-metrics dd { margin:0; font-size:.88rem; color:var(--muted); }
+.org-metrics dd:first-of-type { font-size:clamp(1.3rem,1.7vw,1.65rem); line-height:1.15; font-weight:750; color:var(--ink); margin-block:.65rem; }
+.org-note { max-width:85ch; margin-block:1.5rem; }
+.org li { margin-block:.7rem; }
+.org-years > div { overflow:auto; }
+.org-years table { min-width:28rem; width:100%; }
+.org-years :is(th,td) { text-align:right; font-variant-numeric:tabular-nums; }
+.org-years th:first-child { text-align:left; }
+.org-chart ol,.org-results { list-style:none; padding:0; }
+.org-chart li { border-top:1px solid var(--line); padding-top:.7rem; }
+.org-chart li div { display:flex; flex-wrap:wrap; gap:.1rem 1rem; justify-content:space-between; margin-top:.4rem; font-variant-numeric:tabular-nums; }
+.org-chart meter { width:100%; height:.85rem; }
+.org-buyer meter::-webkit-meter-optimum-value { background:var(--blue); }
+.org-grant meter::-webkit-meter-optimum-value { background:#188268; }
+.org-chart meter[data-sign="negative"]::-webkit-meter-optimum-value { background:#a43d3d; }
+.org-chart meter[data-sign="negative"]::-moz-meter-bar { background:#a43d3d; }
+.org-sources { font-size:.94rem; }
+.org-results li { padding:.64rem; border-bottom:1px solid var(--line); }
+.org input,.org button { display:block; font:inherit; color:var(--ink); background:var(--white); border:1px solid var(--line); padding:.75rem; border-radius:var(--radius); margin-top:.4rem; width:min(100%,34rem); }
+.org button { cursor:pointer; font-weight:700; }
+.org button[hidden] { display:none; }

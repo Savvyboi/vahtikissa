@@ -1,4 +1,9 @@
 export const VTV = 'https://www.vaalirahoitusvalvonta.fi';
+export const financeBase = '#/elections/funding';
+export const partyFinanceBase = '#/rahoitus';
+export const partyFinanceYears = [2026, 2025];
+export const financeTitle = lang => ({ en: 'Campaign finance', sv: 'Valfinansiering' }[lang] || 'Vaalirahoitus');
+export const financeEntry = lang => `<a class="finance-entry" href="${financeBase}">${financeTitle(lang)} →</a>`;
 export const candidateDatasets = VTV + '/fi/index/vaalirahoitus/haetietoavaalirahoitusilmoituksista/tutkitietoaineistoja.html';
 export const partyDatasets = VTV + '/en/frontpage/politicalpartyfunding/searchpoliticalpartyfundingdisclosures/Exploredatasets.html';
 export const partyReports = VTV + '/en/frontpage/politicalpartyfunding/searchpoliticalpartyfundingdisclosures/fundingandcontributions.html';
@@ -18,10 +23,7 @@ export const cleanText = value => String(value ?? '').normalize('NFC').trim().re
 export const normalized = value => cleanText(value).toLocaleLowerCase('fi');
 
 export function memberCampaign(candidates, member) {
-  const given = normalized(member.firstName);
-  const matches = candidates.filter(row => normalized(row.last) === normalized(member.lastName)
-    && (normalized(row.first) === given || normalized(row.first).split(' ').includes(given)));
-  return matches.length === 1 ? matches[0] : null;
+  return member?.id ? candidates.find(row => row.mpId === String(member.id)) || null : null;
 }
 
 export function businessId(value) {
@@ -31,17 +33,68 @@ export function businessId(value) {
   return remainder !== 1 && Number(code[8]) === (remainder === 0 ? 0 : 11 - remainder) ? code : '';
 }
 
+export const financeOrganisationId = donor => businessId(donor?.id) || businessId(donor?.lobbying?.orgId);
+export const financeOrganisationHref = id => `${financeBase}/organisations?org=${encodeURIComponent(id)}`;
+
 export function campaignRows(snapshot, today = helsinkiDate()) {
   return today < expires2023 ? (snapshot?.candidates || []) : [];
 }
 
-export function trackerRows(advance, final, today = helsinkiDate()) {
+export function campaignContributions(snapshot, today = helsinkiDate()) {
+  if (today >= expires2023) return [];
+  return snapshot?.contributions || snapshot?.donations || null;
+}
+
+function sumReported(sources, keys) {
+  const amounts = keys.map(key => sources[key]).filter(Number.isFinite);
+  return amounts.length ? amounts.reduce((sum, amount) => sum + amount, 0) : null;
+}
+
+export function campaignFundingMix(record) {
+  const sources = record?.fundingSources || {};
+  const groups = [
+    { key: 'own', amount: sumReported(sources, ['own']) },
+    { key: 'party', amount: sumReported(sources, ['party', 'partyAssociations']) },
+    { key: 'external', amount: sumReported(sources, ['individuals', 'companies', 'other']) },
+    { key: 'loans', amount: sumReported(sources, ['loans']) }
+  ];
+  const total = groups.reduce((sum, group) => sum + Math.max(0, group.amount ?? 0), 0);
+  return groups.map(group => ({ ...group, share: total ? Math.max(0, group.amount ?? 0) / total : 0 }));
+}
+
+const partyById = new Map(Object.entries(partyBusinessIds).map(([party, id]) => [id, party]));
+
+export function partyFundingRows(snapshot, { year, donorType = '', funding = '', partyId = '' }) {
+  const annual = new Map((snapshot?.receipts || []).filter(row => row.year === year).map(row => [row.id, row]));
+  const loans = new Map((snapshot?.partyLoans || []).filter(row => row.year === year).map(row => [row.id, row]));
+  const rows = [];
+  for (const id of new Set([...annual.keys(), ...loans.keys()])) {
+    const party = partyById.get(id);
+    if (!party || (partyId && partyId !== id)) continue;
+    const receipt = annual.get(id), loan = loans.get(id);
+    const detail = donorType ? receipt?.byDonorType?.[donorType] : receipt;
+    if (funding === 'contributions' && !detail) continue;
+    if (funding === 'loans' && !loan) continue;
+    if (donorType && !detail && !loan) continue;
+    rows.push({
+      party, id, year, name: receipt?.recipient || loan?.recipient || party.toUpperCase(),
+      contributions: detail?.amount ?? null, contributionCount: detail?.count ?? null,
+      loans: loan?.amount ?? null, loanCount: loan?.count ?? null,
+      donorTypes: receipt?.byDonorType || null, contributionSource: receipt?.source, loanSource: loan?.source
+    });
+  }
+  return rows;
+}
+
+export function trackerRows(advance, final, today = helsinkiDate(), advanceAsOf = '') {
   if (today < elections2027.advanceStart || today >= elections2027.expiresFrom) return [];
   const filings = new Map((final || []).map(row => [row.key, { ...row, final: row, advance: null }]));
   for (const row of advance || []) {
     const existing = filings.get(row.key);
     if (existing && normalized(existing.name) === normalized(row.name)) existing.advance = row;
-    else if (!existing && today < elections2027.limitedFrom) filings.set(row.key, { ...row, advance: row, final: null });
+    else if (!existing && (today < elections2027.limitedFrom || advanceAsOf >= elections2027.limitedFrom)) {
+      filings.set(row.key, { ...row, advance: row, final: null });
+    }
   }
   return [...filings.values()];
 }

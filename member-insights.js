@@ -1,3 +1,6 @@
+import { ideologyProfile } from './ideology-app.js';
+import { rhetoricProfile } from './rhetoric-profile.js';
+
 import { escapeHTML as e, fetchJSONWithTimeout, localized, formatDate } from './app-utils.js';
 import { exportButtons, bindExportButtons } from './data-tools.js';
 import { speechSearchLink } from './speech-research.js';
@@ -27,18 +30,57 @@ export function memberSectionNavigation(member, lang, { vocabulary = true } = {}
   return `<nav class="member-tabs" aria-label="${L('Edustajan sivun osiot','Avsnitt på ledamotens sida','Sections on this MP’s page')}">
     <button type="button" data-member-jump="member-votes">${L('Äänestykset','Omröstningar','Votes')}</button>
     <button type="button" data-member-jump="member-speeches">${L('Puheet','Anföranden','Speeches')}</button>
+    <button type="button" data-member-jump="member-analysis">${L('Analyysi','Analys på finska','Analysis in Finnish')}</button>
+    <button type="button" data-member-jump="member-interests">${L('Valiokunnat ja sidonnaisuudet','Utskott och bindningar','Committees and interests')}</button>
     <button type="button" data-member-jump="member-about">${L('Taustatiedot','Bakgrundsuppgifter','Background')}</button>
     <a href="#/influence/${encodeURIComponent(member.id)}">${L('Sidonnaisuudet ja lahjat','Bindningar och gåvor','Interests and gifts')}</a>
     <button type="button" data-member-jump="member-finance">${L('Vaalirahoitus','Valfinansiering','Campaign finance')}</button>
     ${vocabulary ? `<button type="button" data-member-jump="member-vocabulary">${L('Sanasto','Ordförråd','Vocabulary')}</button>` : ''}</nav>`;
 }
-export function bindMemberSections(root) {
+export function bindMemberSections(root, member, data) {
+  const analysis = root.querySelector('[data-member-jump="member-analysis"]');
+  if (analysis && data?.ideology && data?.rhetoric) {
+    const section = document.createElement('details');
+    section.className = 'member-analysis';
+    section.id = 'member-analysis';
+    section.lang = 'fi';
+    section.innerHTML = '<summary>Ryhmäkuri, puheet ja aloitteet</summary>'
+      + ideologyProfile(member.id, data.ideology, data) + rhetoricProfile(member.id, data.rhetoric, data);
+    root.querySelector('#member-votes').before(section);
+  } else analysis?.remove();
+  const interests = document.createElement('details');
+  interests.id = 'member-interests';
+  interests.className = 'member-analysis';
+  interests.innerHTML = '<summary></summary><div></div>';
+  interests.firstChild.textContent = root.querySelector('[data-member-jump="member-interests"]').textContent;
+  root.querySelector('#member-votes').before(interests);
+  const mount = interests.querySelector('div');
+  const current = () => interests.isConnected;
+  interests.ontoggle = async () => {
+    if (!interests.open || mount.hasChildNodes()) return;
+    mount.textContent = '…';
+    try {
+      const { mountInterestsProfile } = await import('./interests-app.js');
+      if (current()) {
+        mount.replaceChildren();
+        await mountInterestsProfile(mount, { id: member.id, lang: document.documentElement.lang, current });
+      }
+    } catch {
+      mount.innerHTML = '<p lang="fi" role="alert">Tietoja ei voitu ladata. <a href="#/valiokunnat">Avaa valiokunnat →</a></p>';
+    }
+  };
   root.querySelectorAll('[data-member-jump]').forEach(button => button.onclick = () => {
     const target = root.querySelector('#' + button.dataset.memberJump);
     if (!target) return;
-    target.focus({ preventScroll: true });
+    if (target.tagName === 'DETAILS') target.open = true;
+    (target.querySelector(':scope > summary') || target).focus({ preventScroll: true });
     target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
   });
+  if (new URLSearchParams(location.hash.split('?')[1]).get('section') === 'interests') {
+    requestAnimationFrame(() => {
+      if (current()) root.querySelector('[data-member-jump="member-interests"]').click();
+    });
+  }
 }
 export function mountMemberInsights(container, member, lang, { wordcloud = true } = {}) {
   const L = profileText(lang), date = value => e(formatDate(value,lang==='en'?'en-GB':lang==='sv'?'sv-FI':'fi-FI'));

@@ -40,6 +40,7 @@ export function createParliamentLoader(fetchJSON = fetchJSONWithTimeout) {
       const index = core.sessions.findIndex(session => session.id === route.id);
       return index < 0 ? [] : ['session-' + index + '.json'];
     }
+    if (route.page === 'analyysi' && route.id === 'ideologia') return ['ideology-rebellion.json'];
     if (route.page === 'speeches') return ['speeches.json'];
     if (route.page === 'legislation') return view === 'simple' && !route.id ? ['legislation.json', 'party-votes.json'] : ['legislation.json'];
     if (route.page === 'votes' && view === 'simple') return ['party-votes.json'];

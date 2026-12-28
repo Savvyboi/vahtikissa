@@ -1,0 +1,34 @@
+[
+  {
+    "he_id": "HE 20/2023 vp",
+    "expected_origin": true,
+    "references": ["D / Direktiivi 2022/2464"],
+    "expected_eurlex": ["32022L2464"],
+    "official_source": "https://www.finlex.fi/fi/hallituksen-esitykset/2023/20",
+    "evidence": "Ehdotetuilla laeilla pantaisiin täytäntöön yritysten kestävyysraportointia koskeva Euroopan unionin direktiivi."
+  },
+  {
+    "he_id": "HE 27/2025 vp",
+    "expected_origin": true,
+    "references": ["D / Direktiivi 2022/2555", "D / Direktiivi 2022/2557"],
+    "expected_eurlex": ["32022L2555", "32022L2557"],
+    "official_source": "https://www.finlex.fi/fi/hallituksen-esitykset/2025/27",
+    "evidence": "Esityksellä täydennettäisiin kriittisten toimijoiden häiriönsietokykyä koskevan Euroopan parlamentin ja neuvoston direktiivin sekä kyberturvallisuutta koskevan Euroopan parlamentin ja neuvoston direktiivin kansallista täytäntöönpanoa."
+  },
+  {
+    "he_id": "HE 195/2025 vp",
+    "expected_origin": true,
+    "references": ["A / Asetus 2024/573", "A / Asetus 2024/590", "A / Asetus 2024/1244"],
+    "expected_eurlex": ["32024R0573", "32024R0590", "32024R1244"],
+    "official_source": "https://www.finlex.fi/fi/hallituksen-esitykset/2025/195",
+    "evidence": "Esityksen mukaan Euroopan parlamentin ja neuvoston fluorattuja kasvihuonekaasuja, otsonikerrosta heikentäviä aineita sekä teollisuuslaitosten ympäristötietojen ilmoittamista ja teollisuuspäästöportaalin perustamista koskevia asetuksia täydennettäisiin antamalla niitä koskevat kansalliset rangaistussäännökset."
+  },
+  {
+    "he_id": "HE 52/2025 vp",
+    "expected_origin": false,
+    "references": ["A / Asetus 2023/2131", "D / Direktiivi 2023/2131"],
+    "expected_eurlex": ["32023R2131", "32023L2123"],
+    "official_source": "https://www.finlex.fi/fi/hallituksen-esitykset/2025/52",
+    "evidence": "Direktiivin täytäntöönpano ei edellytä lainsäädäntömuutoksia."
+  }
+]

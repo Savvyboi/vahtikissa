@@ -4,6 +4,8 @@ A static, privacy-friendly Finnish civic dashboard. It combines Parliament data 
 
 The visual and information hierarchy is inspired by the public-facing `mijnkamer.be` service, but this repository contains an original implementation and visual system. The separate GitHub repository currently found at `GustaveCurtil/mijn_kamer` has no declared license, so none of its code or assets are included here. The live `mijnkamer.be` service appears to be a different implementation than that repository; this project only borrows its general civic-information structure.
 
+See the [implementation review](docs/implementation-audit.md) for all 13 disclosure, legislation and parliamentary analytics features, verification steps and coverage limits.
+
 ## What is included
 
 - Overview with current dataset totals and latest votes

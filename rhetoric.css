@@ -1,0 +1,231 @@
+.rhetoric-profile {
+  margin-block: 1.5rem;
+  --rhetoric-bar-kk: var(--blue);
+  --rhetoric-bar-taa: var(--blank);
+  min-width: 0;
+  color: var(--ink);
+}
+
+.rhetoric-overview p,
+.rhetoric-note {
+  margin: .55rem 0 0;
+  color: var(--muted);
+}
+
+.rhetoric-section {
+  margin: 1.5rem 0;
+}
+
+.rhetoric-topics,
+.rhetoric-topic-votes ul {
+  padding: 0;
+  margin: .85rem 0;
+  list-style: none;
+}
+
+.rhetoric-topic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+
+.rhetoric-topic + .rhetoric-topic {
+  border-top: 0;
+}
+
+.rhetoric-topic h4 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.rhetoric-topic p,
+.rhetoric-topic-votes h5 {
+  margin: 0 0 .45rem;
+}
+
+.rhetoric-topic-votes h5 {
+  font-size: .95rem;
+}
+
+.rhetoric-topic h4 + p {
+  margin-top: .45rem;
+}
+
+.rhetoric-share {
+  max-width: 17rem;
+  height: .45rem;
+  background: var(--line);
+}
+
+.rhetoric-share span {
+  display: block;
+  width: var(--rhetoric-value);
+  height: 100%;
+  background: var(--rhetoric-bar-kk);
+}
+
+.rhetoric-topic-votes ul {
+  display: grid;
+  gap: .55rem;
+  margin-bottom: 0;
+}
+
+.rhetoric-topic-votes li + li {
+  border-top: 1px solid var(--line);
+  padding-top: .55rem;
+}
+
+.rhetoric-vote-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .55rem;
+  font-size: .8rem;
+}
+
+.rhetoric-vote-meta time,
+.rhetoric-topic-votes small {
+  color: var(--muted);
+}
+
+.rhetoric-topic-votes a,
+.rhetoric-topic-votes small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.rhetoric-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  padding: .8rem 1rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+.rhetoric-metrics dt {
+  color: var(--muted);
+  font-size: .86rem;
+}
+
+.rhetoric-metrics dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.rhetoric-chart {
+  margin: .85rem 0;
+}
+
+.rhetoric-chart-plot {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .6rem;
+  height: 7rem;
+  margin: .75rem 0 1.6rem;
+}
+
+.rhetoric-chart-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: .75rem;
+  text-align: right;
+}
+
+.rhetoric-months {
+  display: flex;
+  align-items: stretch;
+  gap: min(.3vw, 3px);
+  border-block: 1px solid var(--line);
+}
+
+.rhetoric-month {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  min-width: 0;
+}
+
+.rhetoric-month > span:not(.rhetoric-year) {
+  width: 50%;
+  height: var(--rhetoric-value);
+}
+
+.rhetoric-kk {
+  background: var(--rhetoric-bar-kk);
+}
+
+.rhetoric-taa {
+  background: var(--rhetoric-bar-taa);
+}
+
+.rhetoric-pre-election {
+  border-top: 2px dashed var(--ink);
+}
+
+.rhetoric-year {
+  position: absolute;
+  inset: calc(100% + .15rem) auto auto 0;
+  color: var(--muted);
+  font-size: .72rem;
+}
+
+.rhetoric-month:last-child .rhetoric-year {
+  inset-inline: auto 0;
+}
+
+.rhetoric-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem 1rem;
+  margin: 0 0 .45rem;
+  padding: 0;
+  list-style: none;
+}
+
+.rhetoric-chart-legend span {
+  display: inline-block;
+  width: .75rem;
+  height: .75rem;
+}
+
+.rhetoric-month-table table {
+  min-width: 0;
+  background: var(--white);
+}
+
+.rhetoric-month-table caption {
+  padding: .45rem 0;
+  text-align: left;
+}
+
+.rhetoric-month-table th,
+.rhetoric-month-table td {
+  padding: .3rem .6rem;
+  border-color: var(--line);
+  background: var(--white);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.rhetoric-comparison,
+.rhetoric-method {
+  padding: .55rem .75rem;
+  border: 1px solid var(--line);
+}
+
+.rhetoric-profile summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+@media (max-width: 680px) {
+  .rhetoric-topic {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

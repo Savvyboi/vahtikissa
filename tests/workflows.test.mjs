@@ -60,3 +60,17 @@ test('AI batches hand off after persisted results even when publication or gener
  assert.ok(ai.indexOf('name: Continue backfill')>ai.indexOf('name: Commit completed insights'));
  assert.ok(ai.indexOf('name: Continue backfill')<ai.indexOf('name: Report generation failure'));
 });
+
+test('disclosure snapshots advance only after a successful Pages deployment', async () => {
+  const pages = await readFile(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
+  const stages = ['actions/cache/restore@', 'node scripts/public-site.mjs', 'node scripts/check-disclosures.mjs',
+    'actions/deploy-pages@', 'actions/cache/save@'];
+  let prior = -1;
+  for (const stage of stages) {
+    const position = pages.indexOf(stage);
+    assert.ok(position > prior, stage);
+    prior = position;
+  }
+  assert.equal(pages.match(/path: etl\/cache\/watchdog\/state\.json/gu)?.length, 2);
+  assert.match(pages, /PUBLISHED_WATCHDOG_URL: https:\/\/vahtikissa\.fi\/data\/diffs\/changelog_latest\.json/u);
+});

@@ -42,6 +42,18 @@ test('route and detail metadata explain the content being viewed', () => {
   }
 });
 
+test('new analysis, relationship, follow, preparation and committee routes have localized metadata', () => {
+  const routes = ['relationships', 'following', 'analyysi', 'rahoitus', 'valmistelussa', 'organisaatio', 'muutosloki', 'valiokunnat'];
+  for (const language of ['fi', 'sv', 'en']) {
+    for (const page of routes) {
+      const metadata = siteMetadata(language, { page });
+      assert.match(metadata.title, /\S+ \| /, `${language}/${page} has a dedicated title`);
+      assert.ok(metadata.description.length > 45, `${language}/${page} has a useful description`);
+      assert.doesNotMatch(metadata.title + metadata.description, /undefined|null/);
+    }
+  }
+});
+
 test('initial HTML has a substantive homepage, synchronized social tags and structured data', async () => {
   const html = await source('index.html');
   assert.match(html, /<title>Vahtikissa – eduskunnan äänestykset ja kansanedustajat<\/title>/);

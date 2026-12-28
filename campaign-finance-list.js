@@ -8,7 +8,7 @@ export const choiceList = values => [...new Set(values.filter(Boolean))].sort((a
 
 export function mountFinanceList(host, ui, {
   id, title, view, columns, filters, rows, card, resultLabel, defaultSort = columns[0].key,
-  note = '', emptyText = ui.noRows, onFilter
+  note = '', emptyText = ui.noRows, onFilter, sortForFilter
 }) {
   const { L, number } = ui;
   const initialLayout = view === 'simple' ? 'cards' : 'list';
@@ -61,7 +61,7 @@ export function mountFinanceList(host, ui, {
   function draw() {
     const values = Object.fromEntries(fields.map(field => [field.id, field.value]));
     const shown = rows(values);
-    onFilter?.(shown);
+    onFilter?.(shown, values);
     status.textContent = `${number(shown.length)} ${resultLabel}`;
     empty.hidden = shown.length > 0;
     const key = order.value;
@@ -90,9 +90,17 @@ export function mountFinanceList(host, ui, {
   }
 
   const redraw = () => { limit = pageSize; draw(); };
-  for (const field of [...fields, direction]) {
-    field.addEventListener(field.type === 'search' ? 'input' : 'change', redraw);
+  for (const field of fields) {
+    field.addEventListener(field.type === 'search' ? 'input' : 'change', () => {
+      const key = sortForFilter?.(field.id, field.value);
+      if (key) {
+        order.value = key;
+        direction.value = defaultDirection(key);
+      }
+      redraw();
+    });
   }
+  direction.addEventListener('change', redraw);
   order.onchange = () => {
     direction.value = defaultDirection(order.value);
     redraw();

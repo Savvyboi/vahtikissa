@@ -43,3 +43,13 @@ data/ai-request-budget.json.tmp
 /data/search-votes.json
 /vaa/preview/records.json
 /vaalikone/
+
+etl/cache/
+data/lawmaking/*.tmp
+data/finance/mp-interests.json
+data/finance/*.tmp
+data/finance/org/
+data/finance/org_loop_index.json
+data/diffs/
+data/rhetoric-signatories.json.*.tmp
+dist/

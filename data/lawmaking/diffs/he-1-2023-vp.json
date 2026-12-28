@@ -1,0 +1,46 @@
+{
+  "matter": "HE 1/2023 vp",
+  "title": "Hallituksen esitys eduskunnalle luonnonsuojelulain 67 §:n 1 momentin ja 137 §:n 1 momentin muuttamisesta",
+  "sections": [
+    {
+      "statute_id": "9/2023",
+      "statute_name": "Luonnonsuojelulaki",
+      "section_label": "67 §",
+      "change_type": "AMENDED",
+      "amendment_id": "840/2023",
+      "baseline": "9/2023",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2023/9/fin%40",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2023/840/fin%40",
+      "hunks": [
+        {
+          "type": "delete",
+          "text": "Tässä luvussa tarkoitettujen uhanalaisten"
+        },
+        {
+          "type": "insert",
+          "text": "Uhanalaisten"
+        },
+        {
+          "type": "equal",
+          "text": " luontotyyppien, lukuun ottamatta metsälain 10 §:ssä mainittuja erityisen tärkeitä elinympäristöjä, kunnostukseen ja hoitoon voidaan myöntää tukea ja avustusta 4 luvussa säädetyn mukaisesti."
+        }
+      ]
+    },
+    {
+      "statute_id": "9/2023",
+      "statute_name": "Luonnonsuojelulaki",
+      "section_label": "137 §",
+      "change_type": "ADDED",
+      "amendment_id": "840/2023",
+      "baseline": "9/2023",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2023/9/fin%40",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2023/840/fin%40",
+      "hunks": [
+        {
+          "type": "insert",
+          "text": "21) valtioneuvoston asetus Ruunaan luonnonsuojelualueesta (124/2003);\n22) valtioneuvoston asetus Keski-Pohjanmaan maakunnan luonnonsuojelualueista (245/2022);\n23) ympäristöministeriön asetus Keski-Pohjanmaan maakunnan luonnonsuojelualueista (246/2022)."
+        }
+      ]
+    }
+  ]
+}

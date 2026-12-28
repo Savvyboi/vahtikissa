@@ -1,0 +1,27 @@
+.law-diff[hidden] { display: none; }
+.law-diff { margin-block: 1.25rem; min-width: 0; }
+.law-diff .ld-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1rem; }
+.law-diff .ld-controls label { display: grid; gap: .35rem; flex: 1 1 18rem; min-width: 0; font-weight: 600; }
+.law-diff select { max-width: 100%; min-width: 0; padding: .55rem; font: inherit; }
+.law-diff .ld-modes { display: flex; flex-wrap: wrap; gap: .35rem; }
+.law-diff button { padding: .5rem .75rem; cursor: pointer; font: inherit; border: 1px solid currentColor; border-radius: .35rem; background: transparent; color: inherit; }
+.law-diff button[aria-pressed="true"] { background: #244b80; color: white; border-color: #244b80; }
+.law-diff :is(button,select,a):focus-visible { outline: 3px solid #3976c4; outline-offset: 3px; }
+.law-diff .ld-meta, .law-diff .ld-legend, .law-diff .ld-sources, .law-diff .ld-baseline { font-size: .9rem; }
+.law-diff .ld-legend { display: flex; flex-wrap: wrap; gap: .75rem; }
+.law-diff .ld-text { padding: .85rem; border: 1px solid #8390a0; border-radius: .4rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+.law-diff .ld-line { display: grid; grid-template-columns: 2rem minmax(0,1fr); gap: .5rem; }
+.law-diff .ld-line-number { text-align: right; opacity: .7; font-variant-numeric: tabular-nums; user-select: none; }
+.law-diff .ld-delete, .law-diff .ld-legend span:first-child { background: #fce0e0; color: #762323; }
+.law-diff .ld-insert, .law-diff .ld-legend span:last-child { background: #d7f4df; color: #174e2d; }
+.law-diff del { text-decoration: line-through; }
+.law-diff ins { text-decoration: underline; }
+.law-diff .ld-sign { display: inline-block; font-weight: 700; padding-inline: .12em; text-decoration: none; }
+.law-diff .ld-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+.law-diff .ld-columns section { min-width: 0; }
+.law-diff .ld-columns h4 { margin: .25rem 0; }
+.law-diff .ld-empty { opacity: .8; font-style: italic; }
+.law-diff .ld-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 640px) {
+  .law-diff .ld-columns { grid-template-columns: minmax(0,1fr); }
+}

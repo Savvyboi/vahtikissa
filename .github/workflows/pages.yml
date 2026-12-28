@@ -45,15 +45,33 @@ jobs:
       - name: Refresh campaign finance data with published snapshots as fallback
         env:
           PUBLISHED_FINANCE_URL: https://vahtikissa.fi/data/campaign-finance.json
-        run: npm run sync:finance
+        run: npm run sync:finance || npm run sync:finance -- --retention-only
       - name: Refresh political ad notices
         run: npm run sync:political-ads -- --publish
+      - name: Restore disclosure comparison checkpoint
+        uses: actions/cache/restore@v4
+        with:
+          path: etl/cache/watchdog/state.json
+          key: watchdog-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: watchdog-v1-
+      - run: node scripts/public-site.mjs
+        env:
+          PUBLISHED_WATCHDOG_URL: https://vahtikissa.fi/data/diffs/changelog_latest.json
+      - run: npx playwright install --with-deps chromium
+      - name: Check the staged site before publication
+        env:
+          STATIC_SITE_DIR: dist
+        run: |
+          node scripts/check-performance.mjs
+          node scripts/check-disclosures.mjs
+          node scripts/check-lawmaking.mjs
+          node scripts/check-parliament-analytics.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         id: upload
         with:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
-          path: .
+          path: dist
       - name: Wait for the uploaded Pages artifact
         env:
           GH_TOKEN: ${{ github.token }}
@@ -85,6 +103,11 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
+      - name: Save published disclosure comparison checkpoint
+        uses: actions/cache/save@v4
+        with:
+          path: etl/cache/watchdog/state.json
+          key: watchdog-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Verify published code and data
         env:
           SITE_URL: https://vahtikissa.fi/

@@ -1,13 +1,46 @@
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { policyTopicKeys } from '../app-utils.js';
 import { helsinkiDay } from '../helsinki-day.js';
 import { buildMEPData } from './build-meps.mjs';
+import { buildAttendance } from '../etl/pipelines/attendance.mjs';
+import { buildIdeology } from '../etl/pipelines/ideology.mjs';
+import { buildRhetoric } from '../etl/pipelines/rhetoric.mjs';
 
 const source = new URL('../data/parliament.json', import.meta.url);
 const committees = new URL('../data/committee-index.json', import.meta.url);
 const calendarSource = new URL('../data/home-calendar.json', import.meta.url);
 const output = new URL('../data/parliament/', import.meta.url);
+const profiles = new URL('../data/member-profiles.json', import.meta.url);
+const euSource = new URL('../data/lawmaking/eu_matters.json', import.meta.url);
+const dataPath = name => new URL('../data/' + name, import.meta.url);
+const readJSON = async path => JSON.parse(await readFile(path, 'utf8'));
+
+export function attachAnalytics(chunks, attendance, ideology, rhetoric) {
+  const core = chunks.get('core.json');
+  const snapshot = core.metadata.generatedAt;
+  const byMember = dataset => new Map(dataset.members.map(row => [row.mp_id, row]));
+  const roles = byMember(attendance), positions = byMember(ideology), topics = byMember(rhetoric);
+  const flagged = new Map(attendance.votes.map(row => [row.vote_id, row]));
+  for (const name of ['core.json', 'overview.json']) {
+    const page = chunks.get(name);
+    page.votes = page.votes.map(vote => flagged.has(vote.id) ? { ...vote, anomaly: flagged.get(vote.id) } : vote);
+  }
+  core.members = core.members.map((member, index) => {
+    const id = String(member.id);
+    const detail = chunks.get(`member-${index}.json`);
+    if (!positions.has(id) || !topics.has(id) || !roles.has(id)) throw new Error('Missing MP analytics for ' + id);
+    detail.ideology = { members: [positions.get(id)] };
+    detail.rhetoric = {
+      members: [topics.get(id)], coverage: rhetoric.coverage, initiatives: rhetoric.initiatives,
+      parties: rhetoric.parties.filter(group => group.party === member.party)
+    };
+    return { ...member, attendance: roles.get(id) };
+  });
+  chunks.set('ideology-rebellion.json', { snapshot, ideology });
+  chunks.set('rhetoric-scorecard.json', { snapshot, rhetoric });
+  chunks.set('vote-anomalies.json', { snapshot, ...attendance });
+}
 
 function overviewVotes(votes) {
   const byDate = new Intl.Collator('fi', { numeric: true, sensitivity: 'base' });
@@ -91,28 +124,47 @@ export function parliamentChunks(data, committeeIndex = {}, calendar) {
 
 export async function buildParliamentData({ force = false } = {}) {
   await buildMEPData();
+  const inputs = [source, committees, calendarSource, profiles, euSource];
   if (!force) {
+    const dependencies = [...inputs, new URL(import.meta.url), dataPath('rhetoric-signatories.json'),
+      ...['app-utils.js', 'helsinki-day.js', 'etl/pipelines/attendance.mjs', 'etl/pipelines/ideology.mjs',
+          'etl/pipelines/rhetoric.mjs'].map(file => new URL('../' + file, import.meta.url))];
     try {
-      const [core, overview, raw, committee, builder, topics, dates, calendar] = await Promise.all([
-        stat(new URL('core.json', output)), stat(new URL('overview.json', output)), stat(source), stat(committees),
-        stat(new URL(import.meta.url)), stat(new URL('../app-utils.js', import.meta.url)),
-        stat(new URL('../helsinki-day.js', import.meta.url)), stat(calendarSource)
-      ]);
-      if (Math.min(core.mtimeMs, overview.mtimeMs) >= Math.max(raw.mtimeMs, committee.mtimeMs, builder.mtimeMs, topics.mtimeMs, dates.mtimeMs, calendar.mtimeMs)) return;
+      const [core, overview, ...sources] = await Promise.all([
+        new URL('core.json', output), new URL('overview.json', output), ...dependencies
+      ].map(file => stat(file)));
+      if (Math.min(core.mtimeMs, overview.mtimeMs) >= Math.max(...sources.map(info => info.mtimeMs))) return;
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  const [data, index, calendar] = await Promise.all(
-    [source, committees, calendarSource].map(file => readFile(file, 'utf8').then(JSON.parse))
-  );
+  const [data, index, calendar, profileData, euData] = await Promise.all(inputs.map(readJSON));
   const chunks = parliamentChunks(data, index, calendar);
+  const { tags = [], links = {} } = euData;
+  const euByMatter = new Map(tags.map(row => [row.he_id, row]));
+  for (const matter of chunks.get('legislation.json').legislation) {
+    const tag = euByMatter.get(matter.id);
+    if (!tag) continue;
+    matter.euBackground = true;
+    matter.eu_origin = tag.eu_origin;
+    matter.eu_references = tag.eu_references;
+    if (tag.eu_references?.length === 1 && !tag.reference_note) matter.euUrl = links[tag.eu_references[0]];
+  }
+  const attendance = buildAttendance(data, profileData);
+  const ideology = buildIdeology(data);
+  const rhetoric = await buildRhetoric(data);
+  attachAnalytics(chunks, attendance, ideology, rhetoric);
   await mkdir(output, { recursive: true });
   const entries = [...chunks].filter(([name]) => name !== 'core.json' && name !== 'overview.json');
+  const write = async (name, payload) => {
+    const target = new URL(name, output), temporary = new URL(name + '.tmp', output);
+    await writeFile(temporary, JSON.stringify(payload));
+    await rename(temporary, target);
+  };
   for (let start = 0; start < entries.length; start += 32) {
-    await Promise.all(entries.slice(start, start + 32).map(([name, payload]) => writeFile(new URL(name, output), JSON.stringify(payload))));
+    await Promise.all(entries.slice(start, start + 32).map(([name, payload]) => write(name, payload)));
   }
   // Write the entry points last so an interrupted build is regenerated next time.
-  await writeFile(new URL('overview.json', output), JSON.stringify(chunks.get('overview.json')));
-  await writeFile(new URL('core.json', output), JSON.stringify(chunks.get('core.json')));
+  await write('overview.json', chunks.get('overview.json'));
+  await write('core.json', chunks.get('core.json'));
   console.log(`Prepared ${chunks.size} Parliament payloads; core ${(Buffer.byteLength(JSON.stringify(chunks.get('core.json'))) / 1e6).toFixed(2)} MB.`);
 }
 

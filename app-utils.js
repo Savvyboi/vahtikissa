@@ -7,6 +7,24 @@ export function filterItems(items, query, fields = null) {
   });
 }
 
+const helsinkiDate = new Intl.DateTimeFormat('sv-SE', {
+  year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Helsinki'
+});
+
+export function euBadge(item) {
+  if (!item.euBackground) return '';
+  return item.euUrl?.startsWith('https://eur-lex.europa.eu/')
+    ? `<a class="pill" lang="fi" href="${escapeHTML(item.euUrl)}">EU-tausta · EUR-Lex ↗</a>`
+    : '<span class="pill" lang="fi">EU-tausta</span>';
+}
+
+export function helsinkiDay(value) {
+  if (!value) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(value)) return value;
+  const date = new Date(value);
+  return Number.isFinite(date.valueOf()) ? helsinkiDate.format(date) : '';
+}
+
 export function percent(part, total) {
   return total ? Math.round((Number(part) / Number(total)) * 100) : 0;
 }

@@ -14,6 +14,14 @@ const copy = {
       sessions: ['Eduskunnan täysistunnot', 'Selaa eduskunnan täysistuntoja ja tutki niiden äänestyksiä, puheenvuoroja ja käsiteltyjä asioita huhtikuusta 2023 alkaen.'],
       votes: ['Eduskunnan äänestykset', 'Miten kansanedustajat äänestivät? Tutki eduskunnan äänestystuloksia, äänestysvaihtoehtoja ja puolueiden kantoja huhtikuusta 2023 alkaen.'],
       meps: ['Suomen mepit', 'Seuraa Suomen meppien äänestyksiä ja puheita sekä Euroopan parlamentin lainsäädäntöä.'],
+      relationships: ['Kansanedustajien verkostot ja aiheet', 'Tutki julkisia tietoja kansanedustajien ammatillisista verkostoista ja eduskunnassa käsitellyistä aiheista.'],
+      following: ['Seuraa kansanedustajia ja asioita', 'Tallenna kansanedustajia ja valtiopäiväasioita paikalliseen seurantaan ja palaa niiden uusimpaan toimintaan.'],
+      analyysi: ['Eduskunnan äänestyskartta ja ryhmäkuri', 'Tutki, miten edustajien kirjatut äänet ryhmittyvät ja vertaa äänestystapoja eduskuntaryhmien sisällä.'],
+      rahoitus: ['Vaalirahoitus Suomessa', 'Tutki ilmoitettuja vaalirahoitustietoja ja niiden virallisia lähteitä.'],
+      valmistelussa: ['Valmistelussa olevat lakihankkeet', 'Seuraa julkisia tietoja valmistelussa olevista lakihankkeista ja niiden kirjatuista vaiheista.'],
+      organisaatio: ['Suomen hallinnon ja eduskunnan organisaatiot', 'Tutki julkiseen lainvalmisteluun ja eduskuntatyöhön liittyviä organisaatioita.'],
+      muutosloki: ['Eduskunnan tietojen muutokset', 'Tarkastele seurattuja muutoksia eduskunnan tietoihin ja niiden lähteitä.'],
+      valiokunnat: ['Eduskunnan valiokunnat ja asiantuntijat', 'Tutki valiokuntien työtä, asiantuntijakuulemisia ja julkaistuja lausuntoja.'],
       members: ['Kansanedustajat ja heidän toimintansa', 'Hae kansanedustajia nimellä tai puolueella. Tutki edustajien äänestyksiä, puheenvuoroja, taustatietoja ja ilmoitettuja sidonnaisuuksia.'],
       parties: ['Eduskuntapuolueet', 'Vertaa eduskuntapuolueiden kansanedustajia, äänestyksiä, osallistumista ja puheenvuoroja eduskunnan avoimen datan avulla.'],
       programmes: ['Puolueohjelmat ja vaalilupaukset', 'Tutki eduskuntapuolueiden vuoden 2023 vaaliohjelmia aiheittain. Lue ohjelmien lähteet ja vertaa puolueiden tavoitteita.'],
@@ -40,6 +48,14 @@ const copy = {
       sessions: ['Riksdagens plenum', 'Bläddra bland riksdagens plenum och utforska omröstningar, anföranden och behandlade ärenden från april 2023.'],
       votes: ['Riksdagens omröstningar', 'Hur röstade riksdagsledamöterna? Utforska omröstningsresultat, röstningsalternativ och partiernas ställningstaganden från april 2023.'],
       meps: ['Finlands EU-ledamöter', 'Följ hur Finlands ledamöter röstar och talar och läs Europaparlamentets lagstiftning.'],
+      relationships: ['Riksdagsledamöternas nätverk och ämnen', 'Utforska offentliga uppgifter om ledamöternas professionella nätverk och ämnen i riksdagen.'],
+      following: ['Följ riksdagsledamöter och ärenden', 'Spara ledamöter och riksdagsärenden i en lokal bevakningslista och återvänd till deras senaste aktivitet.'],
+      analyysi: ['Riksdagens röstningskarta och partidisciplin', 'Utforska hur ledamöternas registrerade röster grupperar sig och jämför röstningsmönster inom riksdagsgrupperna.'],
+      rahoitus: ['Valfinansiering i Finland', 'Utforska redovisade uppgifter om valfinansiering och deras officiella källor.'],
+      valmistelussa: ['Lagförslag under beredning i Finland', 'Följ offentlig information om lagförslag under beredning och deras dokumenterade skeden.'],
+      organisaatio: ['Finlands statsförvaltning och organisationer', 'Utforska organisationer med koppling till offentlig lagberedning och riksdagsarbete.'],
+      muutosloki: ['Ändringar i riksdagens uppgifter', 'Granska följda ändringar i riksdagens uppgifter och deras källor.'],
+      valiokunnat: ['Riksdagens utskott och sakkunniga', 'Utforska utskottsarbete, sakkunnighöranden och publicerade utlåtanden.'],
       members: ['Riksdagsledamöter och deras arbete', 'Sök riksdagsledamöter efter namn eller parti. Utforska deras omröstningar, anföranden, bakgrund och redovisade bindningar.'],
       parties: ['Riksdagspartierna', 'Jämför riksdagspartiernas ledamöter, omröstningar, deltagande och anföranden med hjälp av riksdagens öppna data.'],
       programmes: ['Partiprogram och vallöften', 'Utforska riksdagspartiernas valprogram från 2023 efter ämne. Läs originalkällorna och jämför partiernas mål.'],
@@ -66,6 +82,14 @@ const copy = {
       sessions: ['Finnish Parliament plenary sessions', 'Browse Finnish Parliament plenary sessions and explore their votes, speeches and agenda items from April 2023 onward.'],
       votes: ['Finnish Parliament votes', 'How did Finnish MPs vote? Explore parliamentary voting results, the voting alternatives and party positions from April 2023 onward.'],
       meps: ['Finnish MEPs', 'Explore Finnish MEPs’ votes and speeches and read European Parliament legislative resolutions.'],
+      relationships: ['Finnish MPs’ networks and topic attention', 'Explore public records of MPs’ professional networks and the topics they discuss in Parliament.'],
+      following: ['Follow Finnish MPs and parliamentary matters', 'Save MPs and parliamentary matters to a local watchlist and return to their latest activity.'],
+      analyysi: ['Finnish Parliament voting map and party discipline', 'Explore how MPs’ recorded votes cluster and compare voting patterns within parliamentary groups.'],
+      rahoitus: ['Finnish election campaign finance', 'Explore declared campaign finance records and their official sources.'],
+      valmistelussa: ['Bills being prepared in Finland', 'Follow public information about bills in preparation and their documented stages.'],
+      organisaatio: ['Finnish government and parliamentary organizations', 'Explore organizations connected to public legislative preparation and parliamentary work.'],
+      muutosloki: ['Changes to Finnish parliamentary records', 'Review tracked changes to parliamentary records and their sources.'],
+      valiokunnat: ['Finnish parliamentary committees and experts', 'Explore committee work, expert hearings and published statements.'],
       members: ['Finnish MPs and their parliamentary work', 'Find Finnish MPs by name or party. Explore their voting records, speeches, official backgrounds and declared interests.'],
       parties: ['Finnish parliamentary parties', 'Compare Finnish parliamentary parties, their MPs, voting participation and speeches using Parliament’s open data.'],
       programmes: ['Finnish party programmes and election pledges', 'Explore parliamentary parties’ 2023 election programmes by topic. Read the original sources and compare their goals.'],
@@ -97,7 +121,7 @@ export function siteMetadata(lang = 'fi', route = { page: 'overview' }, heading 
   const electionPage = election2027Page(route);
   const pageKey = electionPage || route.page;
   const page = Object.hasOwn(text.pages, pageKey) ? text.pages[pageKey] : null;
-  const detail = !electionPage && (route.id || route.page === 'tools') && shorten(heading, 100);
+  const detail = !electionPage && (route.id || ['tools', 'rahoitus', 'valiokunnat', 'valmistelussa', 'organisaatio', 'muutosloki', 'perustuslaki', 'eu-asiat', 'kansalaisaloitteet'].includes(route.page)) && shorten(heading, 100);
   return {
     title: detail ? `${detail} | ${text.name}` : page ? `${page[0]} | ${text.name}` : text.title,
     description: detail ? shorten(`${detail}. ${page?.[1] || text.description}`, 180) : page?.[1] || text.description,

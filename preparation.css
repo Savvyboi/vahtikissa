@@ -1,0 +1,32 @@
+.preparation { min-width:0; overflow-wrap:anywhere; }
+.prep-tabs,.prep-links,.prep-meta { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:center; }
+.prep-tabs { margin-block:1.5rem; }
+.prep-tabs button,.prep-more,.prep-filters :is(input,select) {
+  font:inherit; min-height:44px; padding:.6rem .8rem; border:1px solid var(--line);
+  border-radius:var(--radius); background:var(--white); color:var(--ink);
+}
+.prep-tabs button,.prep-more { cursor:pointer; font-weight:700; }
+.prep-tabs button[aria-pressed="true"] { background:var(--light-blue); border-color:var(--blue); }
+.prep-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr)); gap:1rem; }
+.prep-filters label { display:grid; gap:.35rem; font-size:.9rem; font-weight:700; }
+.prep-filters [hidden],.prep-more[hidden] { display:none; }
+.prep-filters :is(input,select) { width:100%; min-width:0; }
+.prep-card { background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:1.15rem; margin-block:.85rem; }
+.prep-card h2 { font-size:1.2rem; line-height:1.35; margin:.6rem 0; }
+.prep-card p { margin-block:.5rem; }
+.prep-meta,.prep-ministry,.prep-note { color:var(--muted); font-size:.9rem; }
+.prep-status { background:var(--light-blue); color:var(--ink); font-weight:700; padding:.25rem .55rem; border-radius:.35rem; }
+.prep-open { background:#ddf3e7; color:#185337; }
+.prep-card summary { cursor:pointer; font-weight:600; padding-block:.45rem; }
+.prep-description { white-space:pre-line; max-width:85ch; }
+.prep-deadline { display:flex; flex-wrap:wrap; gap:.4rem .8rem; margin-block:.9rem; padding:.75rem; background:var(--light-blue); border-inline-start:3px solid var(--blue); }
+.prep-deadline a { flex-basis:100%; }
+.prep-links { margin-top:.8rem; }
+.preparation a { text-underline-offset:.18em; }
+.prep-more { width:100%; }
+.prep-note { max-width:85ch; margin-block:1.5rem; }
+@media(max-width:540px) {
+  .prep-tabs button { width:100%; text-align:left; }
+  .prep-card { padding:.85rem; }
+  .prep-card h2 { font-size:1.08rem; }
+}

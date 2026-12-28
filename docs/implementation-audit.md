@@ -1,0 +1,23 @@
+# Implementation review of features 1–3
+
+Local review on 27 December 2026. Counts refer to the checked snapshots. The Parliament, lobbying, ministry and finance feeds cover different dates. Each source's own date takes precedence.
+
+| Feature | What was verified | Limits and interpretation |
+| --- | --- | --- |
+| 1.1 [Campaign and party funding](disclosures.md) | All 200 candidates elected in 2023 have a VTV record. Donor badges open organisation profiles. Party funding filters distinguish support and loans. | **194 of 200 sitting MPs (97%)** match, below the 98% target. The six remaining names are absent from the export. See the documented list before adding any override. |
+| 1.2 [Organisation profiles](organizations.md) | 1,543 profiles. Lobbying identifiers resolve to local pages. Annual invoice and grant totals reconcile in cents. Agency bars use one scale. | Direct and transferred campaign amounts are separate. Invoice credits retain their sign. The agency chart shows the largest ten amounts from each source. |
+| 1.3 [Interests and committee seats](disclosures.md) | 219 MP profiles and 17 current committee rosters. Tests cover active seats, past roles, holdings, ambiguous names, checksum validation and source links. | Sector labels indicate a potential domain overlap. Free text and unknown industries limit coverage. |
+| 1.4 [Watchdog](disclosures.md#change-log) | A repeated snapshot appends zero events. Tests cover edits, deletions, additions, late filings, cache recovery and retention. | Party comparisons use annual aggregates. Deadline checks cover original 2023 campaign receipts only. CI saves the checkpoint after deployment. |
+| 2.1 [PeVL](lawmaking.md) | 202 opinions associated with government bills. All 30 reviewed labels agree. Tests include conditional conclusions, incidental citations and dissent. | The fixture set was also used for development. An absent opinion is shown explicitly. |
+| 2.2 [Experts](lawmaking.md) | 29,675 unique statement PDF links, 3,367 register matches. Committee and bill counts and shares reconcile against annual records. | Six source rows were excluded due to missing attachments or committee codes. The denominator counts statements, including individuals. |
+| 2.3 [Preparation](pre-parliament.md) | Live refresh returned 696 projects and 27 projects with open requests. Tests include concurrent requests and Helsinki date boundaries. | Only requests linked by project or case number appear. A submitted bill can still have an open consultation. |
+| 2.4 [Law comparisons](law-diffs.md) | Unified and side-by-side views cover 19 selected provisions across four bills. [Historical source notes](lawmaking-feature-audit.md) document five Finlex pairs. | Comparisons use enacted amendments and curated historical versions. Coverage is selective. |
+| 2.5 [EU matters](lawmaking-feature-audit.md) | 641 U/E matters and 237 tagged bills. 123 bills contain implementation language. All 69 reviewed directive cases are detected and four incidental examples are excluded. | The reviewed cases cannot establish 90% recall across every bill. References extracted from background text are labelled separately. |
+| 3.1 [Voting map and party discipline](parliament-analytics.md) | Repeatable PCA, ballot-date parties, majority ties and party switching are tested. Search and coalition filters work in both reading modes. | The government configuration is tied to the current parliamentary term. |
+| 3.2 [Citizens’ initiatives](lawmaking.md) | All 24 KAA matters have distinct origins and documented threshold dates. A party matrix compares the three direct final roll calls and accounts for reversed yes/no wording. | Two dates rely on contemporaneous reports linked in the tracker. A lapse alone does not establish its cause. |
+| 3.3 [Speech and voting topics](parliament-analytics.md) | 14 topics with inflection tests. Profiles link relevant ballots, monthly first-signatory counts and group comparisons. | Topic co-occurrence cannot identify a speaker's position. |
+| 3.4 [Attendance and vote timing](parliament-analytics.md) | Tests cover midnight, summer time, winter time, recorded interruptions, mandate dates and role filters in member and party tables. | Eligibility depends on the available parliamentary terms. Role labels do not establish reasons for absence. |
+
+## Reproduce the checks
+
+Run `npm run check` followed by `npm run build:site`. Set `STATIC_SITE_DIR=dist` for the staged browser checks. Run `npm run test:disclosures`, `npm run test:lawmaking`, `npm run test:analytics`, `npm run test:performance` and `node scripts/check-browser.mjs`. For source refresh commands and cache requirements use the individual guides above.

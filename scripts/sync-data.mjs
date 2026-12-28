@@ -1,3 +1,4 @@
+import { normalizeMpId } from '../etl/lib/normalize.mjs';
 import { fetchParliamentMembers } from './parliament-members.mjs';
 import { buildMemberProfiles } from './member-profiles.mjs';
 import { buildWordClouds } from '../speech-research.js';
@@ -163,6 +164,18 @@ export function buildSpeechSearchIndex(items) {
 export function normalizeMatter(wrapper) {
   const row = wrapper.valtiopaivaasia;
   const document = clean(row.eduskuntatunnus?.fi);
+  const firstSignatories = new Map();
+  if (/^(KK|TAA) /u.test(document)) {
+    const signatures = row.ensimmainenAllekirjoittaja;
+    for (const language of ['fi', 'sv']) {
+      for (const person of signatures?.[language] || []) {
+        const mpId = normalizeMpId(person.henkilonro ?? person.henkilonumero);
+        if (!mpId || firstSignatories.has(mpId)) continue;
+        const party = language === 'fi' && clean(person.eduskuntaryhma);
+        firstSignatories.set(mpId, { mpId, ...(party ? { party: normalizeParty(party) } : {}) });
+      }
+    }
+  }
   const firstDate = iso(row.laadintapvm?.fi || row.laadintapvm?.sv || row.viimeisinJulkaisuajankohta?.fi || row.viimeisinJulkaisuajankohta?.sv);
   const latestDate = iso(row.viimeisinJulkaisuajankohta?.fi || row.viimeisinJulkaisuajankohta?.sv || firstDate);
   const stage = clean(row.viimeisinKasittelyvaihe?.fi);
@@ -187,6 +200,7 @@ export function normalizeMatter(wrapper) {
     firstDate, latestDate, stages: stage ? [stage] : [], stagesSv: stageSv ? [stageSv] : [],
     decision: clean(row.kokonaispaatosnimi?.fi), decisionSv: clean(row.kokonaispaatosnimi?.sv), voteIds: [], amendmentCount: 0,
     ...(committeesById.size ? { committees: [...committeesById.values()] } : {}),
+    ...(firstSignatories.size ? { firstSignatories: [...firstSignatories.values()] } : {}),
     url: parliamentMatterUrl(document)
   };
 }

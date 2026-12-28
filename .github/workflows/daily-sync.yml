@@ -30,6 +30,27 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run sync
+      - name: Refresh legislative trackers
+        id: lawmaking
+        continue-on-error: true
+        run: npm run sync:lawmaking
+      - name: Refresh ministry projects and consultations
+        id: preparation
+        continue-on-error: true
+        run: npm run sync:preparation
+      - name: Check curated Finlex comparisons
+        id: comparisons
+        if: steps.lawmaking.outcome == 'success'
+        continue-on-error: true
+        run: npm run sync:law-diffs
+      - name: Refresh organization sources on the first of each month or manual runs
+        id: organizations
+        continue-on-error: true
+        run: |
+          if [ "$(date -u +%d)" = 01 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            npm run sync:finance
+            npm run sync:organizations
+          fi
       - name: Refresh the homepage calendar
         id: calendar
         continue-on-error: true
@@ -72,6 +93,9 @@ jobs:
             sleep $((attempt * 5))
           done
           exit 1
+      - name: Report legislative tracker failure
+        if: ${{ !cancelled() && (steps.lawmaking.outcome == 'failure' || steps.preparation.outcome == 'failure' || steps.comparisons.outcome == 'failure' || steps.organizations.outcome == 'failure') }}
+        run: exit 1
       - name: Report directory contact refresh failure
         if: ${{ !cancelled() && steps.contacts.outcome == 'failure' }}
         run: |

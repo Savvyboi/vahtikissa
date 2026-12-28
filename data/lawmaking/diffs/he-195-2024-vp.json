@@ -1,0 +1,162 @@
+{
+  "matter": "HE 195/2024 vp",
+  "title": "Hallituksen esitys eduskunnalle laiksi sairausvakuutuslain 2 ja 3 luvun muuttamisesta",
+  "sections": [
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "1 luku · 1 § · 1 momentti",
+      "change_type": "AMENDED",
+      "amendment_id": "203/2025",
+      "baseline": "1168/2022",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020221168",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/203/fin%40",
+      "hunks": [
+        {
+          "type": "equal",
+          "text": "Vakuutetun oikeus korvaukseen tarpeellisista sairauden "
+        },
+        {
+          "type": "insert",
+          "text": "sekä fysioterapeutin ja suuhygienistin antaman "
+        },
+        {
+          "type": "equal",
+          "text": "hoidon aiheuttamista kustannuksista ja lyhytaikaisen työkyvyttömyyden sekä raskauden ja lapsen hoidon aiheuttamasta ansionmenetyksestä turvataan siten kuin tässä laissa säädetään."
+        }
+      ]
+    },
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "2 luku · 1 § · 1 momentti",
+      "change_type": "AMENDED",
+      "amendment_id": "203/2025",
+      "baseline": "1168/2022",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020221168",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/203/fin%40",
+      "hunks": [
+        {
+          "type": "equal",
+          "text": "Sairaanhoitona vakuutetulle korvataan sen mukaan kuin jäljempänä säädetään lääkärin ja hammaslääkärin suorittama ja määräämä tutkimus sekä antama ja määräämä hoito, "
+        },
+        {
+          "type": "insert",
+          "text": "suuhygienistin ja fysioterapeutin suorittama tutkimus ja antama hoito, "
+        },
+        {
+          "type": "equal",
+          "text": "lääkärin ja hammaslääkärin vakuutetun sairauden hoitoon määräämät lääkkeet, lääkärin määräämät kliiniset ravintovalmisteet ja perusvoiteet, sairaanhoitajan rajatun ja määräaikaisen lääkkeenmääräämisen piiriin kuuluvat terveydenhuollon ammattihenkilöistä annetun lain (559/1994) 23 b ja 23 c §:ssä tarkoitetut lääkkeet ja perusvoiteet sekä sairauden hoitoon liittyvät matkakustannukset."
+        }
+      ]
+    },
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "3 luku · 4 § · 2 momentti",
+      "change_type": "AMENDED",
+      "amendment_id": "203/2025",
+      "baseline": "1168/2022",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020221168",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/203/fin%40",
+      "hunks": [
+        {
+          "type": "equal",
+          "text": "Korvaus maksetaan erikoistaksan perusteella, "
+        },
+        {
+          "type": "delete",
+          "text": "kun"
+        },
+        {
+          "type": "insert",
+          "text": "jos"
+        },
+        {
+          "type": "equal",
+          "text": " hoidon on antanut psykiatrian "
+        },
+        {
+          "type": "insert",
+          "text": "erikoislääkäri, naistentautien ja synnytysten "
+        },
+        {
+          "type": "equal",
+          "text": "erikoislääkäri tai erikoishammaslääkäri ja annettu hoito on kuulunut hänen erikoisalaansa. Muuten korvaus maksetaan yleistaksan perusteella."
+        }
+      ]
+    },
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "3 luku · 5 § · 2 momentti",
+      "change_type": "AMENDED",
+      "amendment_id": "203/2025",
+      "baseline": "1168/2022",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020221168",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/203/fin%40",
+      "hunks": [
+        {
+          "type": "equal",
+          "text": "Lääkärin tai hammaslääkärin määräämä tutkimus ja hoito korvataan saman määräyksen perusteella enintään 15 tutkimus- tai hoitokerralta, jos tutkimus on tehty tai hoito on annettu vuoden kuluessa määräyksen antamisesta. Hammaslääkärin määräämä suuhygienistin tekemä tutkimus ja antama hoito korvataan saman määräyksen perusteella enintään 15 tutkimus- tai hoitokerralta, jos tutkimus on tehty tai hoito on annettu kahden vuoden kuluessa määräyksen antamisesta. "
+        },
+        {
+          "type": "insert",
+          "text": "Suuhygienistin tekemä suun ja hampaiden terveystarkastus korvataan kuitenkin vain kerran joka toinen kalenterivuosi. "
+        },
+        {
+          "type": "equal",
+          "text": "Tutkimus- ja hoitokerralla tarkoitetaan yhden päivän aikana tehtyjä tutkimus- ja hoitotoimenpiteitä."
+        }
+      ]
+    },
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "3 luku · 2 a §",
+      "change_type": "ADDED",
+      "amendment_id": "203/2025",
+      "baseline": "1168/2022",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020221168",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/203/fin%40",
+      "hunks": [
+        {
+          "type": "insert",
+          "text": "Sairaanhoitona korvataan suun terveydenhuollon alaan kuuluva suuhygienistin ilman hammaslääkärin määräystä tekemä tutkimus ja antama hoito yhteensä enintään kaksi kertaa kalenterivuodessa. Suuhygienistin tekemä suun ja hampaiden terveystarkastus korvataan kuitenkin vain kerran joka toinen kalenterivuosi.\nKorvauksen maksamisen edellytyksenä on, että tutkimuksen on tehnyt tai hoidon on antanut suuhygienisti, jolla on oikeus harjoittaa Suomessa suuhygienistin ammattia laillistettuna ammattihenkilönä."
+        }
+      ]
+    },
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "3 luku · 2 b §",
+      "change_type": "ADDED",
+      "amendment_id": "203/2025",
+      "baseline": "1168/2022",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020221168",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/203/fin%40",
+      "hunks": [
+        {
+          "type": "insert",
+          "text": "Sairaanhoitona korvataan fysioterapian alaan kuuluva fysioterapeutin tekemä tutkimus ja antama hoito yhteensä enintään neljä kertaa kalenterivuodessa.\nKorvauksen maksamisen edellytyksenä on, että tutkimuksen on tehnyt tai hoidon on antanut fysioterapeutti, jolla on oikeus harjoittaa Suomessa fysioterapeutin ammattia laillistettuna ammattihenkilönä."
+        }
+      ]
+    },
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "3 luku · 4 a §",
+      "change_type": "ADDED",
+      "amendment_id": "203/2025",
+      "baseline": "1168/2022",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020221168",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/203/fin%40",
+      "hunks": [
+        {
+          "type": "insert",
+          "text": "Suuhygienistin tai fysioterapeutin tekemän tutkimuksen ja antaman hoidon kustannuksista korvataan 6 §:n mukaisesti vahvistetun korvaustaksan määrä. Jos tutkimuksesta ja hoidosta peritty palkkio on suurempi kuin korvauksen perusteeksi vahvistettu korvaustaksa, korvauksena suoritetaan korvaustaksan määrä. Jos peritty palkkio on pienempi kuin korvauksen perusteeksi vahvistettu korvaustaksa, korvauksena suoritetaan perityn palkkion määrä. Tutkimus- ja hoitokerralla tarkoitetaan yhden päivän aikana tehtyjä tutkimus- ja hoitotoimenpiteitä."
+        }
+      ]
+    }
+  ]
+}

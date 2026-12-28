@@ -1,0 +1,486 @@
+{
+  "matter": "HE 32/2024 vp",
+  "title": "Hallituksen esitys eduskunnalle laiksi arvonlisäverolain muuttamisesta",
+  "sections": [
+    {
+      "statute_id": "1501/1993",
+      "statute_name": "Arvonlisäverolaki",
+      "section_label": "79 g §",
+      "change_type": "AMENDED",
+      "amendment_id": "320/2024",
+      "baseline": "623/2021",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/1993/1501/fin%4020210623",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2024/320/fin%40",
+      "hunks": [
+        {
+          "type": "delete",
+          "text": "Verovelvollinen"
+        },
+        {
+          "type": "insert",
+          "text": "Jollei"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "jälleenmyyjä"
+        },
+        {
+          "type": "insert",
+          "text": "asianomaisiin"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "saa"
+        },
+        {
+          "type": "insert",
+          "text": "verovelvolliselle"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "soveltaa"
+        },
+        {
+          "type": "insert",
+          "text": "jälleenmyyjälle"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "79"
+        },
+        {
+          "type": "insert",
+          "text": "luovutettuihin"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "a"
+        },
+        {
+          "type": "insert",
+          "text": "tai"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "§:ssä"
+        },
+        {
+          "type": "insert",
+          "text": "tämän"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "tarkoitettua"
+        },
+        {
+          "type": "insert",
+          "text": "maahantuomiin"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "menettelyä"
+        },
+        {
+          "type": "insert",
+          "text": "taide-,"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "myös"
+        },
+        {
+          "type": "insert",
+          "text": "keräily-"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "itse"
+        },
+        {
+          "type": "insert",
+          "text": "ja"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "maahantuomiinsa"
+        },
+        {
+          "type": "insert",
+          "text": "antiikkiesineisiin"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "insert",
+          "text": "ole sovellettu alennettua verokantaa, verovelvollisella jälleenmyyjällä on oikeus valita voittomarginaalijärjestelmän soveltaminen seuraavien liiketoimien osalta:\n1) niiden "
+        },
+        {
+          "type": "equal",
+          "text": "taide-, keräily- "
+        },
+        {
+          "type": "delete",
+          "text": "ja"
+        },
+        {
+          "type": "insert",
+          "text": "tai"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "antiikkiesineisiin"
+        },
+        {
+          "type": "insert",
+          "text": "antiikkiesineiden"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "taikka"
+        },
+        {
+          "type": "insert",
+          "text": "luovutukset,"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "sellaisiin"
+        },
+        {
+          "type": "insert",
+          "text": "jotka"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "ostamiinsa"
+        },
+        {
+          "type": "insert",
+          "text": "verovelvollinen"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "taide-esineisiin,"
+        },
+        {
+          "type": "insert",
+          "text": "jälleenmyyjä"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "joiden"
+        },
+        {
+          "type": "insert",
+          "text": "itse"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "myyntiin"
+        },
+        {
+          "type": "insert",
+          "text": "on"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "insert",
+          "text": "maahantuonut;\n2) tekijän "
+        },
+        {
+          "type": "equal",
+          "text": "tai "
+        },
+        {
+          "type": "delete",
+          "text": "yhteisöhankintaan"
+        },
+        {
+          "type": "insert",
+          "text": "tämän"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "on"
+        },
+        {
+          "type": "insert",
+          "text": "oikeudenomistajien"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "sovellettu"
+        },
+        {
+          "type": "insert",
+          "text": "verovelvolliselle"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "85"
+        },
+        {
+          "type": "insert",
+          "text": "jälleenmyyjälle"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "a"
+        },
+        {
+          "type": "insert",
+          "text": "luovuttamien"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "§:n"
+        },
+        {
+          "type": "insert",
+          "text": "taide-esineiden"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "1"
+        },
+        {
+          "type": "insert",
+          "text": "luovutukset;\n3)"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "momentin"
+        },
+        {
+          "type": "insert",
+          "text": "muun"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "9"
+        },
+        {
+          "type": "insert",
+          "text": "verovelvollisen"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "kohdan"
+        },
+        {
+          "type": "insert",
+          "text": "kuin"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "mukaisesti"
+        },
+        {
+          "type": "insert",
+          "text": "verovelvollisen"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "alennettua"
+        },
+        {
+          "type": "insert",
+          "text": "jälleenmyyjän"
+        },
+        {
+          "type": "equal",
+          "text": " "
+        },
+        {
+          "type": "delete",
+          "text": "verokantaa."
+        },
+        {
+          "type": "insert",
+          "text": "verovelvolliselle jälleenmyyjälle luovuttamien taide-esineiden luovutukset."
+        }
+      ]
+    },
+    {
+      "statute_id": "1501/1993",
+      "statute_name": "Arvonlisäverolaki",
+      "section_label": "79 j § · 2 momentti",
+      "change_type": "AMENDED",
+      "amendment_id": "320/2024",
+      "baseline": "623/2021",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/1993/1501/fin%4020210623",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2024/320/fin%40",
+      "hunks": [
+        {
+          "type": "equal",
+          "text": "Verovelvollisen jälleenmyyjän itse maahantuoman "
+        },
+        {
+          "type": "delete",
+          "text": "taide-, "
+        },
+        {
+          "type": "equal",
+          "text": "keräily- tai antiikkiesineen 1 momentissa tarkoitettuna ostohintana pidetään 9 luvussa tarkoitettua veron perustetta lisättynä veron osuudella."
+        },
+        {
+          "type": "delete",
+          "text": " Verovelvollisen jälleenmyyjän suorittaman 79 g §:ssä tarkoitetun taide-esineen yhteisöhankinnan osalta 1 momentissa tarkoitettuna ostohintana pidetään 73 a §:ssä tarkoitettua veron perustetta lisättynä veron osuudella."
+        }
+      ]
+    },
+    {
+      "statute_id": "1501/1993",
+      "statute_name": "Arvonlisäverolaki",
+      "section_label": "115 § · 2 momentti",
+      "change_type": "AMENDED",
+      "amendment_id": "320/2024",
+      "baseline": "623/2021",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/1993/1501/fin%4020210623",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2024/320/fin%40",
+      "hunks": [
+        {
+          "type": "equal",
+          "text": "Verovelvollinen jälleenmyyjä ei saa vähentää itse maahantuomastaan "
+        },
+        {
+          "type": "delete",
+          "text": "taide-, "
+        },
+        {
+          "type": "equal",
+          "text": "keräily- tai antiikkiesineestä "
+        },
+        {
+          "type": "delete",
+          "text": "taikka ostamastaan taide-esineestä "
+        },
+        {
+          "type": "equal",
+          "text": "suoritettavaa veroa, jos hän soveltaa tavaran myyntiin 79 a §:ssä tarkoitettua menettelyä."
+        }
+      ]
+    }
+  ]
+}

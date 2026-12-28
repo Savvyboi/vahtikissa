@@ -53,7 +53,7 @@ export async function checkUI(page, navigate, data) {
       assert.ok(link && !/^javascript:/i.test(link));links++;
       if(!link.startsWith('#/'))continue;
       const [route,...parts]=link.slice(2).split('?')[0].split('/');
-      assert.ok([...routes.map(item=>item.split('/')[0]),'speeches','following','meps','relationships'].includes(route),`Unknown route ${link}`);
+      assert.ok([...routes.map(item=>item.split('/')[0]),'speeches','following','meps','relationships','analyysi','valiokunnat','muutosloki','rahoitus','eu-asiat','valmistelussa','organisaatio','perustuslaki','kansalaisaloitteet'].includes(route),`Unknown route ${link}`);
       if(parts.length&&valid[route])assert.ok(valid[route].has(decodeURIComponent(parts.join('/'))),`Missing route target ${link}`);
     }
   }

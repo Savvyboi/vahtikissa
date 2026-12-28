@@ -11,6 +11,37 @@ export const DEPLOYMENT_FILES = Object.freeze([
   'sw.js',
   'offline.html',
   'app.js',
+  'attendance.js',
+  'watchdog-app.js',
+  'watchdog.css',
+  'interests-app.js',
+  'interests.css',
+  'data/diffs/changelog_latest.json',
+  'data/finance/mp-interests.json',
+  'lawmaking-app.js',
+  'lawmaking.css',
+  'preparation-app.js',
+  'preparation.css',
+  'law-diffs.js',
+  'law-diffs.css',
+  'organization-app.js',
+  'organization-data.js',
+  'organization.css',
+  'directory-search.js',
+  'data/finance/org_loop_index.json',
+  'data/lawmaking/pre_parliament.json',
+  'data/lawmaking/diffs/index.json',
+  'data/lawmaking/pevl_monitor.json',
+  'data/lawmaking/eu_matters.json',
+  'data/lawmaking/committee_experts.json',
+  'data/lawmaking/citizens_initiatives.json',
+  'ideology-app.js',
+  'ideology.css',
+  'rhetoric-profile.js',
+  'rhetoric.css',
+  'data/parliament/ideology-rebellion.json',
+  'data/parliament/rhetoric-scorecard.json',
+  'data/parliament/vote-anomalies.json',
   'theme-start.js',
   'home-overview.js',
   'home-overview.css',
@@ -108,6 +139,7 @@ export const DEPLOYMENT_FILES = Object.freeze([
   'political-ads-results.js',
   'political-ads.css',
   'speech-research-app.js',
+  'collection-state.js',
   'collection-tools.js',
   'filter-panels.js',
   'influence-controls.js',
@@ -214,6 +246,29 @@ async function remoteDigest(url, fetchImpl, timeoutMs) {
   }
 }
 
+export async function stagedDeploymentFiles(local) {
+  const read = async file => JSON.parse(await readFile(new URL(file, local), 'utf8'));
+  const network = await read('data/networks/index.json');
+  const log = await read('data/diffs/changelog_latest.json');
+  const experts = await read('data/lawmaking/committee_experts.json');
+  const diffs = await read('data/lawmaking/diffs/index.json');
+  const directory = await read('data/finance/org_loop_index.json');
+  const years = new Set(Object.values(experts.byMatter).flatMap(item => item.years));
+  if (!/^[a-f0-9]{24}$/u.test(network.id)) throw new Error('Invalid network snapshot ID');
+  const workers = ['network-worker.js', 'network-speech.js', 'network-institutions.js'];
+  return [...DEPLOYMENT_FILES, ...workers.map(name => `data/networks/${network.id}/${name}`),
+    ...[...years].map(year => {
+      if (!/^\d{4}$/u.test(year)) throw new Error('Invalid expert statement year');
+      return 'data/lawmaking/experts-' + year + '.json';
+    }),
+    ...Object.values(diffs).map(name => 'data/lawmaking/diffs/' + name),
+    ...directory.rows.slice(0, 3).map(row => 'data/finance/org/' + row.id + '.json'),
+    ...log.months.map(({ month }) => {
+      if (!/^\d{4}-\d{2}$/u.test(month)) throw new Error('Invalid watchdog month');
+      return `data/diffs/changelog_${month}.json`;
+    })];
+}
+
 export async function verifyLiveDeployment({
   baseURL,
   localBase = new URL('../', import.meta.url),
@@ -267,6 +322,7 @@ export async function verifyLiveDeployment({
 
 const modulePath = decodeURIComponent(new URL(import.meta.url).pathname).replace(/^\/(?=[A-Za-z]:\/)/u, '');
 if (process.argv[1]?.replaceAll('\\', '/') === modulePath) {
-  verifyLiveDeployment({ baseURL: process.env.SITE_URL || 'https://vahtikissa.fi/' })
+  const localBase = new URL('../dist/',import.meta.url);
+  verifyLiveDeployment({ baseURL: process.env.SITE_URL || 'https://vahtikissa.fi/', localBase, files: await stagedDeploymentFiles(localBase) })
     .catch(error => { console.error(error.message); process.exitCode = 1; });
 }

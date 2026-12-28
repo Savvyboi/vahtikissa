@@ -7,6 +7,14 @@ export const TERM_START = '2023-04-05';
 const tabs = ['gifts', 'interests', 'lobbying'];
 const fields = ['query', 'year', 'mp', 'party', 'actor', 'method', 'category', 'kind', 'period'];
 export const influenceText = lang => (fi, sv, en) => lang === 'en' ? en : lang === 'sv' ? sv : fi;
+export function influenceLinks(L) {
+  return `<p class="le-influence-link">
+    <a href="#/organisaatio">${L('Organisaatiot', 'Organisationer', 'Organisations')} →</a>
+    <a href="#/valiokunnat">${L('Valiokunnat ja sidonnaisuudet', 'Utskott och bindningar', 'Committees and interests')} →</a>
+    <a href="#/rahoitus">${L('Puoluerahoitus', 'Partifinansiering', 'Party funding')} →</a>
+    <a href="#/muutosloki">${L('Muutosloki', 'Ändringslogg', 'Change log')} →</a>
+  </p>`;
+}
 export function influenceSelection(mp = 'all') {
   return { query: '', year: 'all', mp, party: 'all', actor: 'all', method: 'all', category: 'all', kind: 'all', period: 'all', excludedCategories: [] };
 }

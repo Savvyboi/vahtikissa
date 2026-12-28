@@ -1,0 +1,118 @@
+{
+  "matter": "HE 36/2025 vp",
+  "title": "Hallituksen esitys eduskunnalle laeiksi sairausvakuutuslain ja toimeentulotuesta annetun lain 7 b §:n väliaikaisesta muuttamisesta",
+  "sections": [
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "3 a luku · 1 §",
+      "change_type": "ADDED",
+      "amendment_id": "528/2025",
+      "baseline": "203/2025",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020250203",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/528/fin%40",
+      "hunks": [
+        {
+          "type": "insert",
+          "text": "Vakuutetulle, joka on täyttänyt 65 vuotta, korvataan yleislääketieteen alaan kuuluva lääkärin suorittama tutkimus mahdollisen sairauden toteamiseksi tai hoidon määrittelemiseksi ja lääkärin antama hoito sekä lääkärin määräämät ikäryhmään kuuluvien vakuutettujen tutkimiseen tarvittavat keskeisimmät laboratorio- ja kuvantamistutkimukset.\nLääkärinpalkkion korvauksen maksamisen edellytyksenä on, että tutkimuksen on suorittanut tai hoidon on antanut henkilö, jolla on oikeus harjoittaa Suomessa lääkärin tai erikoislääkärin ammattia laillistettuna ammattihenkilönä.\nLääkärin määräämä 1 momentissa tarkoitettu laboratorio- ja kuvantamistutkimus korvataan, jos toimenpiteen on tehnyt tässä laissa tarkoitettu muu terveydenhuollon ammattihenkilö ja laboratorio- ja kuvantamistutkimus on määrätty edellä 1 momentissa tarkoitetulla lääkärin vastaanotolla.\nKorvauksen maksamisen edellytyksenä on, että yksityisen terveydenhuollon palveluntuottaja on tehnyt Kansaneläkelaitoksen kanssa sopimuksen tässä luvussa tarkoitettujen palveluiden tuottamisesta. Edellytyksenä sopimuksen tekemiselle on, että palveluntuottaja tekee Kansaneläkelaitoksen kanssa sopimuksen 15 luvun 9 §:ssä tarkoitetusta suorakorvausmenettelystä.\nPalveluntuottajan on sitouduttava tuottamaan 1 momentissa tarkoitettuja palveluja enintään Kansaneläkelaitoksen vahvistamilla enimmäishinnoilla. Palveluntuottaja ei saa periä palveluista poliklinikka- tai toimistomaksuja tai muita vastaavia maksuja. Valtioneuvoston asetuksella voidaan säätää tarkemmin siitä, mitä maksuja palveluntuottaja voi periä vakuutetulta 1 momentissa tarkoitetuista palveluista."
+        }
+      ]
+    },
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "3 a luku · 2 §",
+      "change_type": "ADDED",
+      "amendment_id": "528/2025",
+      "baseline": "203/2025",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020250203",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/528/fin%40",
+      "hunks": [
+        {
+          "type": "insert",
+          "text": "Vakuutetulla ei ole oikeutta tässä luvussa tarkoitettuun korvaukseen, jos 1 §:ssä tarkoitetusta palvelusta on peritty poliklinikka- tai toimistomaksuja tai muita vastaavia maksuja tai enimmäishinnan ylittävä hinta.\nVakuutetulle voidaan maksaa 1 §:ssä tarkoitettu korvaus lääkärinpalkkiosta enintään kolmen lääkärin vastaanottokäynnin perusteella kalenterivuodessa. Lääkärinpalkkion korvaus voidaan maksaa enintään yhdeltä vastaanottokäynniltä vuorokaudessa.\nVakuutetulle voidaan maksaa 1 §:ssä tarkoitettu korvaus laboratorio- ja kuvantamistutkimuksesta enintään kolmen lääkärin tekemän määräyksen perusteella kalenterivuodessa."
+        }
+      ]
+    },
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "3 a luku · 3 §",
+      "change_type": "ADDED",
+      "amendment_id": "528/2025",
+      "baseline": "203/2025",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020250203",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/528/fin%40",
+      "hunks": [
+        {
+          "type": "insert",
+          "text": "Vakuutetun omavastuuosuus lääkärin suorittamasta tutkimuksesta ja antamasta hoidosta on enintään sosiaali- ja terveydenhuollon asiakasmaksuista annetun lain (734/1992) nojalla annetussa asetuksessa säädetyn kolmelta ensimmäiseltä käynniltä samassa terveyskeskuksessa kalenterivuoden aikana avosairaanhoidon lääkäripalveluista perittävän käyntimaksun suuruinen maksu.\nKustannuksista, jotka peritään lääkärin suorittamasta tutkimuksesta ja antamasta hoidosta, korvataan 5 §:n nojalla vahvistetun korvaustaksan määrä. Jos peritty palkkio on suurempi kuin korvauksen perusteeksi vahvistettu korvaustaksa, korvauksena suoritetaan korvaustaksan määrä. Peritty palkkio saa kuitenkin olla enintään 5 §:n nojalla vahvistetun enimmäishinnan suuruinen. Jos peritty palkkio on pienempi kuin korvauksen perusteeksi vahvistettu korvaustaksa, korvauksena suoritetaan perityn palkkion määrä."
+        }
+      ]
+    },
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "3 a luku · 4 §",
+      "change_type": "ADDED",
+      "amendment_id": "528/2025",
+      "baseline": "203/2025",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020250203",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/528/fin%40",
+      "hunks": [
+        {
+          "type": "insert",
+          "text": "Lääkärin samalla kerralla määräämien laboratorio- ja kuvantamistutkimusten kustannuksista korvataan 50 prosenttia tutkimusten ja näytteenoton korvausten perusteeksi vahvistetuista enimmäishinnoista.\nLääkärin samalla kerralla määräämän laboratorio- ja kuvantamistutkimuksen kustannuksista korvataan 5 §:n nojalla vahvistetun korvaustaksan määrä. Jos laboratorio- ja kuvantamistutkimuksesta peritty palkkio on suurempi kuin korvauksen perusteeksi vahvistettu korvaustaksa, korvauksena suoritetaan korvaustaksan määrä. Peritty palkkio saa kuitenkin olla enintään 5 §:n nojalla vahvistetun enimmäishinnan suuruinen. Jos peritty palkkio on pienempi kuin korvauksen perusteeksi vahvistettu korvaustaksa, korvauksena suoritetaan perityn palkkion määrä."
+        }
+      ]
+    },
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "3 a luku · 5 §",
+      "change_type": "ADDED",
+      "amendment_id": "528/2025",
+      "baseline": "203/2025",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020250203",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/528/fin%40",
+      "hunks": [
+        {
+          "type": "insert",
+          "text": "Edellä 1 §:ssä tarkoitettujen lääkärinpalkkion sekä lääkärin määräämien laboratorio- ja kuvantamistutkimuksien enimmäishintojen ja korvaustaksojen perusteista voidaan säätää tarkemmin valtioneuvoston asetuksella.\nEnimmäishintojen ja korvaustaksojen perusteiden perusteella Kansaneläkelaitoksen on vahvistettava luettelo 1 §:n nojalla korvattavista lääkärinpalkkioista, lääkärin määräämistä laboratorio- ja kuvantamistutkimuksista sekä niiden korvaustaksoista ja enimmäishinnoista.\nKansaneläkelaitoksen on 2 momentissa tarkoitettujen enimmäishintojen, korvaustaksojen ja luettelon vahvistamista valmistellessaan kuultava sosiaali- ja terveysministeriötä.\nEdellä 2 momentissa tarkoitetun luettelon korvattavista lääkärinpalkkioista sekä lääkärin määräämistä laboratorio- ja kuvantamistutkimuksista sekä niiden enimmäishinnoista ja korvaustaksoista on perustuttava tutkimus- tai hoitotoimenpiteen laatuun, sen vaatimaan työhön ja aiheuttamaan kustannukseen, korvattavan palvelun hoidolliseen arvoon ja korvauksiin käytettävissä oleviin varoihin."
+        }
+      ]
+    },
+    {
+      "statute_id": "1224/2004",
+      "statute_name": "Sairausvakuutuslaki",
+      "section_label": "3 a luku · 6 §",
+      "change_type": "ADDED",
+      "amendment_id": "528/2025",
+      "baseline": "203/2025",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2004/1224/fin%4020250203",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/528/fin%40",
+      "hunks": [
+        {
+          "type": "insert",
+          "text": "Tässä luvussa tarkoitettujen korvausten lisäksi 65 vuotta täyttäneellä vakuutetulla on oikeus 3 luvussa tarkoitettuihin hoidon ja tutkimuksen korvauksiin. Vakuutetulle ei kuitenkaan makseta 3 luvun mukaisia korvauksia tässä luvussa tarkoitetuista palveluista.\nTämän luvun mukaisten korvausten lisäksi vakuutetulle korvataan tämän lain mukaisen etuuden hakemista varten tarvittavan lääkärintodistuksen tai -lausunnon hankkimisesta aiheutuneet kustannukset kuitenkin 3 luvussa säädetyn mukaisesti."
+        }
+      ]
+    },
+    {
+      "statute_id": "1412/1997",
+      "statute_name": "Laki toimeentulotuesta",
+      "section_label": "7 b § · 4 momentti",
+      "change_type": "ADDED",
+      "amendment_id": "529/2025",
+      "baseline": "847/2024",
+      "source_before": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/1997/1412/fin%4020240847",
+      "source_after": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute/2025/529/fin%40",
+      "hunks": [
+        {
+          "type": "insert",
+          "text": "Henkilön, joka on täyttänyt 65 vuotta, muina perusmenoina otetaan lisäksi huomioon sairausvakuutuslain (1224/2004) 3 a luvun 1 §:ssä tarkoitettujen sairaanhoidon palveluiden omavastuuosuudet."
+        }
+      ]
+    }
+  ]
+}

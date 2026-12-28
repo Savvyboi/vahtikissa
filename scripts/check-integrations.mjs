@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+
+export async function checkIntegrations({page,find,visit,matter,audit,fits,view}) {
+  await find('.law-changes > summary').click();
+  await find('.ld-unified ins').first().waitFor();
+  await find('[data-ld-mode="side"]').click();
+  assert.equal(await find('.ld-columns section').count(),2);
+  await fits();
+  await visit('legislation');
+  await find('.law-comparisons summary').click();
+  await find('.law-comparisons a[href="#/legislation/HE%2032%2F2024%20vp"]').click();
+  await find('.law-changes > summary').click();
+  await find('[data-ld-section]').selectOption({index:1});
+  await find('.ld-unified del').first().waitFor();
+  await find('[data-ld-section]').selectOption({index:0});
+  await find('.ld-unified ins').first().waitFor();
+  await audit();
+  await find('.law-menu a[href="#/valmistelussa"]').click();
+  await find('[data-prep-tab=open][aria-pressed=true]').waitFor();
+  const deadlines = find('.prep-deadline');
+  if (await deadlines.count()) await deadlines.first().locator('a[href^="https://uusi.lausuntopalvelu.fi/"]').waitFor();
+  await audit();
+  await find('[data-prep-tab=projects]').click();
+  await find('[data-prep-ministry]').selectOption({index:1});
+  await find('.prep-card').first().waitFor();
+  await find('[data-prep-search]').fill('No such project 9843567');
+  assert.equal(await find('.prep-card').count(),0);
+  await visit('influence');
+  await find(view==='simple'?'[data-easy-influence-tab=lobbying]':'[data-influence-tab=lobbying]').click();
+  await find('main a[href^="#/organisaatio/"]').first().click();
+  await find('.org-metrics').waitFor();
+  assert.equal(await find('.org-metrics dt').count(),4);
+  await fits();
+  await page.keyboard.press('Control+k');
+  await find('#global-search').fill('15033884');
+  await find('.search-results a[href="#/organisaatio/1503388-4"]').click();
+  await find('.org-buyer meter').first().waitFor();
+  await audit();
+  await find('.org a[href="#/organisaatio"]').click();
+  await find('[data-org-search]').fill('Senaatti-kiinteistöt');
+  await find('.org-results a[href="#/organisaatio/1503388-4"]').waitFor();
+  await fits();
+  await visit('organisaatio/0201717-2');
+  await find('.org-grant meter').first().waitFor();
+  await audit();
+}

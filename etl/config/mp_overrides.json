@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Mats Löfström",
+    "party": "FÅ",
+    "constituency": "Ahvenanmaan maakunnan vaalipiiri",
+    "mp_id": "1345"
+  },
+  {
+    "name": "Hanna Huttunen",
+    "party": "KESK",
+    "constituency": "Savo-Karjalan vaalipiiri",
+    "mp_id": "1433",
+    "source": "https://www.suomenmaa.fi/uutiset/kansanedustaja-vaihtoi-sukunimensa/"
+  },
+  {
+    "name": "Riitta Mäkinen",
+    "party": "SDP",
+    "constituency": "Keski-Suomen vaalipiiri",
+    "mp_id": "1380",
+    "source": "https://api.eduskunta.fi/documents/fi/D90AE221-9C45-C5A9-8651-9D76E2F00000.pdf#page=12"
+  }
+]

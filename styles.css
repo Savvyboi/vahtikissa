@@ -634,3 +634,21 @@ html[data-theme] main[data-route^="#/votes/"] .page .page-head h1{font-size:clam
   .party-result .result{width:100%;max-width:min(8rem,30vw);margin:.25rem 0 0;height:5px}
   .voter-section .choice-filters button{padding-inline:.55rem}
 }
+
+.vote-flags, .attendance-role { display: flex; gap: .35rem; flex-wrap: wrap; margin-block: .4rem; }
+.vote-flags .pill, .attendance-note .pill, .attendance-role .pill {
+  color: var(--ink); background: var(--paper); font-size: .78rem;
+  letter-spacing: normal; text-transform: none; white-space: normal;
+}
+.attendance-note { border-inline-start: 3px solid var(--blue); padding: .5rem .85rem; margin-block: .75rem; }
+.attendance-note p { margin: .35rem 0 0; font-size: .9rem; }
+.attendance-filter:not([hidden]) { display: flex; align-items: center; gap: .65rem; margin-block: 1rem; cursor: pointer; }
+.attendance-filter input { width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+.analysis-entry a { font-weight: 700; color: var(--blue); text-underline-offset: .2em; }
+.member-analysis { min-width: 0; scroll-margin-top: 6rem; margin-block: 1rem; }
+.member-analysis > summary {
+  padding: .85rem 1rem; background: var(--white); color: var(--blue);
+  border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; font-weight: 700;
+}
+.member-analysis[open] > summary { margin-bottom: 1rem; }
+.le-influence-link { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; }

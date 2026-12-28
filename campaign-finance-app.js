@@ -1,18 +1,17 @@
 import { escapeHTML as e, fetchJSONWithTimeout } from './app-utils.js';
 import { choiceList, control, input, mountFinanceList, select } from './campaign-finance-list.js';
 import {
-  businessId, campaignRows, campaignStats, candidateDatasets, elections2027, expires2023, financePartyCode,
-  helsinkiDate, memberCampaign, normalized, partyBusinessIds, partyDatasets, partyReports, trackerGuidance, trackerRows
+  businessId, campaignContributions, campaignFundingMix, campaignRows, campaignStats, candidateDatasets, elections2027, expires2023,
+  financeBase as base, financeOrganisationHref, financeOrganisationId, financePartyCode, financeTitle, helsinkiDate, memberCampaign,
+  normalized, partyBusinessIds, partyDatasets, partyFinanceBase, partyFinanceYears, partyFundingRows, partyReports, trackerGuidance, trackerRows
 } from './campaign-finance-data.js';
 
-const base = '#/elections/funding';
 const snapshotUrl = './data/campaign-finance.json';
 const registryUrl = 'https://public.api.avoimuusrekisteri.fi/open-data-activity-notification/diary-number/';
 const text = lang => (fi, sv, en) => lang === 'en' ? en : lang === 'sv' ? sv : fi;
-export const financeTitle = lang => text(lang)('Vaalirahoitus', 'Valfinansiering', 'Campaign finance');
 
 let snapshotPromise;
-const loadSnapshot = () => snapshotPromise ||= fetchJSONWithTimeout(snapshotUrl).catch(error => {
+const loadSnapshot = () => snapshotPromise ||= fetchJSONWithTimeout(snapshotUrl, { cache: 'no-store' }).catch(error => {
   snapshotPromise = null;
   throw error;
 });
@@ -96,9 +95,10 @@ function filingDetails(row, ui, showSource = true) {
 }
 
 function candidateDonors(snapshot) {
-  if (!Array.isArray(snapshot?.contributions)) return null;
+  const contributions = campaignContributions(snapshot);
+  if (!Array.isArray(contributions)) return null;
   const byCandidate = new Map();
-  for (const row of snapshot.contributions) {
+  for (const row of contributions) {
     if (!byCandidate.has(row.candidateKey)) byCandidate.set(row.candidateKey, []);
     byCandidate.get(row.candidateKey).push(row);
   }
@@ -106,10 +106,31 @@ function candidateDonors(snapshot) {
   return byCandidate;
 }
 
+function donorBadge(row, L) {
+  const id = financeOrganisationId(row);
+  const hearing = row.hearing && /^https:\/\/api\.eduskunta\.fi\/api\/v1\/asiakirjat\/edktunnus\/EDK-\d{4}-AK-\d+\/pdf$/u.test(row.hearing.url)
+    ? `<small>${external(row.hearing.url, L('Lausunto edustajan valiokunnalle', 'Utlåtande till ledamotens utskott', 'Statement to the MP’s committee') + ' · ' + row.hearing.committee + ' · ' + row.hearing.date)}</small>` : '';
+  if (!id || !row.lobbying?.registered) return hearing;
+  const contact = row.lobbying.contactCount || row.lobbying.contacts?.length;
+  const examples = (row.lobbying.contacts || []).map(({ diaryNumber, target }) =>
+    external(registryUrl + encodeURIComponent(diaryNumber),
+      (target === 'mp' ? L('Edustaja', 'Ledamot', 'MP') : L('Eduskuntaryhmä', 'Riksdagsgrupp', 'Parliamentary group')) + ' · ' + diaryNumber));
+  return `<a class="finance-overlap-badge" href="#/organisaatio/${encodeURIComponent(id)}">${L('Rekisteröity lobbari', 'Registrerad lobbyist', 'Registered lobbyist')} <span aria-hidden="true">→</span></a>
+    ${hearing}${contact ? `<details class="finance-details"><summary>${L('Edustajaan tai eduskuntaryhmään liittyviä aiheita', 'Ämnen som rör ledamoten eller riksdagsgruppen', 'Topics related to the MP or parliamentary group')} (${e(contact)})</summary>
+      <small>${L('Esimerkkejä rekisteristä', 'Exempel ur registret', 'Examples from the register')}</small>
+      ${[...new Set(examples)].join('<br>')}</details>` : ''}`;
+}
+
+function donorName(row, L) {
+  const id = financeOrganisationId(row);
+  const name = id ? `<a href="${financeOrganisationHref(id)}">${e(row.name)}</a>` : e(row.name);
+  return `${name}${row.transferred ? ` <small>${L('Välitetty tuki', 'Förmedlat stöd', 'Transferred contribution')}</small>` : ''}${donorBadge(row, L)}`;
+}
+
 function donorList(rows, ui) {
   const { L, money } = ui;
   return `<ul class="finance-donors" role="list">${rows.map(row => `<li>
-    <span>${e(row.name)}${row.transferred ? ` <small>${L('Välitetty tuki', 'Förmedlat stöd', 'Transferred contribution')}</small>` : ''}</span>
+    <span>${donorName(row, L)}</span>
     <strong>${e(money(row.amount))}</strong>
   </li>`).join('')}</ul>`;
 }
@@ -128,17 +149,36 @@ function donorDetails(rows, ui) {
   </details>`;
 }
 
-function profileDonors(rows, ui) {
-  const { L, number } = ui;
-  const limit = 3;
-  const remainder = (rows?.length || 0) - limit;
-  return `<div class="finance-profile-donors"><h3>${L('Ilmoituksessa nimetyt tukijat', 'Namngivna stödgivare', 'Donors named in the disclosure')}</h3>
-    ${donorContents(rows?.slice(0, limit), ui)}
-    ${remainder > 0 ? `<details class="finance-details finance-donor-details">
-      <summary>${L(`Näytä loput ${number(remainder)}`, `Visa övriga ${number(remainder)}`, `Show ${number(remainder)} more`)}</summary>
-      ${donorList(rows.slice(limit), ui)}
-    </details>` : ''}
+function profileDonors(rows, ui, coverage) {
+  const { L, money, date } = ui;
+  const title = L('Ilmoituksessa nimetyt tukijat', 'Namngivna stödgivare', 'Donors named in the disclosure');
+  const hasOverlap = coverage?.from && coverage?.through && rows?.some(row => row.lobbying?.registered);
+  return `<div class="finance-profile-donors"><h3>${title}</h3>
+    ${rows?.length ? `<div class="finance-donor-table"><table aria-label="${e(title)}">
+      <thead><tr><th scope="col">${L('Tukija', 'Stödgivare', 'Donor')}</th>
+      <th scope="col">${L('Ilmoitettu tuki', 'Anmält stöd', 'Disclosed amount')}</th></tr></thead>
+      <tbody>${rows.map(row => `<tr><th scope="row">${donorName(row, L)}</th><td>${e(money(row.amount))}</td></tr>`).join('')}</tbody>
+      </table></div>` : donorContents(rows, ui)}
+    ${hasOverlap ? `<p class="finance-meta">${L('Lobbausilmoitusten ajanjakso', 'Lobbyanmälningarnas period', 'Lobbying disclosure period')} ${e(date(coverage.from))} – ${e(date(coverage.through))}.</p>` : ''}
   </div>`;
+}
+
+function fundingMix(record, ui) {
+  const { L, money } = ui;
+  const labels = {
+    own: L('Omat varat', 'Egna medel', 'Own funds'),
+    party: L('Puolueen ja puolueyhdistysten tuki', 'Stöd från partiet och partiföreningar', 'Party and party association contributions'),
+    external: L('Muu ulkopuolinen tuki', 'Övrigt externt stöd', 'Other external contributions'),
+    loans: L('Lainat', 'Lån', 'Loans')
+  };
+  const items = campaignFundingMix(record);
+  if (!items.some(item => item.amount !== null)) return '';
+  return `<div class="finance-mix"><h3>${L('Rahoituksen erittely', 'Finansieringens fördelning', 'Funding breakdown')}</h3>
+    ${items.some(item => item.share > 0) ? `<div class="finance-mix-bar" aria-hidden="true">
+      ${items.filter(item => item.share > 0).map(item =>
+        `<span class="finance-mix-${item.key}" style="flex-grow:${item.share}"></span>`).join('')}</div>` : ''}
+    <dl>${items.map(item => `<div><dt><span class="finance-mix-${item.key}" aria-hidden="true"></span>${labels[item.key]}</dt>
+      <dd>${e(money(item.amount))}</dd></div>`).join('')}</dl></div>`;
 }
 
 function candidateView(host, snapshot, ui, params, members, view) {
@@ -161,16 +201,21 @@ function candidateView(host, snapshot, ui, params, members, view) {
   const donorIndex = candidateDonors(snapshot);
   const selected = rows.find(row => row.key === params.get('candidate'));
   const party = params.get('party')?.toUpperCase();
-  const sourceStatus = snapshot.sources?.candidates;
-  const retrievedAt = sourceStatus ? sourceStatus.updatedAt : snapshot.generatedAt;
-  const retainedNote = sourceStatus?.state === 'retained'
-    ? L('Näytetään viimeksi saatavilla ollut aineisto.', 'Det senast tillgängliga materialet visas.', 'Showing the last available data.') : '';
   host.innerHTML = `
     <p>${L('Mukana ovat eduskuntavaaleissa 2023 valitut ja varaedustajat. Luvut perustuvat heidän VTV:lle antamiinsa ilmoituksiin.', 'Uppgifterna avser valda kandidater och ersättare i riksdagsvalet 2023 och bygger på deras anmälningar till revisionsverket.', 'The figures come from disclosures filed by elected candidates and alternates in the 2023 parliamentary election.')}</p>
+    ${snapshot.candidateCoverage?.sitting > 0 ? `<p class="finance-meta">${L(
+      'Vuoden 2023 ilmoitus on yhdistetty edustajaan', 'En anmälan från 2023 har kopplats till ledamoten för', 'A 2023 disclosure was matched for'
+    )} ${number(snapshot.candidateCoverage.matched)} / ${number(snapshot.candidateCoverage.sitting)} ${L(
+      'nykyisestä kansanedustajasta.', 'av de nuvarande riksdagsledamöterna.', 'of the current MPs.'
+    )}${snapshot.candidateCoverage.matched < snapshot.candidateCoverage.sitting ? ` ${L(
+      'VTV julkaisee ilmoitukset eduskuntavaaleissa valituilta ja tulosta vahvistettaessa varaedustajiksi määrätyiltä. Myöhemmin eduskuntaan nousseella ei välttämättä ole vuoden 2023 ilmoitusta.',
+      'VTV publicerar anmälningar från invalda och ersättare som utsågs när valresultatet fastställdes. En person som kom in i riksdagen senare har inte nödvändigtvis en anmälan från 2023.',
+      'VTV publishes filings from MPs elected and alternates designated when the result was confirmed. Someone who entered Parliament later may not have a 2023 filing.'
+    )} <a href="https://www.vaalirahoitusvalvonta.fi/fi/index/vaalirahoitus/vaalirahoitusilmoitus/ilmoitusvelvolliset.html" target="_blank" rel="noreferrer">${L('Ilmoitusvelvolliset', 'Anmälningsskyldiga', 'Who must file')} ↗</a>` : ''}</p>` : ''}
     <dl class="finance-metrics finance-overview" data-finance-overview></dl>
     <div data-candidate-list></div>
     <p class="finance-meta">${external(candidateDatasets, L('VTV:n tietoaineistot', 'Revisionsverkets data', 'VTV datasets'))}
-      ${retrievedAt ? ` · ${L('Aineisto haettu', 'Data hämtade', 'Data retrieved')} ${ui.date(retrievedAt)}` : ''}${retainedNote ? ` · ${retainedNote}` : ''}</p>`;
+      ${snapshot.generatedAt ? ` · ${L('Aineisto haettu', 'Data hämtade', 'Data retrieved')} ${ui.date(snapshot.generatedAt)}` : ''}</p>`;
   const overview = host.querySelector('[data-finance-overview]');
   const mpByCandidate = new Map();
   for (const member of members) {
@@ -226,7 +271,7 @@ function trackerView(host, snapshot, ui, view, today = helsinkiDate()) {
     final: L('Vain varsinainen ilmoitus', 'Enbart slutlig anmälan', 'Final only'),
     both: L('Molemmat ilmoitukset', 'Båda anmälningarna', 'Both disclosures')
   };
-  const rows = trackerRows(tracker?.advances, tracker?.finals, today).map(row => {
+  const rows = trackerRows(tracker?.advances, tracker?.finals, today, tracker?.advanceAsOf).map(row => {
     const type = row.advance && row.final ? 'both' : row.final ? 'final' : 'advance';
     return { ...row, type, status: types[type], advanceExpenses: row.advance?.expenses, finalExpenses: row.final?.expenses,
       advanceFunding: row.advance?.funding, finalFunding: row.final?.funding };
@@ -309,9 +354,10 @@ function partyStatementsView(host, statements, ui, view, titleFor) {
   });
 }
 
-function partyReceiptView(host, snapshot, ui, view, partyId = '') {
+function partyReceiptView(host, snapshot, ui, view, partyId = '', params) {
   const { L, money, number } = ui;
   const years = snapshot?.years || [];
+  const initialYear = years.find(year => String(year) === params?.get('year')) || years[0];
   const receipts = snapshot?.receipts || [];
   const title = L('Vuosittaiset tuki-ilmoitukset', 'Årliga stödanmälningar', 'Annual contribution disclosures');
   const amountLabel = L('Ilmoitettu tuki', 'Anmält stöd', 'Disclosed contributions');
@@ -331,8 +377,8 @@ function partyReceiptView(host, snapshot, ui, view, partyId = '') {
       { key: 'year', label: yearLabel, direction: 'desc' }, amountColumn('amount', amountLabel, money), numberColumn('count', recordLabel, number)
     ],
     filters: `
-      ${control('finance-receipt-year', yearLabel, select('finance-receipt-year', [['', L('Kaikki vuodet', 'Alla år', 'All years')], ...years.map(year => [year, year])], years[0]))}
-      ${partyId ? '' : control('finance-receipt-search', L('Hae saajaa', 'Sök mottagare', 'Find a recipient'), input('finance-receipt-search'))}`,
+      ${control('finance-receipt-year', yearLabel, select('finance-receipt-year', [['', L('Kaikki vuodet', 'Alla år', 'All years')], ...years.map(year => [year, year])], initialYear))}
+      ${partyId ? '' : control('finance-receipt-search', L('Hae saajaa', 'Sök mottagare', 'Find a recipient'), input('finance-receipt-search', params?.get('recipient') || ''))}`,
     rows: ({ 'finance-receipt-year': year, 'finance-receipt-search': search }) => {
       const query = normalized(search);
       return receipts.filter(row => (!year || row.year === Number(year)) && (partyId ? row.id === partyId
@@ -344,14 +390,93 @@ function partyReceiptView(host, snapshot, ui, view, partyId = '') {
   });
 }
 
+function partyFundingView(host, snapshot, ui, view, { partyId = '', year = '', titleFor } = {}) {
+  const { L, money } = ui;
+  const loanYears = snapshot?.loanYears || [...new Set((snapshot?.partyLoans || []).map(row => row.year))];
+  const defaultYear = partyFinanceYears.find(value => String(value) === year)
+    || partyFinanceYears.find(value => snapshot?.years?.includes(value) || loanYears.includes(value))
+    || partyFinanceYears[0];
+  const yearLabel = L('Vuosi', 'År', 'Year');
+  const amountLabel = L('Ilmoitettu tuki', 'Anmält stöd', 'Disclosed contributions');
+  const loanLabel = L('Ilmoitetut lainat', 'Anmälda lån', 'Disclosed loans');
+  const types = {
+    organization: L('Organisaatiot', 'Organisationer', 'Organisations'),
+    individual: L('Yksityishenkilöt', 'Privatpersoner', 'Individuals')
+  };
+  host.innerHTML = `<div data-party-leaderboard></div>
+    <p class="finance-meta" data-party-coverage aria-live="polite"></p>
+    <p class="finance-meta">${external(partyDatasets, L('VTV:n vuositiedostot', 'Revisionsverkets årsfiler', 'VTV annual datasets'))}
+      ${partyId ? '' : ` · <a href="#/muutosloki">${L('Aineistojen muutosloki', 'Ändringslogg för materialet', 'Dataset changelog')}</a>`}</p>`;
+  const coverage = host.querySelector('[data-party-coverage]');
+  const reportLinks = row => `<div class="finance-report-links">
+    ${row.contributionSource ? external(row.contributionSource, L('Tukiaineisto', 'Stödmaterial', 'Contributions CSV')) : ''}
+    ${row.loanSource ? external(row.loanSource, L('Laina-aineisto', 'Lånematerial', 'Loans CSV')) : ''}</div>`;
+  const partyName = row => partyId ? e(row.name)
+    : `<a href="#/parties/${encodeURIComponent(parliamentPartyCode(row.party))}">${e(row.name)}</a>`;
+  const typeDetails = row => {
+    if (!row.donorTypes || !Object.keys(types).some(key => row.donorTypes[key])) return '';
+    return `<details class="finance-details finance-type-detail">
+      <summary>${L('Tuki tukijatyypeittäin', 'Stöd per typ av stödgivare', 'Contributions by donor type')}</summary>
+      <dl>${Object.entries(types).map(([key, title]) => metric(title, money(row.donorTypes[key]?.amount))).join('')}</dl></details>`;
+  };
+  mountFinanceList(host.querySelector('[data-party-leaderboard]'), ui, {
+    id: partyId ? 'finance-party-profile' : 'finance-party-leaderboard',
+    view, title: L('Tuki- ja lainailmoitukset', 'Stöd- och låneanmälningar', 'Contribution and loan disclosures'),
+    resultLabel: L('puoluetta', 'partier', 'parties'), defaultSort: 'contributions',
+    note: L('Vertailussa ovat eduskuntapuolueiden valtakunnallisten organisaatioiden ilmoitukset. Tukijatyypin rajaus koskee tukia. Lainat näkyvät erillään.',
+      'Jämförelsen gäller riksdagspartiernas riksorganisationer. Givartypen begränsar stödet. Lånen visas separat.',
+      'The comparison covers disclosures by the national organisations of parliamentary parties. The donor type filter applies to contributions. Loans are shown separately.'),
+    columns: [
+      { key: 'name', label: ui.party, render: row => `<strong>${partyName(row)}</strong>${reportLinks(row)}` },
+      { ...amountColumn('contributions', amountLabel, money), render: row => e(money(row.contributions)) + typeDetails(row) },
+      amountColumn('loans', loanLabel, money)
+    ],
+    filters: `
+      ${control('finance-funding-year', yearLabel, select('finance-funding-year', partyFinanceYears.map(value => [value, value]), defaultYear))}
+      ${control('finance-funding-donor', L('Tukijan tyyppi', 'Typ av stödgivare', 'Donor type'), select('finance-funding-donor', [
+        ['', L('Kaikki tukijat', 'Alla stödgivare', 'All donors')], ...Object.entries(types)
+      ]))}
+      ${control('finance-funding-kind', L('Rajaa ilmoitustyypillä', 'Filtrera efter anmälningstyp', 'Filter by disclosure type'), select('finance-funding-kind', [
+        ['', L('Kaikki ilmoitustyypit', 'Alla anmälningstyper', 'All disclosure types')],
+        ['contributions', L('Tuki-ilmoituksia', 'Stödanmälningar', 'Has contribution disclosures')],
+        ['loans', L('Lainailmoituksia', 'Låneanmälningar', 'Has loan disclosures')]
+      ]))}`,
+    sortForFilter: (id, value) => id === 'finance-funding-kind' ? value === 'loans' ? 'loans' : 'contributions' : '',
+    rows: values => partyFundingRows(snapshot, {
+      year: Number(values['finance-funding-year']), donorType: values['finance-funding-donor'],
+      funding: values['finance-funding-kind'], partyId
+    }).map(row => ({ ...row, name: titleFor?.(parliamentPartyCode(row.party)) || row.name })),
+    onFilter: (_, values) => {
+      const selectedYear = Number(values['finance-funding-year']);
+      const messages = [];
+      if (!snapshot?.years?.includes(selectedYear)) {
+        messages.push(L('Vuoden tukiaineisto puuttuu.', 'Stödmaterial för året saknas.', 'Contribution data is unavailable for this year.'));
+      } else if (values['finance-funding-donor'] && !snapshot.receipts?.some(row => row.year === selectedYear && row.byDonorType)) {
+        messages.push(L('Vuoden tukijatyyppejä ei ole vielä eritelty.', 'Givartyper för året har ännu inte specificerats.', 'Donor types have not yet been itemised for this year.'));
+      }
+      if (!loanYears.includes(selectedYear)) {
+        messages.push(L('Vuoden laina-aineisto puuttuu.', 'Lånematerial för året saknas.', 'Loan data is unavailable for this year.'));
+      } else if (!snapshot?.partyLoans?.some(row => row.year === selectedYear)) {
+        messages.push(L('Vuoden laina-aineistossa ei ole ilmoituksia.', 'Årets lånematerial innehåller inga anmälningar.', 'The loan dataset contains no disclosures for this year.'));
+      }
+      coverage.textContent = messages.join(' ');
+      coverage.hidden = !messages.length;
+    },
+    card: row => `<article class="finance-record"><h3>${partyName(row)}</h3>
+      <dl class="finance-metrics">${metric(amountLabel, money(row.contributions))}${metric(loanLabel, money(row.loans))}</dl>
+      ${typeDetails(row)}${reportLinks(row)}</article>`
+  });
+}
+
 function donationGroups(snapshot) {
   const candidates = new Map(campaignRows(snapshot).map(row => [row.key, row]));
   const organisations = new Map();
-  for (const row of snapshot?.contributions || snapshot?.donations || []) {
+  for (const row of campaignContributions(snapshot) || []) {
     const candidate = candidates.get(row.candidateKey);
-    if (!row.id || !candidate) continue;
-    if (!organisations.has(row.id)) organisations.set(row.id, { id: row.id, name: row.name, cases: [] });
-    organisations.get(row.id).cases.push({ ...row, candidate });
+    const id = financeOrganisationId(row);
+    if (!id || !candidate) continue;
+    if (!organisations.has(id)) organisations.set(id, { id, name: row.name, cases: [] });
+    organisations.get(id).cases.push({ ...row, candidate });
   }
   return organisations;
 }
@@ -363,7 +488,7 @@ async function organisationView(host, snapshot, ui, params, view, current) {
   const all = L('Kaikki', 'Alla', 'All');
   const amountLabel = L('Ilmoitettu kampanjatuki', 'Anmält kampanjstöd', 'Disclosed campaign contributions');
   const countLabel = L('Tukirivejä', 'Stödrader', 'Contribution rows');
-  const organisationLink = row => `<a href="${base}/organisations?org=${encodeURIComponent(row.id)}">${e(row.name)}</a>`;
+  const organisationLink = row => `<a href="${financeOrganisationHref(row.id)}">${e(row.name)}</a>`;
   if (!selected) {
     host.innerHTML = `<p>${L('Vuoden 2023 ilmoituksissa erikseen nimetyt organisaatiot, joilla on Y-tunnus.', 'Organisationer med FO-nummer som anges separat i anmälningarna för 2023.', 'Organisations with Finnish Business IDs itemised in the 2023 candidate disclosures.')}</p>
       ${organisations.size ? '<div data-organisation-list></div>' : `<p>${ui.noRows}</p>`}
@@ -462,65 +587,67 @@ async function organisationView(host, snapshot, ui, params, view, current) {
   }
 }
 
-export function financeEntry(lang) {
-  return `<a class="finance-entry" href="${base}">${financeTitle(lang)} →</a>`;
-}
-
 export async function renderCampaignFinance(root, { lang, view, route, current, members, titleFor }) {
   const ui = copyFor(lang), { L } = ui;
+  const isPartyLeaderboard = route.page === 'rahoitus';
   const paths = [
     ['', L('Ehdokkaat 2023', 'Kandidater 2023', '2023 candidates')],
     ['/2027', L('Seuranta 2027', 'Uppföljning 2027', '2027 tracker')],
     ['/organisations', L('Tukijat ja lobbaus', 'Stödgivare och lobbning', 'Organisations and lobbying')],
-    ['/parties', L('Puoluerahoitus', 'Partifinansiering', 'Party funding')]
+    ['/parties', L('Puolueiden ilmoitukset', 'Partiernas anmälningar', 'Party disclosures')],
+    [partyFinanceBase, L('Puoluerahoitus 2025–2026', 'Partifinansiering 2025–2026', 'Party funding 2025–2026')]
   ];
-  const section = route.id.slice('funding'.length);
+  const section = isPartyLeaderboard ? partyFinanceBase : route.id.slice('funding'.length);
   const selected = paths.find(([path]) => path === section) || paths[0];
   const params = new URLSearchParams(location.hash.split('?')[1]);
   root.innerHTML = `<div class="${view === 'simple' ? 'easy-page' : 'page'} finance-page">
     <header class="page-head"><div><a href="#/elections">${L('Eduskuntavaalien 2023 tulokset', 'Resultat i riksdagsvalet 2023', '2023 election results')}</a>
-    <h1 tabindex="-1">${selected[0] ? selected[1] : financeTitle(lang)}</h1></div></header>
-    <nav class="finance-tabs" aria-label="${financeTitle(lang)}">${paths.map(([path, label]) => `<a href="${base + path}"${path === selected[0] ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
+    <h1>${selected[0] ? selected[1] : financeTitle(lang)}</h1></div></header>
+    <nav class="finance-tabs" aria-label="${financeTitle(lang)}">${paths.map(([path, label]) => `<a href="${path === partyFinanceBase ? path : base + path}"${path === selected[0] ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
     <div data-finance-content aria-busy="true"><p role="status">${L('Ladataan…', 'Laddar…', 'Loading…')}</p></div>
   </div>`;
   const host = root.querySelector('[data-finance-content]');
   async function paint() {
     host.setAttribute('aria-busy', 'true');
-    const retry = host.querySelector('[data-finance-retry]');
-    if (retry) retry.disabled = true;
     let snapshot;
-    try {
-      snapshot = await loadSnapshot();
-    } catch {
-      if (!current()) return;
-      const source = selected[0] === '/2027' ? trackerGuidance : selected[0] === '/parties' ? partyDatasets : candidateDatasets;
-      host.innerHTML = `<p role="alert">${L('Vaalirahoitusaineistoa ei voitu ladata.', 'Valfinansieringsmaterialet kunde inte laddas.', 'The campaign finance data could not be loaded.')}</p>
-        <button type="button" class="finance-more" data-finance-retry>${L('Yritä uudelleen', 'Försök igen', 'Try again')}</button>
-        <p>${external(source, 'VTV')}</p>`;
-      const nextRetry = host.querySelector('[data-finance-retry]');
-      nextRetry.onclick = paint;
-      host.setAttribute('aria-busy', 'false');
-      if (retry) nextRetry.focus({ preventScroll: true });
-      return;
-    }
+    try { snapshot = await loadSnapshot(); } catch { /* Official sources remain available from the empty state. */ }
     if (!current()) return;
-    if (selected[0] === '/2027') trackerView(host, snapshot, ui, view);
+    if (isPartyLeaderboard) partyFundingView(host, snapshot, ui, view, { year: params.get('year'), titleFor });
+    else if (selected[0] === '/2027') trackerView(host, snapshot, ui, view);
     else if (selected[0] === '/organisations') await organisationView(host, snapshot, ui, params, view, current);
     else if (selected[0] === '/parties') {
       host.innerHTML = '<section data-party-receipts></section><section data-party-statements></section>';
-      partyReceiptView(host.querySelector('[data-party-receipts]'), snapshot, ui, view);
+      partyReceiptView(host.querySelector('[data-party-receipts]'), snapshot, ui, view, '', params);
       partyStatementsView(host.querySelector('[data-party-statements]'), snapshot?.statements || [], ui, view, code => partyLabel(code, titleFor));
     } else candidateView(host, snapshot, ui, params, members, view);
     if (!current()) return;
+    const sourceKeys = isPartyLeaderboard ? [snapshot?.sources?.recentAnnual ? 'recentAnnual' : 'annual', 'loans'] : selected[0] === '/parties' ? ['annual', 'statements']
+      : selected[0] === '/2027' ? ['advance', 'final'] : ['candidates'];
+    for (const key of sourceKeys) {
+      const source = snapshot?.sources?.[key];
+      if (!source) continue;
+      const message = source.state === 'retained'
+        ? L('Lähteen päivitys epäonnistui. Näytetään viimeksi vahvistettu aineisto', 'Källan kunde inte uppdateras. Senast verifierade material visas', 'The source refresh failed. Showing the last verified data')
+        : source.state === 'unavailable'
+          ? L('Lähde ei ole saatavilla', 'Källan är inte tillgänglig', 'The source is unavailable')
+          : source.state === 'current'
+            ? L('Lähde tarkistettu', 'Källan kontrollerad', 'Source checked')
+            : '';
+      const dataset = isPartyLeaderboard ? (key === 'loans' ? L('Lainat', 'Lån', 'Loans') : L('Tuet', 'Stöd', 'Contributions')) + ' · ' : '';
+      if (message) host.insertAdjacentHTML('beforeend', `<p class="finance-meta">${e(dataset + message)}${source.updatedAt ? ' · ' + e(ui.date(source.updatedAt)) : ''}.</p>`);
+    }
+    if (!snapshot) {
+      const label = L('Yritä uudelleen', 'Försök igen', 'Try again');
+      host.insertAdjacentHTML('beforeend', `<button type="button" class="finance-more" data-finance-retry>${label}</button>`);
+      host.querySelector('[data-finance-retry]').onclick = paint;
+    }
     host.setAttribute('aria-busy', 'false');
-    if (retry) host.closest('.finance-page').querySelector('h1').focus({ preventScroll: true });
   }
   await paint();
 }
 
-function partyLabel(code, titleFor) {
-  return titleFor(({ sdp: 'sd', rkp: 'r', liike: 'liik' })[code] || code);
-}
+const parliamentPartyCode = code => ({ sdp: 'sd', rkp: 'r', liike: 'liik' })[code] || code;
+const partyLabel = (code, titleFor) => titleFor(parliamentPartyCode(code));
 
 export function mountFinanceProfile(root, { route, lang, members, current, titleFor }) {
   const ui = copyFor(lang), { L, expense, funding, money } = ui;
@@ -535,29 +662,39 @@ export function mountFinanceProfile(root, { route, lang, members, current, title
   host.id = isMember ? 'member-finance' : 'party-finance';
   host.tabIndex = -1;
   const profileTitle = isMember ? financeTitle(lang) : L('Puoluerahoitus', 'Partifinansiering', 'Party funding');
-  host.innerHTML = `<h2>${profileTitle}</h2><p><a class="finance-entry" href="${base + (isMember ? '' : '/parties')}">${profileTitle} →</a></p>`;
+  host.innerHTML = `<h2>${profileTitle}</h2><p><a class="finance-entry" href="${isMember ? base : partyFinanceBase}">${profileTitle} →</a></p>`;
   if (target.matches('.member-insights')) target.before(host);
   else target.after(host);
   loadSnapshot().then(snapshot => {
     if (!current() || !host.isConnected) return;
     if (member) {
       const record = memberCampaign(campaignRows(snapshot), member);
-      if (!record) return;
+      if (!record) {
+        if (campaignRows(snapshot).length) host.insertAdjacentHTML('beforeend', `<p class="finance-meta">${L(
+          'Vuoden 2023 aineistosta ei löytynyt tähän edustajaan yhdistettyä ilmoitusta.',
+          'Ingen anmälan i materialet för 2023 har kopplats till ledamoten.',
+          'No disclosure in the 2023 dataset was matched to this MP.'
+        )}</p>`);
+        return;
+      }
       const donors = candidateDonors(snapshot);
       host.innerHTML = `<h2>${profileTitle}</h2><p class="finance-meta">${L('Eduskuntavaalit', 'Riksdagsvalet', 'Parliamentary election')} ${record.year}</p>
         <dl class="finance-metrics">${metric(expense, money(record.expenses))}${metric(funding, money(record.funding))}</dl>
-        ${profileDonors(donors ? donors.get(record.key) || [] : null, ui)}
+        ${fundingMix(record, ui)}
+        ${profileDonors(donors ? donors.get(record.key) || [] : null, ui, snapshot.lobbyingCoverage)}
         ${filingDetails(record, ui, false)}
         <p>${external(record.source, ui.source)}</p>
         <p><a href="${base}?candidate=${encodeURIComponent(record.key)}">${L('Tarkastele vaalirahoitusta', 'Utforska valfinansiering', 'Explore campaign finance')}</a></p>`;
       return;
     }
     host.innerHTML = `<h2>${L('Puoluerahoitus', 'Partifinansiering', 'Party funding')}</h2>
+      <details class="finance-details"><summary>${L('Tuet ja lainat 2025–2026', 'Stöd och lån 2025–2026', 'Contributions and loans 2025–2026')}</summary><div data-party-funding></div></details>
       <details class="finance-details"><summary>${L('Vuosittainen tuki', 'Årligt stöd', 'Annual contributions')}</summary><div data-party-receipts></div></details>
       <details class="finance-details"><summary>${L('Vaalikampanja 2023', 'Valkampanjen 2023', '2023 party campaign')}</summary>
         ${partyStatementsMarkup((snapshot.statements || []).filter(row => row.party === party), ui, () => titleFor(route.id))}
       </details>
-      <p><a href="${base}/parties">${L('Katso kaikki puoluerahoituksen tiedot', 'Visa alla uppgifter om partifinansiering', 'Browse all party funding')}</a></p>`;
+      <p><a href="${partyFinanceBase}">${L('Vertaa puolueiden tukia ja lainoja', 'Jämför partiernas stöd och lån', 'Compare party contributions and loans')}</a></p>`;
+    partyFundingView(host.querySelector('[data-party-funding]'), snapshot, ui, 'simple', { partyId, titleFor });
     partyReceiptView(host.querySelector('[data-party-receipts]'), snapshot, ui, 'simple', partyId);
   }).catch(() => { /* The profile retains its link to the finance view and its source links. */ });
 }
