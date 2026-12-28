@@ -127,6 +127,28 @@ test('EU public search retains Finnish notices and separates ad costs from campa
   assert(!JSON.stringify(notice).includes('@'));
 });
 
+test('a zero-notice EU snapshot can be published, staged and refreshed again', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'vahtikissa-eu-ads-'));
+  try {
+    await mkdir(join(directory, 'data'));
+    const options = { directory, selectedAdapters: [euRepositoryAdapter], now: () => new Date(firstCheck),
+      readPage: async (url, options) => options.format === 'json' ? { content: [], last: true } : '' };
+    const first = await publishPoliticalAds({ ...options, readPublished: async () => null });
+    assert.equal(first.snapshot.updatedAt, null);
+    assert.equal(first.snapshot.sources[0].status, 'ok');
+    assert.deepEqual(first.snapshot.notices, []);
+    const previous = JSON.parse(await stagedPoliticalAds(directory, true));
+    const second = await publishPoliticalAds({ ...options, readPublished: async () => previous,
+      readPage: async () => { throw new Error('offline'); } });
+    assert.equal(second.snapshot.sources[0].status, 'error');
+    assert.deepEqual(JSON.parse(await stagedPoliticalAds(directory, true)), second.snapshot);
+  } finally {
+    await rm(join(directory, 'data', 'political-ads.json'), { force: true });
+    await rmdir(join(directory, 'data'));
+    await rmdir(directory);
+  }
+});
+
 test('scheduled builds publish new rows, retain a temporarily unavailable source and omit raw data', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'vahtikissa-published-ads-'));
   const publishedFile = join(directory, 'data', 'political-ads.json');
