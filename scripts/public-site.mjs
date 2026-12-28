@@ -11,7 +11,8 @@ import { buildOrganizationPages } from '../etl/pipelines/organizations.mjs';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const filesAtRoot = ['LICENSE','THIRD_PARTY_NOTICES.md','manifest.webmanifest','robots.txt','index.html','offline.html'];
-const dataFiles = ['joulurahat', 'budget', 'elections-2023', 'election-polls', 'election-district-map',
+// Keep the public bulk Parliament download alongside the smaller route-specific files.
+const dataFiles = ['parliament', 'joulurahat', 'budget', 'elections-2023', 'election-polls', 'election-district-map',
   'influence', 'programmes', 'member-profiles', 'member-contacts', 'speech-analytics', 'speech-videos',
   'promise-evidence', 'promise-answers', 'ai-insights', 'home-calendar', 'speech-search', 'speech-wordclouds',
   'finance/mp-interests', 'lawmaking/pre_parliament', 'lawmaking/diffs/index'];
