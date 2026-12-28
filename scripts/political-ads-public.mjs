@@ -61,8 +61,14 @@ export function publicNotice(record) {
 }
 
 export function normalizePublishedAds(snapshot) {
-  if (snapshot?.version !== 1 || !timestamp(snapshot.updatedAt) || !Array.isArray(snapshot.sources)
-    || !Array.isArray(snapshot.notices) || !snapshot.notices.length) throw new Error('Invalid published political ads snapshot');
+  // The official repository can legitimately have no Finnish notices yet.
+  const emptyRepository = snapshot?.notices?.length === 0 && snapshot.sources?.length === 1
+    && snapshot.sources[0]?.slug === 'eu_repository' && snapshot.sources[0]?.noticeCount === 0;
+  if (snapshot?.version !== 1 || !Array.isArray(snapshot.sources) || !Array.isArray(snapshot.notices)
+    || (!snapshot.notices.length && !emptyRepository)
+    || (!timestamp(snapshot.updatedAt) && !(emptyRepository && snapshot.updatedAt === null))) {
+    throw new Error('Invalid published political ads snapshot');
+  }
   const state = { version: 1, sources: {} };
   for (const source of snapshot.sources) {
     if (!sourceSlugs.has(source?.slug) || Object.hasOwn(state.sources, source.slug)
@@ -87,6 +93,12 @@ export function normalizePublishedAds(snapshot) {
     throw new Error('Published political ads source counts do not match the notices');
   }
   return state;
+}
+
+export function officialAds(snapshot) {
+  const sources = snapshot.sources.filter(source => source.slug === 'eu_repository');
+  const notices = snapshot.notices.filter(notice => notice.publisherSlug === 'eu_repository');
+  return { version: snapshot.version, updatedAt: notices.length ? snapshot.updatedAt : null, sources, notices };
 }
 
 export function publicNoticeHash(notice) {
