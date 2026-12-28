@@ -424,7 +424,7 @@ export function renderSimple(root, context) {
   if (!['votes', 'members', 'speeches', 'legislation', 'sessions', 'parties'].includes(route.page)) return notFound(root, view);
   if (!route.id) {
     listPage(root, view, route.page);
-    if (route.page === 'legislation') import('./lawmaking-app.js').then(module => { if (current()) module.mountLawDetail(root); }).catch(() => {});
+    if (route.page === 'legislation') context.lawModule.mountLawDetail(root);
     return;
   }
   if (route.page === 'votes') return voteDetail(root, view, route.id);
@@ -436,7 +436,7 @@ export function renderSimple(root, context) {
   if (route.page === 'speeches') return speechDetail(root, view, route.id, context, current);
   if (route.page === 'legislation') {
     legislationDetail(root, view, route.id);
-    import('./lawmaking-app.js').then(module => { if (current()) module.mountLawDetail(root,route.id); }).catch(() => {});
+    context.lawModule.mountLawDetail(root,route.id);
     return;
   }
   return groupDetail(root, view, route.page, route.id);

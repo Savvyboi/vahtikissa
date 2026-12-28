@@ -208,6 +208,19 @@ export async function politicalAdsBody(directory = root) {
   return JSON.stringify(politicalAdsSnapshot(await readState(directory)));
 }
 
+// The publisher refreshes the public snapshot without creating the private importer state.
+export async function stagedPoliticalAds(directory, required = process.env.GITHUB_ACTIONS === 'true') {
+  let body;
+  try {
+    body = await readFile(resolve(directory, publicPath), 'utf8');
+  } catch (error) {
+    if (required || error.code !== 'ENOENT') throw error;
+    return politicalAdsBody(directory);
+  }
+  normalizePublishedAds(JSON.parse(body));
+  return body;
+}
+
 async function readPublishedAds() {
   const response = await fetch(publishedUrl, {
     cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(20_000),

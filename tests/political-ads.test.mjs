@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, rmdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -7,7 +7,7 @@ import { classifyAdFunding } from '../scripts/political-ads-actors.mjs';
 import { euRepositoryAdapter } from '../scripts/political-ads-eu.mjs';
 import { dateRangeFinnish } from '../scripts/political-ads-normalize.mjs';
 import { adapters } from '../scripts/political-ads-sources.mjs';
-import { importPoliticalAds, politicalAdsBody, publishPoliticalAds, syncPoliticalAds, updateSource } from '../scripts/sync-political-ads.mjs';
+import { importPoliticalAds, politicalAdsBody, stagedPoliticalAds, publishPoliticalAds, syncPoliticalAds, updateSource } from '../scripts/sync-political-ads.mjs';
 
 const html = await readFile(new URL('./fixtures/alma-political-ads.html', import.meta.url), 'utf8');
 const alma = adapters.find(adapter => adapter.source.slug === 'alma');
@@ -147,11 +147,14 @@ test('scheduled builds publish new rows, retain a temporarily unavailable source
     assert.equal(second.snapshot.notices.length, 6);
     assert.equal(second.snapshot.updatedAt, laterCheck);
     const published = await readFile(publishedFile, 'utf8');
+    assert.equal(await stagedPoliticalAds(directory, true), published);
     assert.deepEqual(JSON.parse(published), second.snapshot);
     assert.doesNotMatch(published, /privateContact|hidden@example/u);
     await assert.rejects(readFile(join(directory, 'data', 'political-ads-source.json')), { code: 'ENOENT' });
     await assert.rejects(publishPoliticalAds({ directory, selectedAdapters: [], readPublished: async () => null }), /Invalid published/u);
     assert.equal(await readFile(publishedFile, 'utf8'), published);
+    await writeFile(publishedFile, await politicalAdsBody(directory));
+    await assert.rejects(stagedPoliticalAds(directory, true), /Invalid published political ads snapshot/u);
   } finally {
     await rm(publishedFile, { force: true });
     await rmdir(join(directory, 'data'));

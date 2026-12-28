@@ -3,7 +3,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { helsinkiDate } from '../campaign-finance-data.js';
 import { pruneFinance } from './sync-campaign-finance.mjs';
-import { politicalAdsBody } from './sync-political-ads.mjs';
+import { stagedPoliticalAds } from './sync-political-ads.mjs';
 import { loadRecordPages } from './build-record-pages.mjs';
 import { writeInterests } from '../etl/pipelines/interests.mjs';
 import { updateWatchdog, watchdogPages } from '../etl/pipelines/watchdog.mjs';
@@ -89,7 +89,7 @@ export async function buildPublicSite() {
   pages.set('data/campaign-finance.json', finance);
   const state = await updateWatchdog(root, JSON.parse(finance), now);
   for (const [file, body] of watchdogPages(state, helsinkiDate(now))) pages.set(file, body);
-  pages.set('data/political-ads.json', await politicalAdsBody(root));
+  pages.set('data/political-ads.json', await stagedPoliticalAds(root));
   const networks = await read('networks/index');
   delete networks.files['reference-extraction.json'];
   files.delete('data/networks/index.json');

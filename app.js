@@ -669,11 +669,12 @@ function render(position){
   // The allocations have their own dataset and only need the small overview for site metadata.
   const dataRoute = isJoulurahat(r) ? { page: 'overview' } : r;
   if(!parliamentLoader.routeReady(dataRoute,view))loadingView();
-  const [routeData,viewModule,,followingControls,homeStories]=await Promise.all([
+  const [routeData,viewModule,,followingControls,homeStories,lawModule]=await Promise.all([
     parliamentLoader.loadRoute(dataRoute,view),loadViewModule(r,view),
     ['votes','legislation','programmes','following'].includes(r.page)?loadAIInsights():null,
     r.page==='members'&&r.id?import('./following-controls.js'):null,
     r.page==='overview'?import('./bill-stories/home.js'):null,
+    r.page==='legislation'?import('./lawmaking-app.js'):null,
     r.page!=='overview'?loadCollectionTools():null,
     r.page === 'speeches' || (r.id && ['members', 'sessions'].includes(r.page)) ? loadSpeechVideos() : null
   ]);
@@ -800,7 +801,7 @@ function render(position){
     import('./vote-share.js').then(module => module.mountVoteShare(root, { voteId: r.id, lang, current })).catch(() => {});
   };
   if(readingView==='simple'){
-    const pending=viewModule.renderSimple(root,{data,lang,route:r,loadSpeechTexts,speechTexts,titleFor});
+    const pending=viewModule.renderSimple(root,{data,lang,route:r,loadSpeechTexts,speechTexts,titleFor,lawModule});
     if (r.page === 'overview') loadOverviewCalendar(root.querySelector('[data-home-data]'), data.calendar, current);
     if(homeStories) {
       root.querySelector('[data-home-stories]')?.insertAdjacentHTML('beforebegin',homeStories.renderHomeFeaturedStory(lang));
@@ -817,11 +818,7 @@ function render(position){
   if(r.page==='about')viewModule.mountAboutProject(root.querySelector('[data-about-project]'),ui);
   homeStories?.mountHomeStoryTray(root,lang);
   if(r.page==='votes'&&r.id&&data.votes.some(vote=>vote.id===r.id))bindVoteFilters(r.id);
-  if(r.page==='legislation'){
-    const {mountLawDetail}=await import('./lawmaking-app.js');
-    if(!current())return;
-    mountLawDetail(root,r.id);
-  }
+  lawModule?.mountLawDetail(root,r.id);
   if(r.page==='legislation'&&r.id){const item=data.legislation.find(matter=>matter.id===r.id);if(item)decorateLegislationDetail(item)}
   if(r.page==='overview'){
     loadOverviewCalendar(root.querySelector('[data-home-data]'), data.calendar, current);
