@@ -4,7 +4,7 @@ import { buildMemberProfiles } from './member-profiles.mjs';
 import { buildWordClouds } from '../speech-research.js';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { normalizeParty, normalizeVote, buildIndexes, deriveMembers, isInRange, START_DATE } from './lib.mjs';
+import { normalizeParty, normalizeVote, buildIndexes, deriveMembers, isInRange, START_DATE, validateRollCalls } from './lib.mjs';
 import { buildSpeechAnalytics, normalizeSpeechSearchText } from '../app-utils.js';
 import { retryDelayMs } from './http-retry.mjs';
 
@@ -246,7 +246,9 @@ export async function sync() {
   const voteDates = Object.fromEntries(votes.map(vote => [vote.id, vote.date]));
   const derived = deriveMembers(ballots.map(ballot => ({ ...ballot, date: voteDates[ballot.voteId] || '' })), speeches);
   const { members: officialMembers } = await fetchParliamentMembers(request, { memberIds: derived.map(member=>member.id) });
+  const last_fetched_at = new Date().toISOString();
   const memberProfiles = buildMemberProfiles(officialMembers, derived.map(member=>member.id));
+  memberProfiles.metadata.last_fetched_at = last_fetched_at;
   const memberById = new Map(officialMembers.map(member => [clean(member.henkilonro), member]));
   const members = derived.map(member => {
     const official = memberById.get(member.id);
@@ -275,6 +277,8 @@ export async function sync() {
   const metadata = { generatedAt: new Date().toISOString(), source: API, startDate: START_DATE, latest: { vote: votes[0]?.date || '', speech: speeches[0]?.date || '', session: sessions[0]?.date || '', matter: legislation[0]?.latestDate || '' }, counts: { votes: votes.length, ballots: ballots.length, speeches: speeches.length, members: members.length, parties: Object.keys(indexes.parties).length, sessions: sessions.length, legislation: legislation.length, amendments: votes.filter(vote => vote.isAmendment).length } };
   const packedBallots = ballots.map(ballot => [ballot.voteId, ballot.mpId, ballot.party, ballot.choice]);
   const data = { metadata, votes, ballots: packedBallots, speeches, members: membersWithStats, sessions, legislation, parties: Object.values(indexes.parties).sort((a, b) => b.stats.votes - a.stats.votes) };
+  metadata.last_fetched_at = last_fetched_at;
+  validateRollCalls(data);
   await mkdir(OUT, { recursive: true });
   await writeFile(new URL('parliament.json', OUT), `${JSON.stringify(data)}\n`);
   await Promise.all(speechTextChunks.map((chunk, index) => writeFile(new URL(`speech-texts-${index}.json`, OUT), `${JSON.stringify(chunk)}\n`)));

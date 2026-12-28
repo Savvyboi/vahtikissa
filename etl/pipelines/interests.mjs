@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { helsinkiDay } from '../../app-utils.js';
 import { businessId } from '../../campaign-finance-data.js';
 import { normalizeBusinessId, normalizeMpId } from '../lib/normalize.mjs';
+import { publicInfluence, readPolicy } from '../lib/editorial.mjs';
 
 const DATA = new URL('../../data/', import.meta.url);
 const OUT = new URL('finance/', DATA);
@@ -40,20 +41,16 @@ const DOMAINS = [
 
 const text = value => String(value ?? '').normalize('NFC').trim();
 const compact = value => text(value).replace(/\s+/gu, ' ');
-const organizationKey = value => compact(value).toLocaleLowerCase('fi').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const languagePair = (fi, sv) => sv && sv !== fi ? { fi, sv } : { fi };
 const rolePart = value => compact(value).replace(/^[\s,:;()\-–]+|[\s,:;()\-–.]+$/gu, '');
 
 function organizationRegistry(lobbying) {
   const registry = new Map();
   for (const row of lobbying || []) {
-    const key = organizationKey(row.actor);
     const id = businessId(normalizeBusinessId(row.companyId));
-    if (!key || !id) continue;
-    if (!registry.has(key)) registry.set(key, new Map());
-    const matches = registry.get(key);
-    if (!matches.has(id)) matches.set(id, new Set());
-    if (row.industry) matches.get(id).add(compact(row.industry));
+    if (!id) continue;
+    if (!registry.has(id)) registry.set(id, new Set());
+    if (row.industry) registry.get(id).add(compact(row.industry));
   }
   return registry;
 }
@@ -112,10 +109,8 @@ function structuredEntry(row, seats, registry) {
   const organization = OWNER.test(role || '') && !CORPORATE.test(parsed.organization || '')
     && !BUSINESS_ID.test(description) ? '' : parsed.organization;
   const business = organization ? BUSINESS_ID.exec(description) : null;
-  const explicitId = businessId(normalizeBusinessId(business?.[1] || business?.[2]));
-  const matches = registry.get(organizationKey(organization));
-  const exactId = business ? explicitId : (matches?.size === 1 ? matches.keys().next().value : '');
-  const industries = matches?.get(exactId);
+  const exactId = businessId(normalizeBusinessId(row.companyId || business?.[1] || business?.[2]));
+  const industries = registry.get(exactId);
   const industry = industries?.size === 1 ? industries.values().next().value : '';
   const category = categoryFor(row, organization, role);
   const amounts = row.type === 'income' ? [...description.matchAll(EURO_AMOUNT)] : [];
@@ -189,6 +184,8 @@ export function buildInterests(influence, profiles) {
     version: 1,
     metadata: {
       interestsAsOf: helsinkiDay(influence.metadata?.generatedAt),
+      generatedAt: influence.metadata?.generatedAt,
+      last_fetched_at: influence.metadata?.last_fetched_at,
       committeeAsOf,
       committeeUrl: COMMITTEES_URL
     },
@@ -201,7 +198,7 @@ export function buildInterests(influence, profiles) {
 export async function writeInterests() {
   const [influence, profiles] = await Promise.all(['influence.json', 'member-profiles.json']
     .map(async name => JSON.parse(await readFile(new URL(name, DATA), 'utf8'))));
-  const output = buildInterests(influence, profiles);
+  const output = buildInterests(publicInfluence(influence, await readPolicy()), profiles);
   const file = new URL('mp-interests.json', OUT);
   const temporary = new URL(`mp-interests.json.${process.pid}.tmp`, OUT);
   await mkdir(OUT, { recursive: true });

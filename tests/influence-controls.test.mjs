@@ -53,9 +53,10 @@ test('member routes default to their interests and malformed optional URL refine
   const hash=influenceHash('#/influence/1','gifts',influenceSelection(),collectionState('date','desc'));
   assert.equal(readInfluenceURL(hash,'Åsa Ääkkönen').state.mp,'all','Explicitly clearing a member remains cleared when shared');
 });
-test('MP names link by official ID or exact name in either source order; ambiguous names remain text',()=>{
+test('MP links require a parliamentary ID, including when a name is unique',()=>{
   const members=[{id:'1',firstName:'Åsa',lastName:'Ääkkönen'}];
-  assert.match(memberNameLink({},members,'Ääkkönen Åsa'),/href="#\/members\/1"/);
+  assert.equal(memberNameLink({},members,'Ääkkönen Åsa'),'Ääkkönen Åsa');
+  assert.match(memberNameLink({mpId:'1'},members,'Ääkkönen Åsa'),/href="#\/members\/1"/);
   assert.match(memberNameLink({mpId:'2',mpName:'<Test>'},members),/&lt;Test&gt;/);
   assert.equal(memberNameLink({},[...members,{...members[0],id:'3'}],'Åsa Ääkkönen'),'Åsa Ääkkönen');
 });

@@ -196,7 +196,7 @@ function civicFixture() {
     metadata: { generatedAt: '2026-10-22T08:00:00Z', parliamentSource: 'https://example.org/gifts', transparencySource: 'https://example.org/lobbying' },
     counts: { gifts: 1, lobbyingTopics: 1 },
     gifts: [{ id: 'gift1', mpId: '1', reported: '1.9.2026', description: 'Book', donor: 'Library', used: 'Earlier' }],
-    targets: [{ id: 42, kind: 'mp', fi: { name: 'Aino Yksi' } }],
+    targets: [{ id: 42, kind: 'mp', mpId: '1', fi: { name: 'Aino Yksi' } }],
     lobbying: [{ id: 'notification-topic1', notificationId: 123, actor: 'Organisation', topic: 'School funding', reported: '2026-10-05', targetIds: [42], period: { start: '2026-01-01', end: '2026-06-30' } }]
   };
 }
@@ -214,7 +214,7 @@ test('Gifts and lobbying are opt-in, source-specific, and preserve disclosure da
   assert.equal(gift.records[0].date, '2026-09-01');
   assert.equal(gift.records[0].id, 'gift1');
   assert.equal(gift.records[0].url, 'https://example.org/gifts');
-  assert.equal(lobbying.coverage, 'unique-name');
+  assert.equal(lobbying.coverage, 'explicit-mp-id');
   assert.equal(lobbying.records[0].id, 'notification-topic1');
   assert.deepEqual(lobbying.records[0].period, { start: '2026-01-01', end: '2026-06-30' });
   await loadFollowingData({ parliamentLoader: loader, core, members: ['1'], fetchJSON, includeInfluence: true });
@@ -222,15 +222,15 @@ test('Gifts and lobbying are opt-in, source-specific, and preserve disclosure da
   clearFollowingDataCache();
 });
 
-test('Lobbying name associations require one exact MP name and never include assistants', () => {
+test('Lobbying requires a parliamentary ID and excludes assistants and name-only matches', () => {
   const members = [{ id: '1', firstName: 'Aino', lastName: 'Yksi' }, { id: '2', firstName: 'Matti', lastName: 'Kaksi' }];
   const targets = new Map([
-    ['1', { kind: 'mp', fi: { name: '  AINO  YKSI  ' } }],
-    ['2', { kind: 'assistant', fi: { name: 'Aino Yksi' } }],
-    ['3', { kind: 'mp', fi: { name: 'Aino' } }]
+    ['1', { kind: 'mp', mpId: '1', fi: { name: '  AINO  YKSI  ' } }],
+    ['2', { kind: 'assistant', mpId: '2', fi: { name: 'Aino Yksi' } }],
+    ['3', { kind: 'mp', fi: { name: 'Matti Kaksi' } }]
   ]);
   assert.deepEqual(lobbyingMemberIds({ targetIds: [1, 2, 3] }, targets, members), ['1']);
-  assert.deepEqual(lobbyingMemberIds({ targetIds: [1] }, targets, [...members, { ...members[0], id: '3' }]), []);
+  assert.deepEqual(lobbyingMemberIds({ targetIds: [1] }, targets, [members[1]]), []);
 });
 
 test('Failed or incomplete civic loads are not successful empty snapshots and can retry', async () => {

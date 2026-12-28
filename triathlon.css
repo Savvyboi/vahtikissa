@@ -1,27 +1,14 @@
 .triathlon-person {
-  margin: 0 0 .65rem;
-}
-
-.triathlon-portrait {
-  display: block;
-  width: 68px;
-  height: auto;
+  display: inline-block;
+  padding: .5rem .85rem;
+  margin-bottom: .65rem;
+  border: 1px solid currentColor;
   border-radius: 8px;
-}
-
-.triathlon-portrait[draggable="true"] {
+  font-weight: 700;
   cursor: grab;
 }
 
-.triathlon-portrait[draggable="true"]:active {
-  cursor: grabbing;
-}
-
-.triathlon-credit {
-  margin: 0.3rem 0 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
+.triathlon-person:active { cursor: grabbing; }
 
 .triathlon-excerpt {
   margin-bottom: .85rem;

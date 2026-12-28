@@ -185,20 +185,5 @@ export const structure = {
       "https://www.avoimuusrekisteri.fi/en/ohjeita/mista-toiminnasta-ilmoitetaan",
       "https://healthicons.org/licenses"
     ]
-  },
-  "gambling-disclosures": {
-    "type": "ticket",
-    "dates": [
-      "2025-05-07",
-      "2025-08-27",
-      "2025-09-16"
-    ],
-    "accent": -1,
-    "urls": [
-      "https://api.eduskunta.fi/api/v1/asiakirjat/edktunnus/EDK-2025-AK-20948",
-      "https://api.eduskunta.fi/api/v1/kansanedustajat/1425",
-      "https://public.api.avoimuusrekisteri.fi/open-data-activity-notification/diary-number/VEI-24-699-T",
-      "https://api.eduskunta.fi/api/v1/asiakirjat/edktunnus/EDK-2025-AK-60348"
-    ]
   }
 };

@@ -239,13 +239,6 @@ html[data-theme|="art"] .member-cover-banner {
 }
 
 html[data-theme|="art"] .member-identity h1 { font-size: clamp(2.1rem, 4.5vw, 4rem); line-height: 1; }
-html[data-theme|="art"] :is(.member-avatar, .member-avatar .member-portrait-large) { border-radius: 0; }
-html[data-theme|="art"] .member-avatar { border: 1px solid var(--control-line); padding: .3rem; }
-html[data-theme|="art"] .member-avatar .member-portrait-large {
-  width: clamp(4.5rem, 9vw, 6.75rem);
-  height: clamp(5.5rem, 11vw, 8rem);
-}
-
 html[data-theme|="art"] :is(.vote-summary, .detail-grid > .aside) {
   padding: clamp(.85rem, 2vw, 1.4rem);
   border: 1px solid var(--control-line);

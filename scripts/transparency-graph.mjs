@@ -5,7 +5,7 @@ import { forceSimulation, forceManyBody, forceLink, forceCenter, forceCollide, f
 import { selectTransparencyView } from '../transparency-model.js';
 import { parseGiftDisclosure } from '../civic-utils.js';
 
-export const METHOD_VERSION = 'transparency-2';
+export const METHOD_VERSION = 'transparency-3';
 const clean = value => String(value ?? '').normalize('NFC').replace(/\s+/gu, ' ').trim();
 const norm = value => clean(value).toLocaleLowerCase('fi');
 const unique = values => [...new Set(values)].sort();
@@ -120,7 +120,7 @@ export function precomputeMetrics(nodes, edges) {
 export function buildTransparencyGraph({ influence, parliament, profiles = {}, committeeIndex = {}, governmentParties }) {
   const asOf = influence.metadata.generatedAt.slice(0, 10), profileMap = profiles.members || profiles;
   governmentParties ||= unique(parliament.members.filter(member => (profileMap[String(member.id)]?.government?.fi || []).some(role => role.from <= asOf && (!role.to || role.to >= asOf))).map(member => member.party));
-  const committeeNames = new Map(), committeeNodes = new Map(), nodes = [], mpMap = new Map(), names = new Map();
+  const committeeNames = new Map(), committeeNodes = new Map(), nodes = [], mpMap = new Map();
   for (const member of parliament.members) {
     const profile = profileMap[String(member.id)] || {}, name = clean(`${member.firstName} ${member.lastName}`);
     const memberships = (profile.committees || []).map(row => ({ id: row.id.replace(/\d+$/u, ''), from: row.from, to: row.to || asOf, role: row.role?.fi || '' }));
@@ -129,21 +129,16 @@ export function buildTransparencyGraph({ influence, parliament, profiles = {}, c
     const node = { id: `mp:${member.id}`, mpId: String(member.id), type: 'mp', name, party: member.party, isGovernment: governmentParties.includes(member.party), committees: unique(memberships.filter(r => r.from <= asOf && r.to >= asOf).map(r => r.id)), memberships, electoralDistrict: profile.district?.fi || '', status: profile.status || '', isMinister: (profile.government?.fi || []).some(r => r.from <= asOf && (!r.to || r.to >= asOf)), eiIndex: 0 };
     nodes.push(node); mpMap.set(String(member.id), node);
     node.sourceUrl = profile.sourceUrl || `${influence.metadata.parliamentSource}/${member.id}`;
-    if (!names.has(norm(name))) names.set(norm(name), []);
-    names.get(norm(name)).push(node);
   }
-  const companiesByName = new Map(), organizations = new Map(), records = {}, edgeMap = new Map();
-  for (const row of influence.lobbying || []) {
-    const key = normalizeOrgName(row.actor);
-    if (row.companyId) { if (!companiesByName.has(key)) companiesByName.set(key, new Set()); companiesByName.get(key).add(row.companyId); }
-  }
-  const organization = (name, businessId, industry = '') => {
+  const organizations = new Map(), records = {}, edgeMap = new Map();
+  const organization = (name, businessId, industry = '', disclosureId) => {
     name = clean(name).replace(/,\s*(?:ruotsiksi|på svenska)\s.*$/iu, '').replace(/[.,;]$/u, ''); const key = normalizeOrgName(name);
     if (key.length < 2 || /^(?:ei|none|tuntematon|yksityishenkilö)$/u.test(key)) return null;
-    const candidates = companiesByName.get(key);
-    const yTunnus = businessId || (candidates?.size === 1 ? [...candidates][0] : null);
-    const id = yTunnus ? `org:yt:${yTunnus}` : `org:name:${hash(key)}`;
-    if (!organizations.has(id)) organizations.set(id, { id, type: 'org', name, category: classifyOrganization(name, industry), yTunnus, aliases: [], identity: yTunnus ? businessId ? 'business-id' : 'unique-normalized-name-to-business-id' : candidates?.size > 1 ? 'ambiguous-name-unmerged' : 'normalized-name', eiIndex: 0, partyBreakdown: {} });
+    // A name in one disclosure is a label, not a join key for other records.
+    const yTunnus = clean(businessId) || null;
+    if (!yTunnus && !disclosureId) return null;
+    const id = yTunnus ? 'org:yt:' + yTunnus : 'org:record:' + hash(disclosureId);
+    if (!organizations.has(id)) organizations.set(id, { id, type: 'org', name, category: classifyOrganization(name, industry), yTunnus, aliases: [], identity: yTunnus ? 'business-id' : 'single-disclosure', eiIndex: 0, partyBreakdown: {} });
     const node = organizations.get(id);
     if (!node.aliases.includes(name)) node.aliases.push(name);
     return node;
@@ -152,13 +147,15 @@ export function buildTransparencyGraph({ influence, parliament, profiles = {}, c
     if (!mp || !org) return false;
     const recordId = `${layer}:${row.id}`;
     const lobbyingSource = row.diaryNumber ? `${influence.metadata.transparencySource}/diary-number/${encodeURIComponent(row.diaryNumber)}` : influence.metadata.transparencySource;
-    if (!records[recordId]) records[recordId] = { ...row, layer, sourceUrl: row.sourceUrl || (layer === 'lobbaus' ? lobbyingSource : profileMap[mp.mpId]?.sourceUrl || `${influence.metadata.parliamentSource}/${mp.mpId}`) };
+    if (!records[recordId]) records[recordId] = { ...row, layer, snapshotAt: influence.metadata.generatedAt,
+      last_fetched_at: influence.metadata.last_fetched_at,
+      sourceUrl: row.sourceUrl || (layer === 'lobbaus' ? lobbyingSource : profileMap[mp.mpId]?.sourceUrl || `${influence.metadata.parliamentSource}/${mp.mpId}`) };
     const key = `${mp.id}|${org.id}`;
     if (!edgeMap.has(key)) edgeMap.set(key, { id: `tie:${hash(key)}`, source: org.id, target: mp.id, details: [] });
     const edge = edgeMap.get(key);
     if (edge.details.some(d => d.id === recordId && d.viaCommittee === (extra.viaCommittee || null) && d.targetId === extra.targetId)) return false;
     const periods = layer === 'lobbaus' ? Array.from({ length: Number(row.period.end.slice(0, 4)) - Number(row.period.start.slice(0, 4)) + 1 }, (_, i) => String(Number(row.period.start.slice(0, 4)) + i)) : [String(row.year)];
-    edge.details.push({ id: recordId, layer, periods, heIds: layer === 'lobbaus' ? extractHEIds(row.topic) : [], board: false, inferred: false, viaCommittee: null, organizationIdentity: row.companyId ? 'business-id' : org.yTunnus ? 'unique-normalized-name-to-business-id' : org.identity, ...extra });
+    edge.details.push({ id: recordId, layer, periods, heIds: layer === 'lobbaus' ? extractHEIds(row.topic) : [], board: false, inferred: false, viaCommittee: null, organizationIdentity: org.identity, ...extra });
     return true;
   };
   const coverage = { interests: (influence.interests || []).length, gifts: (influence.gifts || []).length, lobbying: (influence.lobbying || []).length, omittedInterests: 0, unresolvedTargets: 0, ambiguousTargets: 0, inferredCommitteeAssociations: 0, unclosedLobbying: 0 };
@@ -166,26 +163,28 @@ export function buildTransparencyGraph({ influence, parliament, profiles = {}, c
   for (const row of influence.interests || []) {
     const extracted = interestOrganizations(row);
     if (!extracted.length) coverage.omittedInterests++;
-    for (const item of extracted) add(mpMap.get(String(row.mpId)), organization(item.name, row.companyId), row, 'sidonnaisuus', { board: item.board, extraction: item.extraction });
+    for (const item of extracted) add(mpMap.get(String(row.mpId)), organization(item.name, row.companyId, '', 'interest:' + row.id + ':' + item.name), row, 'sidonnaisuus', { board: item.board, extraction: item.extraction });
   }
   for (const stored of influence.gifts || []) {
     // Older source snapshots used a single-line parser. Re-read the preserved
     // original instead of silently dropping multiline donors until the next sync.
     const { raw, ...parsed } = stored.raw?.fi ? parseGiftDisclosure(stored.raw.fi) : {};
     const row = { ...stored, ...parsed };
-    add(mpMap.get(String(row.mpId)), organization(row.donor, row.companyId), row, 'lahja');
+    add(mpMap.get(String(row.mpId)), organization(row.donor, row.companyId, '', 'gift:' + row.id), row, 'lahja');
   }
   const targets = new Map((influence.targets || []).map(t => [String(t.id), t]));
   for (const row of influence.lobbying || []) {
     if (!row.period?.start || !row.period?.end || row.period.end < row.period.start || row.period.end >= asOf) { coverage.unclosedLobbying++; continue; }
     const org = organization(row.actor, row.companyId, row.industry);
     for (const targetId of unique((row.targetIds || []).map(String))) {
-      const target = targets.get(targetId), candidates = target?.kind === 'mp' || target?.kind === 'minister' ? names.get(norm(target.fi?.name || target.sv?.name)) || [] : [];
-      if (candidates.length === 1) add(candidates[0], org, row, 'lobbaus', { identity: 'unique-exact-name', targetId });
-      else if (candidates.length > 1) coverage.ambiguousTargets++;
-      else {
+      const target = targets.get(targetId);
+      if (target?.kind === 'mp' || target?.kind === 'minister') {
+        const mp = mpMap.get(String(target.mpId));
+        if (mp && org) add(mp, org, row, 'lobbaus', { identity: 'parliament-id', targetId });
+        else coverage.unresolvedTargets++;
+      } else {
         const committee = [target?.fi?.unit, target?.fi?.department, target?.fi?.organization, target?.sv?.unit].map(label => committeeNames.get(norm(label))).find(Boolean);
-        if (committee) for (const mp of mpMap.values()) {
+        if (committee && org) for (const mp of mpMap.values()) {
           if (mp.memberships.some(m => m.id === committee && m.from <= row.period.end && m.to >= row.period.start && !/Varajäsen/iu.test(m.role))) {
             if (add(mp, org, row, 'lobbaus', { inferred: true, viaCommittee: committee, targetId, identity: 'committee-membership-overlap' })) coverage.inferredCommitteeAssociations++;
           }
@@ -254,8 +253,8 @@ export function buildTransparencyGraph({ influence, parliament, profiles = {}, c
   const matters = new Map((parliament.legislation || []).map(matter => [matter.id, matter]));
   const bills = unique(edges.flatMap(edge => edge.heIds)).map(he => { const matter = matters.get(he); return { id: `bill:${he}`, type: 'bill', name: he, heId: he, title: matter?.title || '', available: !!matter, voteCount: matter?.voteIds?.length || 0, committees: (committeeIndex.matters?.[he] || []).map(c => c.id.replace(/\d+$/u, '')) }; });
   const result = {
-    graph: { schemaVersion: 1, asOf, nodes, edges, bills, mpInterlocks, orgCoalitions: [...coalitions.values()].map(edge => ({ ...edge, weight: edge.sharedTopics.length })).sort((a, b) => b.weight - a.weight || a.id.localeCompare(b.id)).slice(0, 150), coverage,
-      method: { version: METHOD_VERSION, centralityScope: 'full snapshot; metrics are not recalculated when filtering', betweenness: 'exact unweighted undirected Brandes, normalized by (n-1)(n-2)', pagerank: 'weighted undirected, damping 0.85, sums to 1', community: 'weighted Louvain, resolution 1, seed 2026; descriptive clusters', force: 'offline d3-force, seed 2026, 220 ticks', weight: '3*interests + 2.5*gifts + 1.5*ln(1+lobbying)', lobbying: 'deduplicated disclosed topic records; not meetings; only closed reporting periods', identity: 'exact unique full-name matches; ambiguous names omitted; business IDs take precedence over legal-suffix-normalized names', committee: 'inferred from ordinary membership overlapping a reporting period; never evidence of personal contact', interests: 'short explicit role text only; raw evidence retained; unresolved narratives, assets, debts and income omitted', interlocks: 'explicit board, supervisory-board or executive-board roles only; shared organisation and disclosure year; councils and delegates alone are excluded; no claim of simultaneous board service', eiIndex: 'MPs: unique cross-party vs same-party board peers. Organisations: cross-bloc vs same-bloc pairs of linked MPs. Zero if insufficient ties.', government: { parties: governmentParties, asOf, meaning: 'snapshot party alignment, not historical cabinet membership' }, categories: 'keyword heuristics; not an official classification', interpretation: 'Observed and inferred associations do not establish influence, improper conduct or lobbying effectiveness.' } }, records
+    graph: { schemaVersion: 1, asOf, snapshotAt: influence.metadata.generatedAt, nodes, edges, bills, mpInterlocks, orgCoalitions: [...coalitions.values()].map(edge => ({ ...edge, weight: edge.sharedTopics.length })).sort((a, b) => b.weight - a.weight || a.id.localeCompare(b.id)).slice(0, 150), coverage,
+      method: { version: METHOD_VERSION, centralityScope: 'full snapshot; metrics are not recalculated when filtering', betweenness: 'exact unweighted undirected Brandes, normalized by (n-1)(n-2)', pagerank: 'weighted undirected, damping 0.85, sums to 1', community: 'weighted Louvain, resolution 1, seed 2026; descriptive clusters', force: 'offline d3-force, seed 2026, 220 ticks', weight: '3*interests + 2.5*gifts + 1.5*ln(1+lobbying)', lobbying: 'deduplicated disclosed topic records; not meetings; only closed reporting periods', identity: 'Parliament person IDs and organisation registry IDs only. Unidentified organisations are shown separately for each disclosure.', committee: 'inferred from ordinary membership overlapping a reporting period; never evidence of personal contact', interests: 'short explicit role text only; raw evidence retained; unresolved narratives, assets, debts and income omitted', interlocks: 'explicit board, supervisory-board or executive-board roles only; shared organisation and disclosure year; councils and delegates alone are excluded; no claim of simultaneous board service', eiIndex: 'MPs: unique cross-party vs same-party board peers. Organisations: cross-bloc vs same-bloc pairs of linked MPs. Zero if insufficient ties.', government: { parties: governmentParties, asOf, meaning: 'snapshot party alignment, not historical cabinet membership' }, categories: 'keyword heuristics; not an official classification', interpretation: 'Observed and inferred associations do not establish influence, improper conduct or lobbying effectiveness.' } }, records
   };
   result.graph.layouts = {};
   result.graph.committees = [...committeeNodes.values()].sort((a, b) => a.name.localeCompare(b.name));

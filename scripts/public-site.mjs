@@ -8,6 +8,9 @@ import { loadRecordPages } from './build-record-pages.mjs';
 import { writeInterests } from '../etl/pipelines/interests.mjs';
 import { updateWatchdog, watchdogPages } from '../etl/pipelines/watchdog.mjs';
 import { buildOrganizationPages } from '../etl/pipelines/organizations.mjs';
+import { publicInfluence, publicInsights, readPolicy } from '../etl/lib/editorial.mjs';
+import { summarizeExperts } from '../etl/pipelines/experts.mjs';
+import { credits } from './attribution.mjs';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const filesAtRoot = ['LICENSE','THIRD_PARTY_NOTICES.md','manifest.webmanifest','robots.txt','index.html','offline.html'];
@@ -49,8 +52,7 @@ export async function publicFiles(root = projectRoot) {
   }
   await addDirectory('data/lawmaking', /^(?:pevl_monitor|eu_matters|committee_experts|experts-\d{4}|citizens_initiatives)\.json$/u);
   await addDirectory('data/eu', /^(?:index-)?(?:fi|sv|en)\.json$/u);
-  await addDirectory('assets/members', /^\d+\.webp$/u);
-  const ai = await read('data/ai-insights.json');
+  const ai = publicInsights(await read('data/ai-insights.json'), await readPolicy());
   for (const records of Object.values(ai.records || {})) {
     for (const { file } of Object.values(records)) {
       if (/^[a-f0-9]{64}\.json$/u.test(file || '')) files.add('data/ai/' + file);
@@ -71,9 +73,46 @@ export async function publicFiles(root = projectRoot) {
   return files;
 }
 
-export async function buildSearchPages(root, files, now = new Date(), finance) {
+export async function buildSearchPages(root, files, now = new Date(), finance, policy) {
   const pages = await loadRecordPages();
-  const organizations = await buildOrganizationPages(root, JSON.parse(finance ?? await financeBody(root, now)), helsinkiDate(now));
+  const read = async file => JSON.parse(await readFile(resolve(root, 'data', file + '.json'), 'utf8'));
+  policy ??= await readPolicy();
+  const influence = publicInfluence(await read('influence'), policy);
+  const ai = publicInsights(await read('ai-insights'), policy);
+  const attribution = { modified_by: 'Vahtikissa', sources: [credits.parliament, credits.register] };
+  pages.set('data/influence.json', JSON.stringify({ ...influence, attribution }));
+  const parliamentCredit = { ...attribution, sources: [credits.parliament] };
+  pages.set('data/ai-insights.json', JSON.stringify({ ...ai, attribution: parliamentCredit }));
+  pages.set('data/attribution.json', JSON.stringify({ modified_by: 'Vahtikissa', sources: credits }));
+  for (const [file, ids] of [
+    ['parliament', ['parliament']], ['member-profiles', ['parliament']], ['parliament/core', ['parliament']],
+    ['parliament/overview', ['parliament']], ['budget', ['treasury']], ['elections-2023', ['statistics']],
+    ['lawmaking/pre_parliament', ['ministry']], ['finance/mp-interests', ['parliament', 'register']]
+  ]) {
+    const data = await read(file);
+    data.attribution = { ...attribution, sources: ids.map(id => credits[id]) };
+    pages.set('data/' + file + '.json', JSON.stringify(data));
+  }
+  const index = await read('lawmaking/committee_experts');
+  const years = {};
+  const register = new Set(influence.lobbying.map(row => row.companyId));
+  for (const year of new Set(Object.values(index.byMatter).flatMap(matter => matter.years))) {
+    const path = 'lawmaking/experts-' + year;
+    const data = await read(path);
+    // Older snapshots linked organisations by name. Publish only supported IDs.
+    for (const row of data.rows) {
+      if (row.identity !== 'business-id' || !register.has(row.y_tunnus)) {
+        delete row.y_tunnus;
+        row.is_registered_lobbyist = false;
+      }
+    }
+    years[year] = data.rows;
+    pages.set('data/' + path + '.json', JSON.stringify({ ...data, attribution }));
+  }
+  pages.set('data/lawmaking/committee_experts.json', JSON.stringify({
+    ...index, ...summarizeExperts(years, index.excluded), attribution
+  }));
+  const organizations = await buildOrganizationPages(root, JSON.parse(finance ?? await financeBody(root, now)), helsinkiDate(now), influence);
   for (const [file, body] of organizations) pages.set(file,body);
   return pages;
 }
@@ -87,13 +126,14 @@ export async function buildPublicSite() {
   const finance = await financeBody(root, now);
   const pages = await buildSearchPages(root, files, now, finance);
   pages.set('data/campaign-finance.json', finance);
-  const state = await updateWatchdog(root, JSON.parse(finance), now);
-  for (const [file, body] of watchdogPages(state, helsinkiDate(now))) pages.set(file, body);
+  const state = await updateWatchdog(root, JSON.parse(finance), now, JSON.parse(pages.get('data/influence.json')));
+  for (const [file, body] of watchdogPages(state, helsinkiDate(now), await readPolicy())) pages.set(file, body);
   pages.set('data/political-ads.json', await stagedPoliticalAds(root));
   const networks = await read('networks/index');
   delete networks.files['reference-extraction.json'];
   files.delete('data/networks/index.json');
   pages.set('data/networks/index.json', JSON.stringify(networks));
+  for (const path of pages.keys()) files.delete(path);
   let bytes = [...pages.values()].reduce((total, body) => total + Buffer.byteLength(body), 0);
   const entries = [...files];
   for (let offset = 0; offset < entries.length; offset += 64) {

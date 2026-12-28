@@ -119,17 +119,13 @@ async function themeSources(loader, core, themes, aiIndex) {
   return result;
 }
 
-const normalizeName = value => String(value || '').normalize('NFC').trim().toLocaleLowerCase('fi').replace(/\s+/g, ' ');
-// Match the existing public profile link rule: exactly one complete name, never a partial match.
 export function lobbyingMemberIds(item, targets, members) {
   const ids = [];
   for (const targetId of item.targetIds || []) {
     if (!validScalarId(targetId)) continue;
     const target = targets.get(idOf(targetId));
     if (!target || target.kind !== 'mp') continue;
-    const name = normalizeName(target.fi?.name || target.sv?.name);
-    const matches = members.filter(member => validScalarId(member.id) && [normalizeName(member.firstName + ' ' + member.lastName), normalizeName(member.lastName + ' ' + member.firstName)].includes(name));
-    if (name && matches.length === 1) ids.push(idOf(matches[0].id));
+    if (validScalarId(target.mpId) && members.some(member => idOf(member.id) === idOf(target.mpId))) ids.push(idOf(target.mpId));
   }
   return unique(ids);
 }
@@ -164,7 +160,7 @@ async function influenceSources(core, members, fetchJSON) {
     }));
     return members.flatMap(memberId => [
       source('mp:' + memberId + ':gifts', 'gifts', { memberId }, data.metadata.generatedAt, gifts.filter(item => item.memberIds.includes(memberId)), { coverage: 'explicit-mp-id' }),
-      source('mp:' + memberId + ':lobbying', 'lobbying', { memberId }, data.metadata.generatedAt, lobbying.filter(item => item.memberIds.includes(memberId)), { coverage: 'unique-name', association: 'unique-name', notice: 'Only MP targets with one exact full-name match. Declared contacts do not establish influence on decisions.' })
+      source('mp:' + memberId + ':lobbying', 'lobbying', { memberId }, data.metadata.generatedAt, lobbying.filter(item => item.memberIds.includes(memberId)), { coverage: 'explicit-mp-id', association: 'explicit-mp-id', notice: 'Only register targets with an explicit parliamentary ID.' })
     ]);
   } catch (error) {
     // A malformed fetched snapshot must be retryable as well as a network failure.

@@ -109,6 +109,9 @@ function renderMatches(root, context, focus) {
     ${records.length ? `<ol class="participation-results">${records.map(row => ranking(row, context)).join('')}</ol>` : e(t('noMatches'))}</section>`;
   root.innerHTML = `<h2 tabindex="-1">${e(t('matchResults'))}</h2>
     <p>${scores.answered} ${e(t('answers'))} · ${e(t('minimum'))} ${scores.minimum}</p>
+    <details class="vm-method"><summary>${e(t('scoreMethod'))}</summary>
+      <p>${e(t('quizScoring'))}</p><p>${e(t('quizRule'))}</p><p>${e(t('quizPrivacy'))}</p>
+    </details>
     ${highlights(context)}
     <label class="vm-select">${e(t('compareWith'))}
       <select data-compare-select>${[...rows.values()].map(row => `<option value="${e(row.key)}">${e(row.name)}${row.party ? ' · ' + e(partyCode(row.party)) : ''}</option>`).join('')}</select>

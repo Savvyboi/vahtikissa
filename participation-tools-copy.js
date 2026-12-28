@@ -7,6 +7,7 @@ const copy = {
     'How would you have voted in real parliamentary divisions? Answer at least three questions to compare your choices with MPs and parliamentary groups.'
   ],
   quizPrivacy: ['Vastaukset pysyvät tällä sivulla selaimessasi.', 'Svaren stannar på den här sidan i din webbläsare.', 'Your answers stay on this page in your browser.'],
+  scoreMethod: ['Miten osuma lasketaan?', 'Hur beräknas matchningen?', 'How is the match calculated?'],
   quizRule: [
     'Mukana on yksi asiapäätös kustakin valitusta esityksestä. Tulos koskee vain niitä. Vaalipiiri rajaa nykyisiä edustajia, ryhmien enemmistö lasketaan koko maan ja äänestyshetken ryhmän mukaan. Tasapelit jätetään pois.',
     'En sakomröstning per utvald proposition. Resultaten gäller enbart dessa beslut. Valkretsen avgränsar nuvarande ledamöter. Gruppmajoriteten räknas nationellt enligt gruppen vid omröstningen. Oavgjorda resultat utelämnas.',

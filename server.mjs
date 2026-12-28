@@ -9,6 +9,7 @@ import { buildSearchPages, inside, financeBody, projectRoot, publicFiles } from 
 import { politicalAdsBody } from './scripts/sync-political-ads.mjs';
 import { updateWatchdog, watchdogPages } from './etl/pipelines/watchdog.mjs';
 import { helsinkiDate } from './campaign-finance-data.js';
+import { readPolicy } from './etl/lib/editorial.mjs';
 
 const directory = process.env.STATIC_SITE_DIR;
 if (!directory) {
@@ -18,8 +19,9 @@ if (!directory) {
 }
 const root = await realpath(directory ? resolve(projectRoot, directory) : projectRoot);
 const allowed = directory ? null : await publicFiles(root);
-const searchPages = allowed ? await buildSearchPages(root, allowed) : null;
-const watchdog = allowed ? await updateWatchdog(root, JSON.parse(await financeBody(root))) : null;
+const policy = allowed ? await readPolicy() : null;
+const searchPages = allowed ? await buildSearchPages(root, allowed, new Date(), undefined, policy) : null;
+const watchdog = allowed ? await updateWatchdog(root, JSON.parse(await financeBody(root)), new Date(), JSON.parse(searchPages.get('data/influence.json'))) : null;
 let logDay, logPages;
 const mime = {
   '.webmanifest': 'application/manifest+json',
@@ -43,7 +45,7 @@ createServer(async (request, response) => {
     if (watchdog && path.startsWith('data/diffs/')) {
       const today = helsinkiDate();
       if (today !== logDay) {
-        logPages = watchdogPages(watchdog, today);
+        logPages = watchdogPages(watchdog, today, policy);
         logDay = today;
       }
       const body = logPages.get(path);

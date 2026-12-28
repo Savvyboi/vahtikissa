@@ -2,7 +2,7 @@ import { matchesSelection } from './collection-tools.js';
 
 const unique = values => [...new Set(values)].sort();
 export const relationLayers = ['sidonnaisuus', 'lobbaus', 'lahja'];
-const organizationIdentities = ['business-id', 'unique-normalized-name-to-business-id', 'normalized-name', 'ambiguous-name-unmerged'];
+const organizationIdentities = ['business-id', 'unique-normalized-name-to-business-id', 'normalized-name', 'ambiguous-name-unmerged', 'single-disclosure'];
 export const edgeWeight = counts => +(3 * counts.sidonnaisuus + 2.5 * counts.lahja + 1.5 * Math.log1p(counts.lobbaus)).toFixed(2);
 export function summarizeEdge(edge, details = edge.details) {
   const counts = Object.fromEntries(relationLayers.map(layer => [layer, new Set(details.filter(detail => detail.layer === layer).map(detail => detail.id)).size]));

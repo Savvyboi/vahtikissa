@@ -1,4 +1,5 @@
 import { escapeHTML as e } from './app-utils.js';
+import { snapshotTime } from './editorial.js';
 import { filterInfluence } from './civic-utils.js';
 import { collectionState, applyCollection, activeFilterCount } from './collection-tools.js';
 
@@ -141,14 +142,21 @@ export function bindInfluenceControls(root, state, extra, onChange) {
   if (min) min.onchange = () => { extra.min = min.value; onChange(); };
 }
 export function memberNameLink(item, members, name = item.mpName) {
-  const normalize = value => String(value || '').trim().toLocaleLowerCase('fi').replace(/\s+/g, ' ');
-  const matches = members.filter(member => String(member.id) === String(item.mpId) || [normalize(`${member.firstName} ${member.lastName}`), normalize(`${member.lastName} ${member.firstName}`)].includes(normalize(name)));
-  const member = matches.length === 1 ? matches[0] : null;
-  const id = member?.id || item.mpId;
+  const id = members.find(member => String(member.id) === String(item.mpId))?.id;
   return id ? `<a class="mp-name-link" href="#/members/${encodeURIComponent(id)}">${e(name)}</a>` : e(name);
 }
 export function influenceTargetLink(target, members, lang) {
   const details=target[lang]||target.fi||target.sv||{},name=details.name||'';
-  const label=target.kind==='mp'?memberNameLink({},members,name):e(name);
+  const label=target.kind==='mp'?memberNameLink(target,members,name):e(name);
   return [label,e(details.title),e(details.department||details.organization)].filter(Boolean).join(' · ');
+}
+
+export function disclosureSource(item, metadata, lang) {
+  const L = influenceText(lang);
+  const source = item.diaryNumber
+    ? 'https://public.api.avoimuusrekisteri.fi/open-data-activity-notification/diary-number/' + encodeURIComponent(item.diaryNumber)
+    : item.mpId ? 'https://api.eduskunta.fi/api/v1/kansanedustajat/' + encodeURIComponent(item.mpId) : '';
+  if (!source) return '';
+  const label = item.diaryNumber ? L('Avoimuusrekisteri', 'Öppenhetsregistret', 'Transparency Register') : L('Eduskunta', 'Riksdagen', 'Parliament');
+  return `<p class="record-notice"><a href="${e(source)}" target="_blank" rel="noopener noreferrer">${label} · ${e(item.diaryNumber || item.id)} ↗</a> ${snapshotTime(lang, metadata)}</p>`;
 }

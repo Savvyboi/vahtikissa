@@ -16,6 +16,7 @@ const assets = new Map([
   ['/vaa/preview/preview.css', [new URL('./preview.css', hub), 'text/css; charset=utf-8']],
   ['/styles.css', [new URL('../../styles.css', import.meta.url), 'text/css; charset=utf-8']],
   ['/app-utils.js', [new URL('../../app-utils.js', import.meta.url), 'text/javascript; charset=utf-8']],
+  ['/editorial.js', [new URL('../../editorial.js', import.meta.url), 'text/javascript; charset=utf-8']],
   ['/vote-match-questions.js', [new URL('../../vote-match-questions.js', import.meta.url), 'text/javascript; charset=utf-8']],
   ['/vote-match-overviews.js', [new URL('../../vote-match-overviews.js', import.meta.url), 'text/javascript; charset=utf-8']],
   ['/reading-mode.js', [new URL('../../reading-mode.js', import.meta.url), 'text/javascript; charset=utf-8']],

@@ -339,29 +339,19 @@
 .bill-stories .date-point.accent { border-color: var(--green); }
 .bill-stories .date-point time { display: block; margin-bottom: .2rem; font: 700 1.42rem/.95 var(--display); }
 .bill-stories .date-point span { font-size: .8rem; line-height: 1.2; }
-.bill-stories .option strong, .bill-stories .bar-row strong, .bill-stories .date-point time, .bill-stories .ticket-value { font-variant-numeric: tabular-nums; }
+.bill-stories .option strong, .bill-stories .bar-row strong, .bill-stories .date-point time { font-variant-numeric: tabular-nums; }
 
 .bill-stories .period {
   padding: .78rem .75rem .82rem;
   background: var(--paper-dark);
 }
-.bill-stories .period-heading, .bill-stories .ticket { display: flex; align-items: center; gap: .58rem; }
+.bill-stories .period-heading { display: flex; align-items: center; gap: .58rem; }
 .bill-stories .period-heading { margin-bottom: .7rem; }
 .bill-stories .period-heading .icon { color: var(--green); }
 .bill-stories .period-heading strong { display: block; font: 700 1.34rem/1.02 var(--display); }
 .bill-stories .months { display: flex; gap: 2px; padding: 0; list-style: none; }
 .bill-stories .months li { flex: 1 1 0; min-width: 0; border-top: .45rem solid var(--green); text-align: center; }
 .bill-stories .months time { display: block; margin-top: .35rem; color: var(--muted); font-size: .79rem; }
-.bill-stories .ticket {
-  justify-content: space-between;
-  margin-bottom: .38rem;
-  padding: .6rem .72rem;
-  background: var(--clay-tint);
-  color: var(--clay);
-}
-.bill-stories .ticket .chart-label { color: inherit; }
-.bill-stories .ticket-value { font: 700 1.95rem/.95 var(--display); }
-
 .bill-stories .frame-more { margin-block: -.35rem; }
 .bill-stories :is(.read-more-label, .read-less-label) {
   text-decoration: underline;

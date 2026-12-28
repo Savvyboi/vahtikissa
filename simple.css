@@ -70,8 +70,6 @@ a.easy-card:hover{border-color:var(--blue)}
 .easy-note{font-size:.85rem;color:var(--muted);line-height:1.65}
 .easy-empty{padding:2rem;border:1px dashed var(--muted);border-radius:10px;color:var(--muted);text-align:center}
 .easy-page img{max-width:100%;height:auto}
-.easy-member-portrait{width:64px;height:84px!important;object-fit:cover;border-radius:8px;margin-bottom:.75rem}
-.easy-member-portrait-large{width:112px;height:148px!important}
 .easy-page .easy-amount{display:block;margin:.5rem 0;font-family:Newsreader,serif;font-size:2rem;line-height:1.2;font-variant-numeric:tabular-nums}
 .easy-page .easy-list{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
 .easy-page .easy-list li{padding:.75rem 0;border-bottom:1px solid var(--line)}

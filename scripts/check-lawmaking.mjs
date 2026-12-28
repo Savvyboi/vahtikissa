@@ -73,11 +73,11 @@ try {
     await find('.law-card a[href^="https://eur-lex.europa.eu/"]').first().waitFor();
     await open('valiokunnat/asiantuntijat');
     await choose('committee','TaV');
-    await choose('register','yes');
     await find(pdf).first().waitFor();
     assert.match(await find('.law-stats').innerText(), /TaV/);
-    assert.equal(await find('.law-card').count(), await find('.law-card .law-pill').count());
-    await find('.law-card a[href^="#/organisaatio/"] .law-pill').first().waitFor();
+    const labels = await find('.law-card .law-pill').count();
+    await choose('register','yes');
+    assert.equal(await find('.law-card').count(), labels);
     await audit();
     await open('kansalaisaloitteet');
     await choose('layout','table');

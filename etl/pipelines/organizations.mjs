@@ -134,7 +134,7 @@ export function organizationPages(base, influence, finance, day=helsinkiDate()) 
   return pages;
 }
 
-export async function buildOrganizationPages(root, finance, day) {
+export async function buildOrganizationPages(root, finance, day, influence) {
   const read = async file=>JSON.parse(await readFile(resolve(root,'data',file+'.json'),'utf8'));
-  return organizationPages(await read('finance/organization-sources'),await read('influence'),finance,day);
+  return organizationPages(await read('finance/organization-sources'),influence ?? await read('influence'),finance,day);
 }

@@ -1,5 +1,5 @@
 import { businessId, financePartyCode, normalized } from '../campaign-finance-data.js';
-import { createMpResolver, normalizeBusinessId } from '../etl/lib/normalize.mjs';
+import { normalizeBusinessId } from '../etl/lib/normalize.mjs';
 
 const groupParties = new Map([
   ['kokoomuksen eduskuntaryhmä', 'kok'], ['perussuomalaisten eduskuntaryhmä', 'ps'],
@@ -36,34 +36,27 @@ export function electionParties(parliament) {
 }
 
 export function addLobbyingEvidence(contributions, candidates, members, influence) {
-  const resolveMp = createMpResolver(members);
+  const memberIds = new Set(members.map(member => String(member.id)));
   const targetIndex = new Map();
   for (const target of influence.targets) {
     if (target.fi?.organization !== 'Eduskunta' && target.sv?.organization !== 'Riksdagen') continue;
     const name = target.fi?.name || target.sv?.name;
-    const mpId = target.kind === 'mp' ? resolveMp(name) : null;
+    const mpId = target.kind === 'mp' && memberIds.has(String(target.mpId)) ? String(target.mpId) : null;
     const party = !name ? groupParties.get(normalized(target.fi?.department)) : null;
     if (mpId || party) targetIndex.set(String(target.id), { mpId, party });
   }
   const byId = new Map();
-  const nameIds = new Map();
   for (const item of influence.lobbying) {
     const id = validBusinessId(item.companyId);
     const name = normalized(item.actor);
     if (!id || !name) continue;
     if (!byId.has(id)) byId.set(id, { actor: item.actor, topics: [] });
-    if (!nameIds.has(name)) nameIds.set(name, new Set());
-    nameIds.get(name).add(id);
     if (item.activityType === 'direct') byId.get(id).topics.push(item);
   }
   const byCandidate = new Map(candidates.map(candidate => [candidate.key, candidate]));
   return contributions.map(({ lobbying: previous, ...row }) => {
     if (row.donorType === 'individual') return row;
-    const exactName = nameIds.get(normalized(row.name));
-    const orgId = validBusinessId(row.id) || (
-      ['company', 'association', 'party', 'foundation'].includes(row.donorType) && exactName?.size === 1
-        ? [...exactName][0] : null
-    );
+    const orgId = validBusinessId(row.id);
     const organization = byId.get(orgId);
     if (!organization) return row;
     const candidate = byCandidate.get(row.candidateKey);

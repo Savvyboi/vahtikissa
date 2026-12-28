@@ -141,6 +141,9 @@ export function voteResult(ctx) {
       <small>${t.similarity} · ${t.coverage} / ${answered}</small></div>` : ''}
     <section id="division">${division(ctx,groups)}</section>
     <h2>${t.similarity}</h2><p class="subtle">${t.minimum}</p>
+    <details class="fold"><summary>${t.scoreMethod}</summary>
+      <p>${t.voteFormula}</p><p>${t.votesMethod}</p><p>${t.methodLimit}</p><p>${t.local}</p>
+    </details>
     ${answered ? comparison(ctx,groups) + ranking(ctx,groups,'groups',answered) + ranking(ctx,members,'members',answered) : ''}
     ${startOver(t)}`;
 }

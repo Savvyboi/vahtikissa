@@ -1,8 +1,7 @@
-import { businessId, financeOrganisationId, normalized } from '../../campaign-finance-data.js';
+import { businessId, financeOrganisationId } from '../../campaign-finance-data.js';
 import { normalizeBusinessId } from '../lib/normalize.mjs';
 import { pdf } from './pevl.mjs';
 
-const key = value => normalized(value).replace(/[.,]/gu, '').replace(/\s+/gu, ' ');
 const namePattern = /^(?:(.*?) )?((?:\p{Lu}[\p{L}.-]+ ){1,2}(?:af |von |de )?\p{Lu}[\p{L}.-]+)$/u;
 const orgMarker = /ministeriö|yliopisto|virasto|keskus|liitto|laitos|kaupunki|yhdistys|hallitus|valtuutettu|korkeakoulu|pankki|(?:^|\s)(?:ry|rf|oyj?|sr|ab)\b/iu;
 
@@ -42,14 +41,7 @@ export function expertCategory(org, label) {
 }
 
 export function buildExperts(documents, lobbying) {
-  const index = new Map();
-  for (const row of lobbying) {
-    const id = businessId(normalizeBusinessId(row.companyId));
-    if (!id || !row.actor) continue;
-    const name = key(row.actor);
-    if (!index.has(name)) index.set(name, new Set());
-    index.get(name).add(id);
-  }
+  const registeredIds = new Set(lobbying.map(row => businessId(normalizeBusinessId(row.companyId))).filter(Boolean));
   const years = {}, excluded = { noPdf: 0, noCommittee: 0 };
   const seen = new Set();
   for (const doc of documents) {
@@ -58,19 +50,22 @@ export function buildExperts(documents, lobbying) {
     if (!expert) { excluded.noCommittee++; continue; }
     if (seen.has(doc.edktunnus)) throw new Error('Duplicate expert statement');
     seen.add(doc.edktunnus);
-    const matches = index.get(key(expert.organization));
-    const id = matches?.size === 1 ? [...matches][0] : null;
+    const id = businessId(normalizeBusinessId(doc.y_tunnus));
     const year = doc.laadintapvm.slice(0, 4);
     (years[year] ||= []).push({ ...expert, matter_id: doc.vireilletuloEduskuntatunnus, date: doc.laadintapvm,
-      category: expertCategory(expert.organization, expert.label), is_registered_lobbyist: !!id,
-      ...(id && { y_tunnus: id }), statement_url: pdf(doc.edktunnus) });
+      category: expertCategory(expert.organization, expert.label), is_registered_lobbyist: registeredIds.has(id),
+      ...(registeredIds.has(id) && { y_tunnus: id, identity: 'business-id' }), statement_url: pdf(doc.edktunnus) });
   }
+  return { years, overview: summarizeExperts(years, excluded) };
+}
+
+export function summarizeExperts(years, excluded) {
   const byMatter = {}, byCommittee = {};
   function count(group,row) {
     group.total++;
     if (row.y_tunnus) group.registered++;
     if (!row.organization || !row.label) return;
-    const name = row.y_tunnus || key(row.organization);
+    const name = row.y_tunnus || row.statement_url;
     if (!group.organizations.has(name)) group.organizations.set(name, {
       name: row.organization, count: 0, category: row.category, id: row.y_tunnus, example: row.statement_url
     });
@@ -94,13 +89,13 @@ export function buildExperts(documents, lobbying) {
       delete group.organizations;
     }
   }
-  return { years, overview: { excluded, byMatter, byCommittee } };
+  return { excluded, byMatter, byCommittee };
 }
 
 // Use the MP's actual committee term on the statement date. A committee
 // assignment cannot establish whether the member attended a particular session.
 export function linkDonorStatements(contributions, candidates, profiles, rows) {
-  const byId = Map.groupBy(rows.filter(row => row.y_tunnus), row => row.y_tunnus);
+  const byId = Map.groupBy(rows.filter(row => row.identity === 'business-id' && row.y_tunnus), row => row.y_tunnus);
   const members = new Map(candidates.map(c => [c.key, profiles[c.mpId]]));
   return contributions.map(({ hearing: old, ...row }) => {
     const seats = members.get(row.candidateKey)?.committees || [];

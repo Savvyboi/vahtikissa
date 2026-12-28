@@ -72,8 +72,7 @@ export const previousStories = [
       "requests",
       "versions",
       "pool-betting",
-      "register",
-      "disclosures"
+      "register"
     ]
   }
 ];

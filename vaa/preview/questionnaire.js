@@ -106,6 +106,9 @@ export function policyResult({ items, state, t, lang, reveal }) {
   }).join('');
   return `<p class="eyebrow">${t.historical}</p><h1>${t.policyResult}</h1>
     <p class="subtle">${total ? t.policyShare : t.noPolicy}</p>
+    <details class="fold"><summary>${t.scoreMethod}</summary>
+      <p>${t.policyFormula}</p><p>${t.policiesMethod}</p><p>${t.local}</p>
+    </details>
     ${total ? totals.map(row => `<div class="share"><span>${e(row.name)}</span><meter aria-label="${e(row.name)}" value="${row.value}" max="${total}"></meter>
       <b>${Math.round(100 * row.value / total)} %</b></div>`).join('') : ''}
     <p class="subtle">${t.none} · ${none} &nbsp; ${t.skipped} · ${skipped}</p>

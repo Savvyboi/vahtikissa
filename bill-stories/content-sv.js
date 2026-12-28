@@ -54,7 +54,7 @@ export const frames = {
         ["Hyresvärdarnas företrädare","Stödde arbetsgruppens frist på 30 dagar."]
       ] },
       notes: ["Vissa såg standardersättningen som ett skydd för hyresgästen. Andra ansåg att den kunde bli svår att tolka och leda till fler tvister."],
-      more: ["Regeringen säger att remissvaren låg bakom justeringen. Sammanfattningen visar gruppernas ståndpunkter, medan enskilda yttrandens betydelse för valet är öppen."],
+      more: ["Regeringen säger att remissvaren låg bakom justeringen. Sammanfattningen visar gruppernas ståndpunkter."],
       sources: [
         "RP 33/2026 rd, avsnitt 6: remissvaren",
         "YmVM 8/2026 vp, behandlingen av säkerheten"
@@ -417,7 +417,7 @@ export const frames = {
       ['Därför behöll utskottet tidsfristen', 'Enligt ministeriet kunde längre förvarning göra försäkringsbolagen mindre villiga att erbjuda skydd.'],
       ['Därför lades försäkringstagaren till', 'Utskottet ansåg att beskedet skulle skydda den person eller förening som tecknat försäkringen.']
     ]},
-    notes: ['Utskottet behandlade önskemålen från hörandena tillsammans. Det förblir oklart vilken roll JPY spelade för slutresultatet.'],
+    notes: ['Utskottet behandlade önskemålen från hörandena tillsammans.'],
     more: [
       'I propositionen till riksdagen tog regeringen upp risken för att utbudet skulle minska. En längre tidsfrist eller fler mottagare kunde enligt regeringen få försäkringsbolagen att tveka inför att erbjuda skydd.',
       'Utskottet beaktade ministeriets bedömning av tidsfristen. Det motiverade beslutet om mottagarna med att den som ingått försäkringsavtalet behöver skydd.'
@@ -503,7 +503,7 @@ export const frames = {
     ]},
     notes: [
       'Tänk att en ansökan prövas den 1 mars 2026. Ett beslut från juli 2024 är mindre än två år gammalt. Det faller ändå utanför regeln eftersom det är från tiden före gränsdatumet. Ett motsvarande beslut från den 2 september 2024 uppfyller båda tidsvillkoren.',
-      'Forskaren Jani Selin bedömer att branschens invändningar kan ha bidragit till den kortare perioden. Betssons roll förblir oklar.'
+      'Forskaren Jani Selin bedömer att branschens invändningar kan ha bidragit till den kortare perioden.'
     ],
     more: [
       'Regeln gäller förbud eller påföljdsavgifter för anordnande eller marknadsföring av penningspel i strid med lotterilagen. Regeringen beskrev bestämmelsen som en del av bedömningen av om sökanden är lämplig som spelanordnare.',
@@ -523,7 +523,7 @@ export const frames = {
     chart: {caption: '', rows: [['Utkastet från juli 2024', 'Bara Veikkaus'], ['Stadfäst lag', 'Öppet för bolag med licens']]},
     notes: [
       'Den 1 november 2024 slog ekonomisk-politiska ministerutskottet fast att totospel, liksom annan vadhållning, skulle öppnas för konkurrens. Propositionen höll fortfarande på att beredas.',
-      'Suomen Hippos stödde också att spelen öppnades. Paf ville behålla ensamrätten. Det är oklart vilken roll ATG spelade för beslutet.'
+      'Suomen Hippos stödde också att spelen öppnades. Paf ville behålla ensamrätten.'
     ],
     more: [
       'Regeringen vägde om hästspel borde behandlas på samma sätt som övrig vadhållning. I propositionen bedömde den att internationellt samarbete mellan licensierade bolag kunde stärka hästspelens konkurrenskraft.',
@@ -554,30 +554,5 @@ export const frames = {
     sourceURLs: {1: 'https://valtioneuvosto.fi/sv/projektet?tunnus=SM053%3A00%2F2023', 2: registerGuide},
     terms: [register, ['Direkt lobbning', 'Kontakter med beslutsfattare för att påverka en fråga. Här har Veikkaus anmält sin egen lobbning.'],
       period, ['Projektnummer SM053:00/2023', 'Inrikesministeriets beteckning för projektet. Med den går det att koppla registeranmälan till beredningshandlingarna.']]
-  },
-  'gambling-disclosures': {
-    step: 'Vad ledamoten anmälde',
-    tag: 'Gåvoanmälan',
-    title: 'En ledamot anmälde en biljett från Veikkaus',
-    lead: 'Ville Kaunisto var vice ordförande i ekonomiutskottet när det behandlade penningspelspropositionen.',
-    chart: {ticket: ['Basketbiljett', '490 €'], rows: [
-      ['7 maj 2025', 'Utskottets handling', 'Kaunisto deltar i den avgörande behandlingen av utlåtandet'],
-      ['27 aug. 2025', 'Gåvoanmälan', 'Anmäld dag då biljetten användes'],
-      ['16 sep. 2025', 'Gåvoanmälan', 'Kaunisto lämnar in anmälan']
-    ]},
-    notes: [
-      'Biljetten gällde en basketmatch mellan Finland och Sverige. Som givare anges Veikkaus, vars ensamrätt propositionen gällde. Datumet i maj kommer från utskottets handling. De två senare datumen kommer från Kaunistos anmälan.',
-      'När biljetten erbjöds och togs emot är okänt. Vilken påverkan den eventuellt hade på utskottets utlåtande är oklart.'
-    ],
-    more: [
-      'Ekonomiutskottet gav ett utlåtande om förslaget. Förvaltningsutskottet ansvarade för behandlingen och lade fram sitt betänkande i december 2025.',
-      'Deltagarförteckningen visar Kaunistos roll i utskottet. Datumet då biljetten användes och biljettens värde kommer från hans egen anmälan. Veikkaus tidigare registeranmälan gäller bolagets lobbning om reformen.'
-    ],
-    sources: ['Ekonomiutskottets utlåtande EkUU 12/2025 rd, deltagare', 'Riksdagens gåvoanmälan, ledamot 1425, post 20 år 2025',
-      'Givarens registeranmälan om reformen, ämne 2864', 'Förvaltningsutskottets betänkande FvUB 28/2025 rd'],
-    terms: [['Riksdagsledamot', 'En person som valts in i riksdagen. Gåvoanmälan här gjordes av riksdagsledamoten Ville Kaunisto.'],
-      ['Gåvoanmälan', 'En ledamots offentliga anmälan om en gåva eller förmån, till exempel vem som gav den och vad den var värd.'],
-      ['EkUU 12/2025 rd', 'Ekonomiutskottets utlåtande om propositionen till utskottet som ansvarade för den. På finska TaVL 12/2025 vp.'],
-      administrationReport]
   }
 };

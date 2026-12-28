@@ -37,7 +37,8 @@ export async function generateMEPBrief(law, router, model, load = legislativePas
     if (!Array.isArray(result.evidenceIds) || !result.evidenceIds.length
       || result.evidenceIds.some(id => !documentEvidence.some(page => page.id === id)))
       throw new Error('Invalid resolution evidence');
-    return { brief, evidenceIds: result.evidenceIds, model, issued: law.versions.en.issued };
+    return { brief, evidenceIds: result.evidenceIds, model, issued: law.versions.en.issued,
+      ai_generated: true, human_reviewed: false, reviewer: null, reviewed_at: null };
   };
   return validate(await router.complete(prompt, { kind: 'ep-legislation', id: law.id, documentEvidence }, validate));
 }

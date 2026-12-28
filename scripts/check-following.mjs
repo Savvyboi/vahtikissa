@@ -35,7 +35,7 @@ for (const [kind, record] of [['votes', originalCore.votes[0]], ['legislation', 
 const influence = {
   metadata: { generatedAt: '2026-10-20T12:00:00Z', memberCoverage: originalCore.members.length, parliamentSource: 'https://api.eduskunta.fi/api/v1/reference-data/kansanedustajat', transparencySource: 'https://public.api.avoimuusrekisteri.fi/open-data-activity-notification' },
   gifts: [{ id: 'browser-gift', mpId, description: 'Browser gift source', reported: '01.01.2024', donor: 'Browser donor' }],
-  targets: [{ id: 12345, kind: 'mp', fi: { name: mp.firstName + ' ' + mp.lastName } }],
+  targets: [{ id: 12345, kind: 'mp', mpId, fi: { name: mp.firstName + ' ' + mp.lastName } }],
   lobbying: [{ id: 'browser-lobbying', actor: 'Browser actor', topic: 'Browser lobbying source', targetIds: [12345], reported: '2024-01-01', period: { start: '2023-07-01', end: '2023-12-31' } }],
   interests: [], counts: { gifts: 1, lobbyingTopics: 1 }
 };

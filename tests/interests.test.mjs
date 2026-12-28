@@ -86,18 +86,19 @@ test('finance domain includes the Finance Committee and requires an eligible rol
   assert.equal(asset.overlaps,undefined);
 });
 
-test('a register industry supports a link only when an organization has an unambiguous exact match', () => {
+test('a register industry requires the business ID in the declaration', () => {
   const interest = row('registered', 'Esimerkki Oy, hallituksen jäsen');
   const match = { actor: 'ESIMERKKI OY', companyId: '1234567-1', industry: 'Sairaanhoito' };
-  const registry = lobbying => buildInterests({ interests: [interest], lobbying }, profiles([health])).members['612'].entries[0];
+  const registry = (lobbying, entry = { ...interest, companyId: match.companyId }) =>
+    buildInterests({ interests: [entry], lobbying }, profiles([health])).members['612'].entries[0];
+  assert.equal(registry([match], interest).businessId, undefined);
+  assert.equal(registry([match], interest).overlaps, undefined);
   assert.equal(registry([match]).businessId, '1234567-1');
-  assert.equal(registry([{...match,companyId:'1234567-8'}]).businessId,undefined);
+  assert.equal(registry([{...match,companyId:'1234567-8'}]).overlaps,undefined);
   assert.deepEqual(registry([match]).overlaps, [{
     committeeId: 'STV01', domain: 'health', evidence: 'Sairaanhoito', evidenceSource: 'registerIndustry'
   }]);
-  const ambiguous = registry([match, { ...match, companyId: '2345678-0' }]);
-  assert.equal(ambiguous.businessId, undefined);
+  const ambiguous = registry([match, { ...match, industry: 'Muu toimiala' }]);
   assert.equal(ambiguous.overlaps, undefined);
-  const differentName = registry([{ ...match, actor: 'Esimerkki Holding Oy' }]);
-  assert.equal(differentName.overlaps, undefined);
+  assert.equal(registry([{ ...match, actor: 'Esimerkki Holding Oy' }]).businessId, match.companyId);
 });
