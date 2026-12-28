@@ -47,22 +47,7 @@ jobs:
           PUBLISHED_FINANCE_URL: https://vahtikissa.fi/data/campaign-finance.json
         run: npm run sync:finance || npm run sync:finance -- --retention-only
       - name: Refresh political ad notices
-        run: |
-          # Recover only the exact empty placeholder published in run 52198911229.
-          digest=$(curl -fsS https://vahtikissa.fi/data/political-ads.json | sha256sum | cut -d' ' -f1)
-          if [ "$digest" = c7efc55abe4ded749e06541cedb764dcb65db7d0aee5b9889dd0b4e6462bfc52 ]; then
-            GH_TOKEN="${{ github.token }}" gh run download 52174805517 --name github-pages-1 --dir "$RUNNER_TEMP/previous-site"
-            tar -xOf "$RUNNER_TEMP/previous-site/artifact.tar" --wildcards '*data/political-ads.json' > "$RUNNER_TEMP/previous-ads.json"
-            node --input-type=module <<'NODE'
-          import { readFile } from 'node:fs/promises';
-          import { publishPoliticalAds } from './scripts/sync-political-ads.mjs';
-          const previous = JSON.parse(await readFile(process.env.RUNNER_TEMP + '/previous-ads.json', 'utf8'));
-          const { snapshot } = await publishPoliticalAds({ readPublished: async () => previous });
-          console.log('Restored and refreshed', snapshot.notices.length, 'political ad notices');
-          NODE
-          else
-            npm run sync:political-ads -- --publish
-          fi
+        run: npm run sync:political-ads -- --publish
       - name: Restore disclosure comparison checkpoint
         uses: actions/cache/restore@v4
         with:

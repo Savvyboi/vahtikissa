@@ -499,7 +499,7 @@ function speeches(targetId,{scrollToTarget,mountResearchControls,filterResearchS
     paint();$('[data-more]').innerHTML=pagination('speeches',filtered.length);bindPagination('speeches',redraw);
     loadSpeechTexts(shown).then(paint,paint);
   };
-  const updateAnalytics=()=>{analyticsRoot.setAttribute('aria-busy','true');loadSpeechAnalytics().then(analytics=>{if(analyticsRoot.isConnected){analyticsRoot.innerHTML=speechAnalyticsView(analytics,controls.topic);analyticsRoot.setAttribute('aria-busy','false')}}).catch(()=>{if(analyticsRoot.isConnected){analyticsRoot.innerHTML=`<p class="empty">${ui('Analytiikkaa ei voitu ladata.','Analysen kunde inte laddas.','Could not load the analysis.')}</p>`;analyticsRoot.setAttribute('aria-busy','false')}})};
+  const updateAnalytics=()=>{analyticsRoot.setAttribute('aria-busy','true');loadSpeechAnalytics().then(analytics=>{if(analyticsRoot.isConnected){preservePageScroll(root,()=>{analyticsRoot.innerHTML=speechAnalyticsView(analytics,controls.topic);});analyticsRoot.setAttribute('aria-busy','false')}}).catch(()=>{if(analyticsRoot.isConnected){analyticsRoot.innerHTML=`<p class="empty">${ui('Analytiikkaa ei voitu ladata.','Analysen kunde inte laddas.','Could not load the analysis.')}</p>`;analyticsRoot.setAttribute('aria-busy','false')}})};
   const applyFilters=()=>{filtered=applyCollection(filterSpeechesBySpeaker(queryMatches,controls),extra,config,lang);const pages=Math.max(1,Math.ceil(filtered.length/PAGE.speeches));if(targetPending){targetPending=false;const targetIndex=filtered.findIndex(speech=>speech.id===targetId);if(targetIndex>=0)state.speeches=Math.floor(targetIndex/PAGE.speeches)+1}if(state.speeches>pages)state.speeches=1;redraw();const corpus=applyCollection(filterSpeechesBySpeaker(filterResearchSpeeches(data.speeches,indexedTexts||{}, {...researchSettings,query:''}),controls),extra,config,lang);researchUI.update({corpus,filtered,texts:indexedTexts,query:input.value.trim(),params:shareParams(),generatedAt:data.metadata.generatedAt});};
   partySelect.onchange=event=>{controls.party=event.target.value;state.speeches=1;updateMemberOptions();applyFilters()};
   memberSelect.onchange=event=>{controls.mpId=event.target.value;state.speeches=1;applyFilters()};
@@ -818,6 +818,7 @@ function render(position){
   if(r.page==='about')viewModule.mountAboutProject(root.querySelector('[data-about-project]'),ui);
   homeStories?.mountHomeStoryTray(root,lang);
   if(r.page==='votes'&&r.id&&data.votes.some(vote=>vote.id===r.id))bindVoteFilters(r.id);
+  const lawPosition = lawModule && currentScrollPosition();
   lawModule?.mountLawDetail(root,r.id);
   if(r.page==='legislation'&&r.id){const item=data.legislation.find(matter=>matter.id===r.id);if(item)decorateLegislationDetail(item)}
   if(r.page==='overview'){
@@ -835,6 +836,8 @@ function render(position){
   mountFinance();
   mountVoteReference();
   updateRouteContext(r);
+  // Inserting the tracker and AI controls above expanded filters can trigger scroll anchoring.
+  if (lawPosition) window.scrollTo({ left: lawPosition.x, top: lawPosition.y, behavior: 'instant' });
   } catch(error) { if(current()){root.dataset.route=routeKey;loadError(error)} }
   },position);
 }
