@@ -82,10 +82,19 @@
   .sb-presets label { margin-inline-start:0; }
 }
 @media(max-width:600px) {
-  .sb-hud { grid-template-columns:repeat(2,1fr); row-gap:.55rem; padding:.6rem 0; }
+  .sb-hud { position:static; grid-template-columns:repeat(2,1fr); row-gap:.55rem; padding:.6rem 0; }
   .sb-hud span { font-size:.76rem; }
   .sb-slider { display:block; }
   .sb-slider>div { text-align:left; }
   .sb-domain>summary { font-size:.88rem; }
   .sb-row { font-size:.83rem; }
+}
+
+@media (max-width: 600px) {
+  .budget-game :is(select,input,button,summary,.sb-receipt) { scroll-margin-top:calc(var(--site-header-height,70px) + .75rem); }
+  .sb-small [data-small-items] { display:grid; grid-template-columns: minmax(0,1fr); }
+  .sb-small [data-select-tile] { display:flex; align-items:center; gap:.6rem; }
+  .sb-map [data-tile] .sb-number, .sb-income [data-tile] .sb-number { display:block; font-size:.85rem; padding:0; }
+  .sb-map [data-tile]:has(.sb-number) :is(span,strong):not(.sb-number) { display:none; }
+  .sb-map .sb-number, .sb-income .sb-number { color:white; }
 }

@@ -115,12 +115,16 @@ function disclosures(id, copy, meta, ui, news, language, date) {
     </div>`;
 }
 
-export async function renderBillStories(root, { lang, route, current, navigate, focusFrame }) {
+export async function renderBillStories(root, { lang, route, current, navigate, focusFrame, billIds = [] }) {
   const { frames } = await content[lang]();
   if (!current()) return;
 
   const [caseID, frameID] = (route.id || '').split('/');
-  const story = stories.find(item => item.id === caseID) ?? stories[0];
+  const story = stories.find(item => item.id === caseID);
+  if (!story) {
+    root.innerHTML = '<section class="bill-stories page"><h1>'+e(storyLabels[lang].title)+'</h1>'+storyTray(lang)+'</section>';
+    return;
+  }
   const index = Math.max(0, story.frames.indexOf(frameID));
   const id = story.id + '-' + story.frames[index];
   const copy = frames[id];
@@ -130,9 +134,11 @@ export async function renderBillStories(root, { lang, route, current, navigate, 
   const date = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' });
   const otherStory = stories[(stories.indexOf(story) + 1) % stories.length];
   const atEnd = index === story.frames.length - 1;
-  const docket = story.docket || '#/legislation/' + encodeURIComponent(story.proposal);
-  const docketLink = className => `<a class="read-link ${className}" href="${e(docket)}"${story.docket ? ' target="_blank" rel="noreferrer"' : ''}>
-    ${e(ui.docket)} <span aria-hidden="true">${story.docket ? '↗' : '→'}</span></a>`;
+  const external = !billIds.includes(story.proposal);
+  const docket = external ? story.docket || 'https://www.eduskunta.fi/asiat-ja-aanestykset/valtiopaivaasiat/' + encodeURIComponent(story.proposal)
+    : '#/legislation/' + encodeURIComponent(story.proposal);
+  const docketLink = className => `<a class="read-link ${className}" href="${e(docket)}"${external ? ' target="_blank" rel="noreferrer"' : ''}>
+    ${e(ui.docket)} <span aria-hidden="true">${external ? '↗' : '→'}</span></a>`;
   root.innerHTML = `
     <section class="bill-stories" aria-labelledby="bill-stories-title">
       <div class="story-layout">

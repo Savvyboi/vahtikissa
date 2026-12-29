@@ -1,10 +1,11 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 
 /** Check content geometry as well as page overflow on the affected mobile views. */
 export async function checkMobileLayouts(page, navigate) {
   const searchLabels={fi:'Haku, rajaukset ja järjestys',sv:'Sök, avgränsa och sortera',en:'Search, filter and sort'};
   for(const language of ['fi','sv','en']) {
-    await page.locator('.language-select').selectOption(language);
+    await selectSetting(page,'.language-select',language);
     for(const width of [320,390,600]) {
       await page.setViewportSize({width,height:844});
       const label=language+' / '+width+'px';
@@ -28,7 +29,7 @@ export async function checkMobileLayouts(page, navigate) {
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,label+': parties overflow');
 
       await navigate('speeches');
-      const search=page.locator('[data-filter-panel]').filter({has:page.locator('[data-filter]')});
+      const search=page.locator('[data-filter-panel]').filter({has:page.locator('[data-speech-match]')});
       assert.equal(await search.count(),1,label+': one speech search panel');
       assert.equal(await page.locator('main .filter-panel > summary').getByText(searchLabels[language],{exact:true}).count(),1,label+': one search heading');
       for(const selector of ['[data-speech-topic]','[data-speech-party]','[data-speech-member]','[data-speech-match]','[data-speech-scope]','[data-speech-exclude]']) {
@@ -36,10 +37,10 @@ export async function checkMobileLayouts(page, navigate) {
       }
       const summary=search.locator(':scope > summary');
       await summary.click();
-      assert.equal(await search.locator('[data-filter]').isVisible(),false);
+      assert.equal(await page.locator('[data-filter]').isVisible(),true);
       assert.equal(await search.locator('[data-speech-match]').isVisible(),false);
       await summary.focus();await summary.press('Enter');
-      assert.equal(await search.locator('[data-filter]').isVisible(),true);
+      assert.equal(await page.locator('[data-filter]').isVisible(),true);
       assert.equal(await search.locator('[data-speech-match]').isVisible(),true);
       await search.locator('[data-speech-match]').selectOption('word');
       assert.match(await search.locator('[data-panel-count]').innerText(),/^1 /,label+': research choices update the shared active-filter count');
@@ -51,7 +52,7 @@ export async function checkMobileLayouts(page, navigate) {
     }
   }
   await page.setViewportSize({width:320,height:720});
-  await page.locator('.language-select').selectOption('fi');
+  await selectSetting(page,'.language-select','fi');
   await navigate('games/weekly-quiz');
   const picker = page.locator('#weekly-quiz-edition');
   const title = page.locator('.game-edition-title');
@@ -87,7 +88,7 @@ export async function checkMobileLayouts(page, navigate) {
     await page.evaluate(size => { document.documentElement.style.fontSize = size; }, previousSize);
   }
   await page.setViewportSize({width:1440,height:1000});
-  await page.locator('.language-select').selectOption('fi');
+  await selectSetting(page,'.language-select','fi');
   await navigate('legislation');
   assert.equal(await page.locator('[data-legislation-list] td').first().evaluate(element=>getComputedStyle(element).display),'table-cell');
 }

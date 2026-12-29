@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import { checkMEPs } from './browser-mep-checks.mjs';
 import { openFilterPanels } from './browser-filter-checks.mjs';
 import { checkSimpleMode } from './browser-simple-checks.mjs';
@@ -72,33 +73,34 @@ try {
   for(const tab of ['interests','lobbying']) {await page.locator(`[data-influence-tab="${tab}"]`).click();await audit(`fi / influence / ${tab}`);}
   await navigate('elections');await page.locator('[data-election-tab="candidates"]').click();await audit('fi / elections / candidates');
 
-  // Changing routes retains the reader's place and focuses the main region.
+  // New pages start at the top and focus the main region.
   await navigate('members');await page.evaluate(()=>window.scrollTo(0,650));
   assert.equal(await page.evaluate(()=>scrollY),650);
   await navigate('votes');
-  assert.equal(await page.evaluate(()=>scrollY),650);
+  assert.equal(await page.evaluate(()=>scrollY),0);
   assert.equal(await page.locator('main').evaluate(element=>element===document.activeElement),true);
 
   // Real interactions exercise filtering, sorting, pagination and focus retention.
   await navigate('members');
-  await page.locator('[data-collection="members"] [data-advanced] > summary').click();
-  const partyFacet=page.locator('[data-collection="members"] [data-facet="party"]');
-  await partyFacet.locator('summary').click();
-  const checkbox=partyFacet.locator('[data-selection="include"][value="kok"]');
-  await checkbox.check();
-  assert.equal(await checkbox.evaluate(element=>element===document.activeElement),true);
+  const party = page.locator('[data-member-party]');
+  await party.focus();
+  await party.selectOption('kok');
+  assert.equal(await party.evaluate(element=>element===document.activeElement),true);
   assert.equal(await page.locator('[data-member-count]').innerText(),`${data.members.filter(member=>member.party==='kok').length} kansanedustajaa`);
-  await partyFacet.locator('[data-selection="exclude"][value="kok"]').check();
-  assert.equal(await checkbox.isChecked(),false);
-  assert.equal(await page.locator('[data-member-count]').innerText(),`${data.members.filter(member=>member.party!=='kok').length} kansanedustajaa`);
+  assert.equal(await page.locator('[data-facet="party"]').count(),0,'Party is offered once');
+  await party.selectOption('all');
+  const status = page.locator('[data-member-status]');
+  await status.selectOption('Nykyinen');
+  assert.equal(await page.locator('.member-status').count(),0);
+  await status.selectOption('all');
   const sort=page.locator('[data-collection="members"] [data-tool="sort"]');
   await sort.selectOption('speeches');
   await page.locator('[data-collection="members"] [data-tool="direction"]').selectOption('desc');
-  const expected=[...data.members].filter(member=>member.party!=='kok').sort((a,b)=>b.stats.speeches-a.stats.speeches)[0];
+  const expected=[...data.members].sort((a,b)=>b.stats.speeches-a.stats.speeches)[0];
   assert.match(await page.locator('[data-list] tbody tr').first().innerText(),new RegExp(expected.lastName));
   const downloaded=page.waitForEvent('download');await page.locator('[data-export-key="members"][data-export-format="json"]').click();
   const download=await downloaded,exported=JSON.parse(await readFile(await download.path(),'utf8'));
-  assert.equal(exported.length,data.members.filter(member=>member.party!=='kok').length);
+  assert.equal(exported.length,data.members.length);
   assert.equal(exported[0].id,expected.id);
   await navigate('votes');await page.locator('[data-pagination="votes"] [data-page="2"]').first().click();
   assert.equal(await page.locator('[data-pagination="votes"] [aria-current="page"]').innerText(),'2');
@@ -145,12 +147,12 @@ try {
   for(const route of ['overview','votes','members','sessions','speeches','legislation','stories','budget','programmes','elections','elections/polls','elections/simulator','influence',...games]) {await navigate(route);await audit(`fi / 320px / ${route}`);}
   await page.locator('.menu-button').click();await audit('fi / 320px / open menu');await page.keyboard.press('Escape');
   await page.setViewportSize({width:1440,height:1000});
-  await page.locator('.language-select').selectOption('en');
+  await selectSetting(page,'.language-select','en');
   for(const route of ['overview','members','sessions','votes','budget']) {await navigate(route);await audit(`en / desktop / ${route}`);}
-  await page.locator('.language-select').selectOption('sv');
+  await selectSetting(page,'.language-select','sv');
   for(const route of ['votes','speeches','legislation','budget','programmes','elections','influence']) {await navigate(route);await audit(`sv / desktop / ${route}`);}
   for(const theme of ['dark','art-dark','contrast']) {
-    await page.locator('.theme-select').selectOption(theme);
+    await selectSetting(page,'.theme-select',theme);
     await navigate('budget/joulurahat');await audit(`sv / ${theme} / joulurahat`);
     for(const route of ['overview','votes','speeches','legislation','stories','budget','programmes','elections','influence',routes.find(route=>route.startsWith('votes/')),routes.find(route=>route.startsWith('members/')),routes.find(route=>route.startsWith('parties/')),routes.find(route=>route.startsWith('legislation/'))]) {await navigate(route);await audit(`sv / ${theme} / ${route}`);}
   }

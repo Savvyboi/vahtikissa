@@ -1,6 +1,6 @@
 import { escapeHTML as e, fetchJSONWithTimeout } from './app-utils.js';
 let aiLabel;
-import { emptyInsights, insightTags, currentInsight, matchesAITags, sameSource, validateRecordResult, voteSourcesPublishedByVote } from './ai-insights.js';
+import { emptyInsights, displayTagLabel, insightTags, currentInsight, matchesAITags, sameSource, validateRecordResult, voteSourcesPublishedByVote } from './ai-insights.js';
 
 let index = emptyInsights(), pending, loadFailed = false, followingStore;
 const detailRequests = new Map();
@@ -51,12 +51,20 @@ export function aiTagBadges(kind, item, lang, { follow = false } = {}) {
     return follow ? '<span class="ai-topic-follow">' + link + followButton(id, lang, name) + '</span>' : link;
   }).join('') + '</div>';
 }
+export function programmeSearchText(party, programme) {
+  const analysis = index.programmes[programme.id];
+  return [programme.title, party.name.fi, party.name.sv, party.code, programme.year, programme.type,
+    ...Object.values(analysis?.summary || {}),
+    ...(analysis?.tags || []).flatMap(tag => [...Object.values(displayTagLabel(tag)), tag.quote])]
+    .join(' ').toLocaleLowerCase('fi');
+}
+
 export function programmeAITags(id, lang) {
   const programme = index.programmes[id];
   if (!programme) return '';
   return '<details class="ai-programme-tags"><summary>' + aiLabel(lang, programme) + ' · ' + L(lang, 'Teemat ja lupaukset', 'Teman och löften', 'Themes and promises') + '</summary><p>' +
     L(lang, 'AI voi erehtyä. Teemayhteys ei osoita lupauksen toteutumista.', 'AI kan göra fel. Ett gemensamt tema visar inte att ett löfte har uppfyllts.', 'AI can make mistakes. A shared theme does not establish that a promise was kept.') +
-    '</p>' + programme.tags.map(tag => '<div class="ai-programme-theme"><strong>' + e(text(tag.label, lang)) + '</strong><p>' +
+    '</p>' + programme.tags.map(tag => '<div class="ai-programme-theme"><strong>' + e(text(displayTagLabel(tag), lang)) + '</strong><p>' +
       L(lang, tag.promise ? 'Ohjelman lupaus' : 'Ohjelman teema', tag.promise ? 'Löfte i programmet' : 'Tema i programmet', tag.promise ? 'Programme promise' : 'Programme theme') +
       '</p><blockquote>' + e(tag.quote) + '</blockquote><a href="' + e(tagLink('legislation', tag.id)) + '">' + L(lang, 'Ehdotukset', 'Förslag', 'Proposals') +
       '</a> · <a href="' + e(tagLink('votes', tag.id)) + '">' + L(lang, 'Äänestykset', 'Omröstningar', 'Votes') +

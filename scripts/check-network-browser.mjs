@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -18,7 +19,7 @@ try{
   page.on('pageerror',error=>errors.push(error.message));page.on('request',r=>requests.push(new URL(r.url()).pathname));
   await page.goto(`${url}/?view=full#/overview`);await page.locator('main[aria-busy="false"] h1').waitFor();
   assert.equal(requests.some(p=>p.includes('/networks/')||p.endsWith('/relationships-app.js')),false,'Homepage keeps analytics lazy');
-  await page.locator('.language-select').selectOption('en');await page.locator('main[aria-busy="false"] h1').waitFor();
+  await selectSetting(page,'.language-select','en');await page.locator('main[aria-busy="false"] h1').waitFor();
   await (await openPrimaryNavigationFor(page,'relationships')).click();
   await page.locator('.relationship-subnav a[href*="feature=vote-neighbours"]').click();
   const ready=()=>page.waitForFunction(()=>/^(Analyysi valmis\.|Analysen är klar\.|Analysis ready\.)$/.test(document.querySelector('.relationship-status')?.textContent));
@@ -114,7 +115,7 @@ try{
   await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
   const themes=['light','dark','art','dusk','contrast'];
   for(const theme of themes){
-    await page.locator('.theme-select').selectOption(theme);
+    await selectSetting(page,'.theme-select',theme);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const placeholderContrast=await page.locator('[data-network-form] [name="q"]').evaluate(input=>{
       const luminance=rgb=>rgb.match(/[\d.]+/g).slice(0,3).map(channel=>Number(channel)/255)
@@ -135,7 +136,7 @@ try{
   }
   await page.screenshot({path:fileURLToPath(new URL('../.hermes-tmp.networks/relationships-mobile.png',import.meta.url)),fullPage:false});
   for(const lang of ['fi','sv','en']){
-    await page.locator('.language-select').selectOption(lang);await ready();assert.equal(await feature.count(),features.length);
+    await selectSetting(page,'.language-select',lang);await ready();assert.equal(await feature.count(),features.length);
     for(const id of features){
       await selectFeature(id);await page.waitForFunction(()=>/Analyysi valmis\.|Analysen är klar\.|Analysis ready\./.test(document.querySelector('.relationship-status')?.textContent));
       const headers=await page.locator('[data-network-result] th').allTextContents();
@@ -148,7 +149,7 @@ try{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:950});
     for(const theme of themes){
-      await page.locator('.theme-select').selectOption(theme);
+      await selectSetting(page,'.theme-select',theme);
       // Chromium can expose the preceding theme's paint immediately after change.
       // Measure contrast after the new theme has been painted, in every browser.
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -165,7 +166,7 @@ try{
   const firstVote=await page.locator('[data-member-votes] .row-link').first().getAttribute('href');
   await next.click();assert.equal(await page.locator('[data-pagination="memberVotes"] [aria-current]').innerText(),'2');
   assert.notEqual(await page.locator('[data-member-votes] .row-link').first().getAttribute('href'),firstVote,'Number buttons switch the actual MP vote page');
-  await page.locator('.theme-select').selectOption('light');await page.locator('.language-select').selectOption('fi');
+  await selectSetting(page,'.theme-select','light');await selectSetting(page,'.language-select','fi');
   await page.goto(`${url}/?view=full#/votes`);await page.locator('[data-list] .vote-reference').first().waitFor();
   assert.match(await page.locator('[data-list]').innerText(),/Äänestys \d{4}-\d+-\d+/,'Vote lists distinguish roll calls');
   assert.ok(await page.locator('[data-list] .vote-question').count(),'Vote alternatives are visible on the list');

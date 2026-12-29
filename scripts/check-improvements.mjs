@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -83,8 +84,10 @@ try {
     assert.equal(await giftCards().count(),0);await page.locator('[data-influence-common="query"]').fill('');
     if(view==='full'){
       await page.locator('[data-collection="influence"] [data-advanced]>summary').click();
-      await page.locator('[data-facet="party"]>summary').click();
-      await page.locator(`[data-facet="party"] [data-selection="include"][value="${expected[0].party}"]`).check();
+      await page.locator('[data-influence-extra]>summary').click();
+      await page.locator('[data-influence-filter="party"]').selectOption(expected[0].party);
+      await page.locator('[data-facet="donor"]>summary').click();
+      await page.locator('[data-facet="donor"] [data-selection="include"]').evaluateAll((inputs, value) => inputs.find(input => input.value === value).click(),expected[0].donor);
       assert.ok(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).has('facets'));
       await page.locator('.view-toggle').click();await ready();
       assert.ok(containsDescription(await page.locator('.easy-grid>.easy-card').first().innerText(),expected[0].description),'Simple view honours shared advanced filters');
@@ -134,7 +137,7 @@ try {
     }
     // The added controls and background are checked in FI/SV/EN before the theme matrix.
     for(const language of ['fi','sv','en']){
-      await page.locator('.language-select').selectOption(language);await ready();
+      await selectSetting(page,'.language-select',language);await ready();
       await visit('influence');assert.equal(await order.isVisible(),true);assert.ok((await order.innerText()).includes({fi:'Suurimmat lahjat ensin',sv:'Största gåvor först',en:'Largest gifts first'}[language]));
       await visit('members/'+member.id);await page.locator('[data-member-profile][aria-busy="false"]').waitFor();
       assert.equal(await page.locator('[data-member-jump="member-about"]').innerText(),{fi:'Taustatiedot',sv:'Bakgrundsuppgifter',en:'Background'}[language]);
@@ -146,9 +149,9 @@ try {
         assert.ok((await page.locator('[data-profile-career]').innerText()).includes({fi:'Työhistoriaa ei ole julkaistu.',sv:'Arbetshistorik har inte publicerats.',en:'Employment history has not been published.'}[language]));
       }
     }
-    await page.locator('.language-select').selectOption('fi');await ready();
+    await selectSetting(page,'.language-select','fi');await ready();
     for(const theme of ['light','dark','contrast']){
-      await page.locator('.theme-select').selectOption(theme);
+      await selectSetting(page,'.theme-select',theme);
       for(const logo of await page.locator('.brand-mark img').all())assert.equal((await logo.getAttribute('src')).endsWith('#contrast'),theme==='contrast','Both brand logos follow the theme');
       for(const width of [390,1440]){
         await page.setViewportSize({width,height:900});

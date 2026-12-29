@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -51,7 +52,7 @@ try{
   for(const feature of ['vote-neighbours','party-heatmap','topic-profiles']){
     await page.locator(`[data-network-preset="${feature}"]`).click();await ready();
     for(const theme of ['light','dark','contrast']){
-      await page.locator('.theme-select').selectOption(theme);
+      await selectSetting(page,'.theme-select',theme);
       await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
       const violations=await page.evaluate(async()=> (await axe.run('main')).violations.map(row=>({id:row.id,nodes:row.nodes.map(node=>node.target)})));
       assert.deepEqual(violations,[],`${feature} ${theme}: accessibility`);

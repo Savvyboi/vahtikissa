@@ -7,7 +7,7 @@ export const currentStoryCatalogue = Object.fromEntries([
   {
     id: 'saastovapaa', proposal: 'HE 118/2026 vp', cover: 'calendar',
     frames: ['intro', 'transition', 'before-and-after', 'submissions', 'decision', 'worked-example'],
-    names: ['Säästövapaa', 'Sparad ledighet', 'Carried-over leave'],
+    names: ['Säästö\u00advapaa', 'Sparad ledighet', 'Carried-over leave'],
   },
   {
     id: 'yleistuki', proposal: 'HE 112/2025 vp', cover: 'investment',
@@ -22,7 +22,7 @@ export const currentStoryCatalogue = Object.fromEntries([
   {
     id: 'valmiuslaki', proposal: 'HE 294/2026 vp', cover: 'waves',
     frames: ['intro', 'powers'],
-    names: ['Valmiuslaki', 'Beredskap', 'Emergency powers'],
+    names: ['Valmius\u00adlaki', 'Beredskap', 'Emergency powers'],
   },
   {
     id: 'rajaturvallisuuslaki', proposal: 'HE 148/2026 vp', cover: 'border',
@@ -32,7 +32,7 @@ export const currentStoryCatalogue = Object.fromEntries([
   {
     id: 'ihmiskauppa', proposal: 'HE 127/2026 vp', cover: 'register',
     frames: ['intro', 'recording'],
-    names: ['Ihmiskauppa', 'Människo\u00adhandel', 'Trafficking'],
+    names: ['Ihmis\u00adkauppa', 'Människo\u00adhandel', 'Trafficking'],
   },
   {
     id: 'sosiaalihuoltolaki', proposal: 'HE 180/2026 vp', cover: 'discussion',
@@ -46,7 +46,7 @@ export const previousStories = [
     "id": "sports",
     "proposal": "HE 65/2026 vp",
     "cover": "insurance",
-    "names": ["Eläketurva", "Idrotts\u00adpensioner", "Sports pensions"],
+    "names": ["Urheilijoiden eläketurva", "Idrotts\u00adpensioner", "Sports pensions"],
     "frames": [
       "intro",
       "outcome",

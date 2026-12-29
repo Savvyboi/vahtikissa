@@ -253,6 +253,7 @@ async function loadCandidateData(links, elections, get) {
   const { donations } = await readElectionIdentities();
   const contributions = parseCandidateDonations(await get(donor, 'donors'), candidates, donations, pending);
   await writeReviewQueue('donations', pending);
+  if (Object.keys(donations).length && !contributions.length) throw new Error('No approved contributions matched the donor export');
   return { candidates, contributions };
 }
 
@@ -266,7 +267,7 @@ export const linkMembers = linkCandidates;
 export function pruneFinance(snapshot, today) {
   const candidates = today < expires2023 && Array.isArray(snapshot.candidates) ? snapshot.candidates : [];
   const keys = new Set(candidates.map(row => row.key));
-  const contributions = snapshot.contributions ?? snapshot.donations;
+  const contributions = snapshot.contributions?.length ? snapshot.contributions : snapshot.donations;
   const tracker = snapshot.tracker || {};
   const rows = trackerRows(tracker.advances, tracker.finals, today, tracker.advanceAsOf);
   return {
@@ -281,7 +282,7 @@ export function pruneFinance(snapshot, today) {
     candidates,
     ...(candidates.length && snapshot.candidateCoverage && { candidateCoverage: snapshot.candidateCoverage }),
     ...(candidates.length && snapshot.lobbyingCoverage && { lobbyingCoverage: snapshot.lobbyingCoverage }),
-    contributions: Array.isArray(contributions)
+    contributions: contributions?.length
       ? contributions.filter(row => keys.has(row.candidateKey)) : candidates.length ? null : [],
     tracker: {
       advances: rows.flatMap(row => row.advance ? [row.advance] : []),
@@ -395,7 +396,7 @@ export async function syncCampaignFinance({
         }
         return next;
       },
-        prior.candidates?.length ? { candidates: prior.candidates, contributions: prior.contributions } : null) : null,
+        prior.candidates?.length ? { candidates: prior.candidates, contributions: prior.contributions || prior.donations } : null) : null,
       track('annual', async () => loadPartyReceipts(await partyLinks, get, priorHistoric, historic), priorHistoric),
       track('recentAnnual', async () => loadPartyReceipts(await partyLinks, get, priorRecent, isRecentYear), priorRecent),
       track('loans', async () => loadPartyLoans(await partyLinks, get, Number(today.slice(0, 4))),

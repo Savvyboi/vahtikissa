@@ -1,7 +1,7 @@
 import { escapeHTML as e } from './app-utils.js';
 import { snapshotTime } from './editorial.js';
 import { filterInfluence } from './civic-utils.js';
-import { collectionState, applyCollection, activeFilterCount } from './collection-tools.js';
+import { collectionState, applyCollection, activeFilterCount, numberBounds } from './collection-tools.js';
 
 // Start of the parliamentary term represented by this collection (official MP terms).
 export const TERM_START = '2023-04-05';
@@ -123,14 +123,15 @@ export function influenceControls(items, state, extra, tab, lang) {
   const periodLabel = state.period === 'term' ? L('Vaalikausi 2023–', 'Valperioden 2023–', 'Parliamentary term from 2023') : state.period === 'all' ? L('Kaikki saatavilla olevat tiedot', 'Alla tillgängliga uppgifter', 'All available records') : `${L('Vuosi', 'År', 'Year')} ${state.period}`;
   const orderLabel = orders.find(([key]) => key === `${extra.sort}:${extra.direction}`)?.[1] || '';
   const dates=items.flatMap(item=>tab==='lobbying'?[item.period?.start,item.period?.end]:[influenceDate(item,tab)]).filter(Boolean).sort();
-  const coverage=dates.length ? tab==='interests' ? `${dates[0].slice(0,4)}–${dates.at(-1).slice(0,4)}` : `${dates[0]}–${dates.at(-1)}` : L('Ei päivämäärätietoja','Inga datumuppgifter','Dates unavailable');
+  const time = day => new Date(day+'T12:00:00Z').toLocaleDateString(lang==='en'?'en-GB':lang==='sv'?'sv-FI':'fi-FI');
+  const coverage=dates.length ? tab==='interests' ? `${dates[0].slice(0,4)}–${dates.at(-1).slice(0,4)}` : `${time(dates[0])}–${time(dates.at(-1))}` : L('Ei päivämäärätietoja','Inga datumuppgifter','Dates unavailable');
   const active = fields.filter(key => key !== 'period' && state[key] !== influenceSelection()[key]).length + (state.excludedCategories?.size ?? state.excludedCategories?.length ?? 0) + activeFilterCount(extra);
   return `<div class="influence-common" data-visible-controls>
     ${field(L('Haku', 'Sök', 'Search'), `<input type="search" data-influence-common="query" value="${e(state.query)}" placeholder="${L('Edustaja, aihe tai ilmoittaja', 'Ledamot, ämne eller anmälare', 'MP, topic or organisation')}">`)}
     ${field(tab === 'gifts' ? L('Ajanjakso · ilmoituspäivä', 'Period · anmälningsdatum', 'Period · declaration date') : tab === 'lobbying' ? L('Ilmoituskausi', 'Anmälningsperiod', 'Reporting period') : L('Ilmoitusvuosi', 'Anmälningsår', 'Declaration year'), `<select data-influence-common="period">${option('all', L('Kaikki saatavilla olevat tiedot', 'Alla tillgängliga uppgifter', 'All available records'), state.period)}${option('term', L('Nykyinen vaalikausi · 5.4.2023–', 'Nuvarande valperiod · 5.4.2023–', 'Current parliamentary term · 5 Apr 2023–'), state.period)}${years.map(year => option(year, year === thisYear ? L(`Tämä vuosi (${year})`, `I år (${year})`, `This year (${year})`) : year, state.period)).join('')}</select>`)}
     ${field(L('Järjestys', 'Ordning', 'Order'), `<select data-influence-order>${orders.map(([key, label]) => option(key, label, `${extra.sort}:${extra.direction}`)).join('')}</select>`)}
-    ${gift ? field(L('Lahjan vähimmäisarvo (€)', 'Gåvans minimivärde (€)', 'Minimum gift value (€)'), `<input type="number" min="0" step="any" data-influence-min value="${e(extra.min)}">`) : ''}
-  </div><p class="influence-selection" role="status">${e(periodLabel)} · ${e(orderLabel)}${state.mp && state.mp !== 'all' ? ` · ${e(state.mp)}` : ''}${extra.min !== '' && gift ? ` · ≥ ${e(extra.min)} €` : ''}${active ? ` · ${active} ${L('lisärajausta', 'ytterligare avgränsningar', 'additional filters')}` : ''}</p>
+    ${gift ? field(L('Lahjan vähimmäisarvo (€)', 'Gåvans minimivärde (€)', 'Minimum gift value (€)'), `<input type="number" min="0" max="${numberBounds(items,item=>item.amount).max ?? ''}" step="0.01" data-influence-min value="${e(extra.min)}">`) : ''}
+  </div><p class="influence-selection" role="status">${e(periodLabel)} · ${e(orderLabel)}${state.mp && state.mp !== 'all' ? ` · ${e(state.mp)}` : ''}${extra.min !== '' && gift ? ` · ≥ ${e(extra.min)} €` : ''}${active ? ` · ${active} ${L(active===1?'lisärajaus':'lisärajausta', 'ytterligare avgränsningar', 'additional filters')}` : ''}</p>
   <p class="influence-date-note">${gift ? L('Ajanjakso ja uusin järjestys perustuvat ilmoituspäivään, eivät lahjan saantipäivään. Lähteen käyttöaika näytetään erikseen; saantipäivää ei ole erillisenä tietona.', 'Period och nyaste ordning bygger på anmälningsdatum, inte dagen gåvan togs emot. Källans användningstid visas separat; mottagningsdatum finns inte som separat uppgift.', 'Period and newest order use the declaration date, rather than the date a gift was received. The source’s period of use is shown separately; a separate receipt date is unavailable.') : tab === 'lobbying' ? L('Ajanjakso kattaa siihen osuvat ilmoituskaudet. Järjestys käyttää ilmoituskauden loppua. Vastaanottajien määrä ei ole tapaamisten tai vaikutuksen määrä.', 'Perioden omfattar överlappande anmälningsperioder. Ordningen använder periodens slut. Antalet mottagare anger inte antalet möten eller påverkan.', 'The period includes overlapping reporting periods. Ordering uses the reporting period end. Recipient counts do not measure meetings or influence.') : L('Ajanjakso perustuu ilmoitusvuoteen.', 'Perioden bygger på anmälningsåret.', 'The period uses the declaration year.')} <span class="influence-coverage">${L('Aineiston päivämäärät','Materialets datum','Dataset dates')}: ${e(coverage)}.</span></p>`;
 }
 export function bindInfluenceControls(root, state, extra, onChange) {

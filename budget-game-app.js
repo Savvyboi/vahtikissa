@@ -74,7 +74,7 @@ export async function mountCivicTool(root, { lang = 'fi', current = () => true, 
   const spending = L('Menot','Utgifter','Spending');
   const revenue = L('Tulot','Inkomster','Revenue');
   const balance = L('Tasapaino','Saldo','Balance');
-  const delta = L('Muutos viralliseen','Mot officiell budget','Δ vs official');
+  const delta = L('Saldon muutos','Förändring av saldo','Change in balance');
   const receipt = L('Budjettikuitti','Budgetkvitto','Budget receipt');
   const locale = L('fi-FI','sv-FI','en-GB');
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
@@ -201,7 +201,12 @@ export async function mountCivicTool(root, { lang = 'fi', current = () => true, 
     const smallItems = [];
     // Keep proportional areas exact. Give tiny targets a full-size control in the key.
     const tile = (code, hint, style, width, height, contents) => {
-      if (width < 90 || height < 72) smallItems.push(`<button data-select-tile="${code}">${hint}</button>`);
+      const small = width < 90 || height < 72;
+      if (small) {
+        const number = smallItems.length + 1;
+        smallItems.push(`<button data-select-tile="${code}"><strong>${number}</strong> ${hint}</button>`);
+        contents = `<b class="sb-number" aria-hidden="true">${number}</b>`;
+      }
       if (width < 25 || height < 25) return `<i class="sb-tiny" aria-hidden="true" title="${hint}" style="${style}"></i>`;
       return `<button data-tile="${code}" title="${hint}" style="${style}" aria-label="${hint}">${contents}</button>`;
     };
@@ -220,6 +225,8 @@ export async function mountCivicTool(root, { lang = 'fi', current = () => true, 
     }).join('');
     get('[data-small-items]').innerHTML = smallItems.join('');
     get('.sb-small').hidden = !smallItems.length;
+    if (!draft.smallItemsInitialized && matchMedia('(max-width: 600px)').matches) get('.sb-small').open = true;
+    draft.smallItemsInitialized = true;
     all('[data-code]').forEach(box => {
       const code = box.dataset.code, rows = parts(code);
       const value = amount(code), base = totalOf(model.base,rows);

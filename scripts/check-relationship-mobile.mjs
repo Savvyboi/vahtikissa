@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -19,7 +20,7 @@ try{
     const close=async()=>{await page.locator('[data-evidence-close]').tap();await page.locator('[data-network-evidence]').waitFor({state:'hidden'});};
     for(const view of ['full','simple'])for(const lang of ['fi','sv','en']){
       await page.goto(`${url}/?view=${view}#/relationships?feature=topic-profiles`);await ready();
-      await page.locator('.language-select').selectOption(lang);await ready();
+      await selectSetting(page,'.language-select',lang);await ready();
       const source=page.locator('.relationship-topic-chart [data-speech-sources]').first();
       assert.equal(await page.locator('.relationship-topic-chart > li').first().locator('[data-speech-sources]').count(),1,'Five sources use one compact action in the visible topic chart');
       assert.equal(await page.locator('.relationship-detail-table').evaluate(element=>element.open),false,'Advanced topic metrics stay folded initially');
@@ -47,13 +48,13 @@ try{
       if(view==='full'&&lang==='fi')await page.screenshot({path:fileURLToPath(new URL(`compact-sources-${width}.png`,output))});
       if(view==='full'&&lang==='fi'){
         for(const theme of ['dark','contrast']){
-          await page.locator('.theme-select').selectOption(theme);
+          await selectSetting(page,'.theme-select',theme);
           await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
           await source.tap();await page.locator('dialog[open][aria-busy="false"] blockquote').waitFor();
           const themed=await page.evaluate(async()=>(await axe.run('[data-network-evidence]')).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
           assert.deepEqual(themed,[],`${width} ${theme}: source dialog accessibility`);await close();
         }
-        await page.locator('.theme-select').selectOption('light');
+        await selectSetting(page,'.theme-select','light');
       }
     }
     await page.goto(`${url}/?view=full#/relationships?feature=vote-neighbours`);await ready();

@@ -1,9 +1,9 @@
 import { foldFilterToolbars } from './filter-panels.js';
-import { budgetLevel, budgetClosestPath, budgetShare, budgetChange, budgetTotals, budgetTreemap, budgetEntries, searchBudgetEntries, joulurahatLink } from './budget-utils.js';
+import { budgetLevel, budgetClosestPath, budgetShare, budgetChange, budgetTotals, budgetTreemap, budgetEntries, searchBudgetEntries, expenseNames, joulurahatLink } from './budget-utils.js';
 import { fetchJSONWithTimeout } from './app-utils.js';
 import { preservePageScroll, pushRoute } from './navigation.js';
 import { exportButtons, bindExportButtons } from './data-tools.js';
-import { collectionState, activeFilterCount, applyCollection, facetOptions, mountCollectionTools, preserveFocus } from './collection-tools.js';
+import { collectionState, activeFilterCount, applyCollection, numberBounds, facetOptions, mountCollectionTools, preserveFocus } from './collection-tools.js';
 
 let snapshot, lastRoute;
 const state = { metric: 'budget', view: 'map', query: '', searchScope: 'all', compare: false, toolsOpen: false, notice: '' };
@@ -11,7 +11,7 @@ const filters = new Map();
 const palette = ['#245b87','#7133a0','#386b30','#116a72','#8f3548','#776020','#39567b','#635299','#276650','#924a28','#455b71','#7d4870'];
 const locale = lang => lang==='en'?'en-GB':lang==='sv'?'sv-FI':'fi-FI';
 const name = (item,lang) => {
-  const text=item?.name?.[lang] || item?.name?.fi || item?.code || '';
+  const text=item?.name?.[lang] || (lang === 'en' && expenseNames[item?.code]?.[2]) || item?.name?.fi || item?.code || '';
   return text && text===text.toLocaleUpperCase(lang) ? text[0]+text.slice(1).toLocaleLowerCase(lang) : text;
 };
 const number = (n,lang,digits=1) => new Intl.NumberFormat(locale(lang),{maximumFractionDigits:digits}).format(n);
@@ -46,13 +46,16 @@ export async function renderBudget(root,lang,routeId,escapeHTML) {
     const searching=Boolean(state.query.trim()) && level.valid, globalSearch=searching&&state.searchScope==='all';
     const scope=globalSearch?totals[type]:level.node?amount(level.node):totals[type];
     const title=globalSearch?L('Hakutulokset koko vuoden budjetista','Sökresultat i hela årets budget','Search results across the annual budget'):level.node?name(level.node,lang):L(type==='income'?'Mistä rahat tulevat?':'Mihin rahat menevät?',type==='income'?'Varifrån kommer pengarna?':'Vart går pengarna?',type==='income'?'Where does the money come from?':'Where does the money go?');
-    const itemName=item=>`<span lang="${item?.name?.[lang]?lang:item?.name?.fi?'fi':lang}">${e(name(item,lang))}</span>`;
+    const itemName=item=>`<span lang="${item?.name?.[lang] || lang === 'en' && expenseNames[item?.code] ? lang : 'fi'}">${e(name(item,lang))}</span>`;
     const pool=globalSearch?budgetEntries(year,type):level.items.map(item=>({...item,path:[...codes,item.code]}));
-    const searched=searchBudgetEntries(pool,state.query);
+    const searchable = pool.map(item => ({
+      ...item, name: { ...item.name, en: item.name?.en || expenseNames[item.code]?.[2] }
+    }));
+    const searched=searchBudgetEntries(searchable,state.query);
     const key=`${year.year}-${type}-${codes.join('-')}-${globalSearch?'search':'level'}`;
     if(!filters.has(key))filters.set(key,collectionState('amount','desc'));
     const extra=filters.get(key), filterCount=activeFilterCount(extra), activeCount=filterCount+(searching?1:0);
-    const config={label:L('Budjetti','Budget','Budget'),sorts:[{key:'amount',label:L('Summa','Belopp','Amount'),value:amount},{key:'name',label:L('Nimi','Namn','Name'),value:item=>name(item,lang)},{key:'code',label:L('Tunnus','Kod','Code'),value:item=>item.code}],number:{label:L('Summa (€)','Belopp (€)','Amount (€)'),value:amount},facets:[{key:'code',label:L('Budjettikohdat','Budgetposter','Budget items'),value:item=>item.code,options:facetOptions(pool,item=>item.code,code=>name(pool.find(x=>x.code===code),lang),lang)}]};
+    const config={label:L('Budjetti','Budget','Budget'),sorts:[{key:'amount',label:L('Summa','Belopp','Amount'),value:amount},{key:'name',label:L('Nimi','Namn','Name'),value:item=>name(item,lang)},{key:'code',label:L('Tunnus','Kod','Code'),value:item=>item.code}],number:{label:L('Summa (€)','Belopp (€)','Amount (€)'),value:amount,...numberBounds(pool,amount),min:Math.min(0,...pool.map(amount))},facets:[{key:'code',label:L('Budjettikohdat','Budgetposter','Budget items'),value:item=>item.code,options:facetOptions(pool,item=>item.code,code=>name(pool.find(x=>x.code===code),lang),lang)}]};
     const items=applyCollection(searched,extra,config,lang);
     const comparisonAllowed=state.metric!=='actual'||year.latestMonth===previous?.latestMonth;
     const delta=item=>{

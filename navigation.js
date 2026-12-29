@@ -30,6 +30,17 @@ const navigationSwedishEnglish = {
 
 export function setupPrimaryNavigation(nav, toggle, { getPage, translate, menuLabel, onOpen }) {
   const desktop = matchMedia('(min-width: 1360px)');
+  const narrow = matchMedia('(max-width: 600px)');
+  const preferences = [document.querySelector('.theme-control'), document.querySelector('.language-control')];
+  const preferenceSlot = document.createElement('div');
+  preferenceSlot.className = 'nav-preferences';
+  nav.prepend(preferenceSlot);
+  const positionPreferences = () => {
+    if (narrow.matches) preferenceSlot.append(...preferences);
+    else document.querySelector('.search-button').before(...preferences);
+  };
+  narrow.addEventListener('change', positionPreferences);
+  positionPreferences();
   const links = Array.from(nav.querySelectorAll('a[data-page]'));
   const groups = Array.from(nav.querySelectorAll('details[data-nav-group]'));
   const copy = Array.from(nav.querySelectorAll('[data-nav-copy]'), node => [node, node.textContent]);
@@ -40,8 +51,7 @@ export function setupPrimaryNavigation(nav, toggle, { getPage, translate, menuLa
     const open = toggle.getAttribute('aria-expanded') === 'true';
     toggle.querySelector('[data-menu-label]').textContent = menuLabel();
     toggle.setAttribute('aria-label', open ?
-      translate('Sulje valikko', 'Stäng meny', 'Close menu') :
-      translate('Avaa valikko', 'Öppna meny', 'Open menu'));
+      translate('Valikko, sulje', 'Meny, stäng', 'Menu, close') : menuLabel());
   };
   const setDrawer = (open, restore = false) => {
     nav.classList.toggle('open', open);

@@ -19,23 +19,37 @@ export function foldControls(toolbar, lang = 'fi', { key, sort = false, state } 
   panel.open = Boolean(state?.open?.__panel);
   const summary = document.createElement('summary');
   summary.innerHTML = `<span class="cat-paw" aria-hidden="true"></span><span>${copy[sort ? 'sort' : 'search']}</span><span class="filter-panel-count" data-panel-count></span>`;
+  const search = toolbar.querySelector('[data-vote-query], [data-member-query], [data-legislation-filter], .speech-search-field, [data-programme-query], [data-collection="ballots"] [data-tool="query"]');
+  const primary = search?.closest('label') || search;
+  toolbar.querySelectorAll('input, select').forEach(field => {
+    if (!field.name && !field.id) field.name = Object.keys(field.dataset)[0] || key;
+  });
+  if (primary) {
+    primary.classList.add('primary-search');
+    toolbar.before(primary);
+  }
   toolbar.before(panel);
   panel.append(summary, toolbar);
   if (state) panel.addEventListener('toggle', () => {
     if (panel.isConnected) state.open.__panel = panel.open;
   });
   const update = () => {
-    const count = [...panel.querySelectorAll('input, select')].filter(input => {
+    const fields = [...panel.querySelectorAll('input, select')];
+    if (search) fields.push(search.matches('input') ? search : search.querySelector('input'));
+    const count = fields.filter(input => {
       if (input.matches('[data-option-search], [data-tool="sort"], [data-tool="direction"], [data-vote-sort], [data-member-sort], [data-legislation-sort]')) return false;
       if (input.type === 'checkbox') return input.checked;
       if (input.tagName === 'INPUT') return Boolean(input.value.trim());
       return input.value && !['all', 'contains'].includes(input.value);
     }).length;
-    summary.querySelector('[data-panel-count]').textContent = count ? `${count} ${copy.active}` : '';
+    const label = lang === 'fi' && count === 1 ? 'aktiivinen rajaus' : copy.active;
+    summary.querySelector('[data-panel-count]').textContent = count ? `${count} ${label}` : '';
   };
+  primary?.addEventListener('input', update);
   panel.addEventListener('input', update);
   panel.addEventListener('change', update);
   panel.addEventListener('click', update);
+  panel.addEventListener('toggle', update);
   update();
   return panel;
 }

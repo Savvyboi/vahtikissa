@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -102,14 +103,14 @@ try {
   await page.locator('[data-sna-metric]').selectOption('pagerank'); assert.equal((await json()).metric, 'pagerank');
   await page.locator('[data-sna-hull]').selectOption('party');
   for (const theme of ['light', 'dark', 'art', 'dusk', 'contrast']) {
-    await page.locator('.theme-select').selectOption(theme); await page.waitForTimeout(100);
+    await selectSetting(page,'.theme-select',theme); await page.waitForTimeout(100);
     const svg = (await download('svg')).toString();
     assert.ok(svg.includes('<svg') && svg.includes('<line') && svg.includes('<text'));
     if (theme === 'contrast') assert.ok(svg.includes('#000'), 'High contrast export follows the live theme');
     await audit(page, `Desktop ${theme} accessibility with evidence open`);
   }
   const png = await download('png'); assert.equal(png.subarray(1, 4).toString(), 'PNG');
-  await page.locator('.theme-select').selectOption('light');
+  await selectSetting(page,'.theme-select','light');
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 1100 });
     await page.goto(`${url}/?view=full#/relationships?preset=bills`);
@@ -227,14 +228,12 @@ try {
   await openBillEvidence();
   const speechQuery = availableBill.heId.replace(/ vp$/u, '');
   await page.locator(`[data-sna-drawer] a[href="#/speeches?${new URLSearchParams({ q: speechQuery })}"]`).click();
-  await page.locator('.speech-filters [data-filter]').waitFor({ state: 'attached' });
-  const speechPanel = page.locator('details.filter-panel:has(.speech-filters)');
-  if (await speechPanel.count() && !await speechPanel.evaluate(element => element.open)) await speechPanel.locator(':scope > summary').click();
-  await page.locator('.speech-filters [data-filter]').waitFor();
-  assert.equal(await page.locator('.speech-filters [data-filter]').inputValue(), speechQuery, 'The speech link retains the exact HE query');
+  const search = page.locator('main [data-filter]');
+  await search.waitFor();
+  assert.equal(await search.inputValue(), speechQuery, 'The speech link retains the exact HE query');
   await page.goto(`${url}/?view=full#/relationships?feature=transparency`); await page.locator('[data-sna-canvas] canvas').first().waitFor();
   await page.locator('[data-sna-stage]').screenshot({ path: '.hermes-tmp.sna/desktop.png' });
-  await page.locator('.theme-select').selectOption('dark'); await page.locator('[data-sna-stage]').screenshot({ path: '.hermes-tmp.sna/dark.png' });
+  await selectSetting(page,'.theme-select','dark'); await page.locator('[data-sna-stage]').screenshot({ path: '.hermes-tmp.sna/dark.png' });
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const phone = await mobile.newPage(), mobileRequests = [];
   phone.on('pageerror', error => errors.push(error.message)); phone.on('request', request => mobileRequests.push(request.url()));
@@ -268,9 +267,9 @@ try {
     for (const view of ['full', 'simple']) {
       await phone.goto(`${url}/?view=${view}#/relationships?feature=transparency`); await phone.locator('[data-sna-records] .sna-ego-cards article').first().waitFor();
       for (const lang of ['fi', 'sv', 'en']) {
-        await phone.locator('.language-select').selectOption(lang); await phone.locator('[data-sna-page]').waitFor();
+        await selectSetting(phone, '.language-select', lang); await phone.locator('[data-sna-page]').waitFor();
         for (const theme of ['light', 'dark', 'contrast']) {
-          await phone.locator('.theme-select').selectOption(theme);
+          await selectSetting(phone, '.theme-select', theme);
           assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width}/${view}/${lang}/${theme}: no page overflow`);
           await audit(phone, `${width}/${view}/${lang}/${theme}: accessibility`);
         }

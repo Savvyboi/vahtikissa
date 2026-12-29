@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
@@ -56,7 +57,7 @@ export async function checkPageRegressions(browser, url) {
     await page.route('**/data/speech-search.json', route => route.abort());
     await page.goto(url + '/?view=full#/overview');
     await ready();
-    await page.locator('.language-select').selectOption('en');
+    await selectSetting(page,'.language-select','en');
     await ready();
     await page.locator('.search-button').click();
     const input = page.locator('#global-search');
@@ -72,12 +73,12 @@ export async function checkPageRegressions(browser, url) {
     assert.doesNotMatch(await page.locator('#search-status').innerText(), /unavailable|Loading/, 'A later search retries the speech index successfully');
     await input.fill('');
     assert.equal(await page.locator('.search-results').innerText(), '', 'Clearing the query removes stale links immediately');
-    assert.equal(await page.locator('#search-status').innerText(), '');
+    assert.match(await page.locator('#search-status').innerText(), /Hae edustajia|Search MPs|Sök ledamöter/);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.search-button').evaluate(element => element === document.activeElement), true);
 
     for (const language of ['fi', 'sv', 'en']) {
-      await page.locator('.language-select').selectOption(language);
+      await selectSetting(page,'.language-select',language);
       await ready();
       const cat = page.locator('footer .cat-character');
       assert.equal(await cat.count(), 1, 'The basket cat belongs to the shared footer');
@@ -154,7 +155,7 @@ export async function checkPageRegressions(browser, url) {
     release();
     await secondFailure;
     await settle();
-    assert.equal(await delayedPage.locator('#search-status').innerText(), '', 'Stale failures cannot overwrite a cleared query');
+    assert.match(await delayedPage.locator('#search-status').innerText(), /Hae edustajia|Search MPs|Sök ledamöter/, 'Stale failures cannot overwrite a cleared query');
     assert.equal(await delayedPage.locator('.search-results').innerText(), '');
   } finally {
     release();

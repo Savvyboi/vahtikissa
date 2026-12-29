@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -42,7 +43,7 @@ try {
   assert.deepEqual((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors, []);
   const button = page.locator('.install-app');
   await button.waitFor();
-  await page.locator('.language-select').selectOption('en');
+  await selectSetting(page,'.language-select','en');
   assert.equal(await button.innerText(), 'Install Vahtikissa');
   // Exercise the one-use click path without installing anything on the test machine.
   await page.evaluate(() => {
@@ -83,7 +84,7 @@ try {
   const ios = page.locator('.install-ios');
   await ios.locator('summary').click();
   assert.match(await ios.innerText(), /Add to Home Screen/);
-  await page.locator('.language-select').selectOption('sv');
+  await selectSetting(page,'.language-select','sv');
   assert.match(await ios.innerText(), /Lägg till på hemskärmen/);
   await page.goto(new URL('?installed', url).href);
   assert.equal(await ios.isVisible(), false);

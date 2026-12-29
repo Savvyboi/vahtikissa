@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -204,7 +205,7 @@ try {
     const newCount = await page.locator('[data-follow-new]').count();
     assert.ok(newCount >= 2, 'Later complete snapshot marks appended vote and speech with old source dates as newly observed');
     for (const language of ['sv', 'en', 'fi']) {
-      await page.locator('.language-select').selectOption(language); await followingReady(page);
+      await selectSetting(page,'.language-select',language); await followingReady(page);
       assert.equal(await page.locator('[data-follow-new]').count(), newCount, 'Language rerender preserves the visit baseline');
     }
     await page.locator('.view-toggle').click(); await followingReady(page);
@@ -212,7 +213,7 @@ try {
     await page.locator('.view-toggle').click(); await followingReady(page);
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     for (const theme of ['light', 'dark', 'art', 'contrast']) {
-      await page.locator('.theme-select').selectOption(theme);
+      await selectSetting(page,'.theme-select',theme);
       const violations = await page.evaluate(async () => (await axe.run(document.querySelector('#content'), { rules: { region: { enabled: false } } })).violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) })));
       assert.deepEqual(violations, [], view + ' / ' + theme + ': accessible Following controls and feed');
       for (const width of [320, 390]) {
@@ -220,7 +221,7 @@ try {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, view + ' / ' + theme + ' / ' + width + ': no mobile overflow');
       }
     }
-    await page.locator('.theme-select').selectOption('light');
+    await selectSetting(page,'.theme-select','light');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: fileURLToPath(new URL('../.hermes-tmp.following/' + view + '-selections.png', import.meta.url)) });

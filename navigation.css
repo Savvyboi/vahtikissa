@@ -94,10 +94,15 @@ body.menu-open .back-to-top{visibility:hidden}
 @media print{.back-to-top{display:none}}
 
 .e27-nav {
+  position: sticky;
+  top: var(--site-header-height, 70px);
+  z-index: 4;
+  padding-block: .25rem;
+  background: var(--paper);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: .35rem;
-  max-width: 39rem;
+  max-width: 48rem;
   margin-bottom: clamp(1.4rem, 3vw, 2.5rem);
 }
 .e27-nav a {
@@ -130,3 +135,83 @@ body.menu-open .back-to-top{visibility:hidden}
 
 .election-2027-entry p { display:flex; flex-wrap:wrap; gap:.45rem 1.15rem; max-width:none; }
 .election-2027-entry a { color:var(--blue); font-weight:700; }
+
+/* The drawer uses the same controls and choices as the wider header. */
+.nav-preferences:empty { display: none; }
+.nav-preferences {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  padding: .5rem .3rem;
+}
+.nav-preferences .theme-control, .nav-preferences .language-control {
+  display: flex;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 0;
+}
+.nav-preferences .theme-icon { display: none; }
+.nav-preferences .theme-select, .nav-preferences .language-select {
+  position: static;
+  opacity: 1;
+  width: 100%;
+  max-width: none;
+  min-height: 44px;
+  padding: .25rem;
+  background: var(--white);
+  color: var(--ink);
+  font-size: .82rem;
+}
+body.search-open::before, body.menu-open::before {
+  content: "";
+  position: fixed;
+  inset: var(--site-header-height, 70px) 0 0;
+  z-index: 39;
+  background: rgb(0 0 0 / 48%);
+}
+.search-panel { top: calc(var(--site-header-height, 70px) + 4px); }
+@media (min-width: 1360px) and (max-height: 1050px) {
+  #main-navigation a[data-page] small { display: none; }
+  #main-navigation a, #main-navigation summary { padding-block: .2rem; }
+  #main-navigation details { margin-top: 0; padding-top: 0; }
+}
+@media (max-width: 600px) {
+  html .site-header {
+    display: flex;
+    height: auto;
+    min-height: 58px;
+    container-type: inline-size;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .25rem;
+    padding: 4px 8px;
+  }
+  html .site-header .brand { gap: .25rem; min-height: 44px; margin-right: auto; }
+  html .site-header .brand > span:last-child { display: inline; font-size: 1.15rem; }
+  html .site-header .brand-mark { width: 32px; height: 32px; flex-basis: 32px; }
+  html .site-header .view-toggle { flex: 0 1 auto; margin: 0; padding: .3rem; min-height: 44px; font-size: .75rem; }
+  html .site-header .view-toggle-track { display: none; }
+  html .site-header .menu-button { order: 2; margin: 0; min-width: 44px; padding: .3rem; }
+  html .site-header .search-button { min-width: 44px; justify-content: center; padding: .3rem; }
+  .back-to-top { position: static; margin: 1rem 1rem 1rem auto; }
+}
+@media (max-width: 390px) {
+  .site-header [data-menu-label] { position: absolute; clip-path: inset(50%); }
+  html .site-header .view-toggle { max-width: 6rem; white-space: normal; }
+}
+@media (max-width: 350px) {
+  html .site-header .brand > span:last-child { font-size: 1rem; }
+  html .site-header .view-toggle { max-width: 5rem; }
+}
+
+@media (max-width: 600px) {
+  /* No script has moved the preferences into the drawer yet. */
+  .site-header > .theme-control, .site-header > .language-control { display: none; }
+}
+
+/* At large text sizes, keep the full controls in a single row. */
+@container (max-width: 20rem) {
+  html .site-header .brand > span:last-child, .site-header [data-menu-label] { display: none; }
+  html .site-header .view-toggle { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+}

@@ -192,14 +192,18 @@ try {
   await check('Focused MP disclosures clear incompatible quick and advanced filters', async page => {
     await visit(page, 'influence');
     await page.locator('[data-influence-tab="interests"]').click();
-    const other = await control(page, '[data-collection="influence"] [data-facet="mp"] [data-selection="include"][value=' + JSON.stringify(differentInterestName) + ']');
-    await other.check();
+    const other = await control(page, '[data-influence-filter="mp"]');
+    await other.selectOption(differentInterestName);
+    const type = await control(page, '[data-collection="influence"] [data-facet="type"] [data-selection="include"]');
+    await type.check();
     await page.locator('[data-influence-tab="lobbying"]').click();
     const category = await control(page, '[data-influence-filter="category"]');
     const chosenCategory = await category.locator('option').evaluateAll(options => options.find(option => option.value !== 'all').value);
     await category.selectOption(chosenCategory);
-    const actor = await control(page, '[data-collection="influence"] [data-facet="actor"] [data-selection="include"]');
-    await actor.check();
+    const actor = await control(page, '[data-influence-filter="actor"]');
+    await actor.selectOption({ index: 1 });
+    const year = await control(page, '[data-collection="influence"] [data-facet="year"] [data-selection="include"]');
+    await year.check();
     await navigate(page, pathFor('influence', focusedMember.id));
     assert.equal(await page.locator('[data-influence-filter="mp"]').inputValue(), focusedName);
     assert.equal(await page.locator('.interest-card').count(), Math.min(100, focusedInterests.length));

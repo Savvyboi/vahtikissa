@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { siteMetadata } from '../seo.js';
 
@@ -16,7 +17,8 @@ export async function followPrimaryNavigation(page, route) {
   const href=await link.getAttribute('href');
   await link.scrollIntoViewIfNeeded();
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-  const previousScroll=await page.evaluate(()=>scrollY);
+  const sameRoute = await page.evaluate(hash => location.hash === hash, href);
+  const previousScroll = sameRoute ? await page.evaluate(()=>scrollY) : 0;
   await link.click();
   await page.waitForFunction(href => {
     const main=document.querySelector('main');
@@ -88,7 +90,7 @@ export async function checkSeamlessNavigation(browser, url) {
     await ready('#/votes');
     await scroll(620);
     await followPrimaryNavigation(page,'members');
-    await retained(620,'Route links preserve the reading position');
+    await retained(0,'A new route opens at the top');
     await scroll(1040);
     await followPrimaryNavigation(page,'votes');
     await scroll(1550);
@@ -113,7 +115,7 @@ export async function checkSeamlessNavigation(browser, url) {
     await page.route('**/data/influence.json',async route=>{await waiting;await route.continue()});
     await (await openPrimaryNavigationFor(page,'influence')).click();
     await page.locator('main .loading').waitFor();
-    await retained(620,'The asynchronous loading placeholder does not collapse the page');
+    await retained(0,'The loading placeholder starts at the top');
     await scroll(900);
     releaseAsync();await ready('#/influence');
     await retained(900,'Loading completion keeps the latest reader position');
@@ -121,14 +123,14 @@ export async function checkSeamlessNavigation(browser, url) {
     assert.equal(await page.locator('main').evaluate(element=>element.style.minHeight),'','Temporary loading height is released');
 
     await page.setViewportSize({width:320,height:568});
-    await page.locator('.language-select').selectOption('en');await ready('#/influence');
+    await selectSetting(page,'.language-select','en');await ready('#/influence');
     await page.locator('[data-influence-tab="lobbying"]').click();
     await page.locator('main details').evaluateAll(elements=>elements.forEach(element=>{element.open=true}));
     await followPrimaryNavigation(page,'elections');await scroll(3588);
     await followPrimaryNavigation(page,'influence');
-    await retained(3588,'The English guide preserves the position when cached asynchronous content loads');
+    await retained(0,'The English guide stays at the top on a new visit');
     assert.equal(await page.locator('.language-note').count(),1);
-    await page.locator('.language-select').selectOption('fi');await ready('#/influence');
+    await selectSetting(page,'.language-select','fi');await ready('#/influence');
     await page.setViewportSize({width:1440,height:900});
 
     await followPrimaryNavigation(page,'votes');
@@ -154,9 +156,12 @@ export async function checkSeamlessNavigation(browser, url) {
     speechPage.on('pageerror',error=>errors.push(error.stack||error.message));
     await speechPage.goto(`${url}/?view=full${speechHash}`);
     await speechPage.locator('main[aria-busy="false"] .speech').first().waitFor();
-    await speechPage.waitForFunction(()=>scrollY>0);
-    await speechPage.locator('[data-speech-analytics][aria-busy="false"]').waitFor();
-    const speechPosition=await speechPage.evaluate(()=>scrollY+450);
+    assert.equal(await speechPage.locator('.speech').count(), 1);
+    assert.equal(await speechPage.locator('.speech-text.collapsed, [data-pagination]').count(), 0);
+    assert.ok((await speechPage.title()).includes(speech.id));
+    assert.equal(await speechPage.evaluate(()=>scrollY),0);
+    const speechPosition=await speechPage.evaluate(()=>Math.min(450,document.documentElement.scrollHeight-innerHeight));
+    assert.ok(speechPosition > 0);
     await speechPage.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),speechPosition);
     await speechPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     await followPrimaryNavigation(speechPage,'members');
@@ -168,7 +173,7 @@ export async function checkSeamlessNavigation(browser, url) {
     await speechPage.locator('main[aria-busy="false"] .speech').first().waitFor();
     await speechPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal(await speechPage.evaluate(()=>scrollY),speechPosition,'Reloading a speech preserves the saved reading position');
-    await speechPage.locator('.language-select').selectOption('sv');
+    await selectSetting(speechPage,'.language-select','sv');
     await speechPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal(await speechPage.evaluate(()=>scrollY),speechPosition,'Changing language preserves the speech reading position');
     await speechPage.close();
@@ -177,7 +182,7 @@ export async function checkSeamlessNavigation(browser, url) {
     await page.setViewportSize({width:390,height:844});
     await scroll(620);
     await followPrimaryNavigation(page,'members');
-    await retained(620,'Mobile menu navigation keeps the reading position');
+    await retained(0,'Mobile menu navigation opens at the top');
     assert.equal(await page.locator('.menu-button').getAttribute('aria-expanded'),'false');
     assert.equal(await page.locator('main').evaluate(element=>element===document.activeElement),true);
     await page.locator('.skip').focus();await page.keyboard.press('Enter');

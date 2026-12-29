@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -84,8 +85,8 @@ try {
     await page.evaluate(id => { location.hash = '#/legislation/' + encodeURIComponent(id); },law.id);
     await page.locator('[data-ai-brief]>summary').click();
     await page.locator('[data-ai-language="fi"]').waitFor();
-    await page.locator('.language-select').selectOption('en');
-    await page.locator('[data-ai-brief]').waitFor();
+    await selectSetting(page,'.language-select','en');
+    await page.locator('html[lang="en"] main[aria-busy="false"] [data-ai-brief]').waitFor();
     assert.equal(await page.locator('[data-ai-brief]').getAttribute('open'),null,'Language rerender keeps panel collapsed');
     await page.locator('[data-ai-brief]>summary').click();
     await page.locator('[data-ai-language="en"]').waitFor();

@@ -551,3 +551,17 @@ html[data-theme="contrast"] .bill-stories {
   .bill-stories .reader.is-interactive { block-size: auto; max-height: none; }
   .bill-stories .story-stage { overflow: visible; }
 }
+
+.bill-stories .story-name { hyphens: manual; word-break: normal; }
+.bill-stories .story-stage { scroll-padding-bottom: 1rem; }
+.bill-stories.page .case-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:1rem; }
+@media (max-width: 700px) {
+  .bill-stories .reader.is-interactive { max-block-size:calc(100dvh - var(--site-header-height, 58px) - 9.5rem); }
+  .bill-stories .story-controls { position:sticky; bottom:0; }
+  .bill-stories .is-interactive .story-stage { min-height:0; overflow:auto; }
+  .bill-stories .is-interactive .story-frame { min-block-size:0; }
+}
+@media (max-height: 550px) {
+  .bill-stories .reader.is-interactive { block-size:auto; max-block-size:none; }
+  .bill-stories .is-interactive .story-stage { overflow: visible; }
+}

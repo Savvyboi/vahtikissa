@@ -11,7 +11,7 @@ export function mountFinanceList(host, ui, {
   note = '', emptyText = ui.noRows, onFilter, sortForFilter
 }) {
   const { L, number } = ui;
-  const initialLayout = view === 'simple' ? 'cards' : 'list';
+  const initialLayout = view === 'simple' || matchMedia('(max-width: 760px)').matches ? 'cards' : 'list';
   const titleId = id + '-results-title';
   const orderId = id + '-order';
   const directionId = id + '-direction';
@@ -62,7 +62,10 @@ export function mountFinanceList(host, ui, {
     const values = Object.fromEntries(fields.map(field => [field.id, field.value]));
     const shown = rows(values);
     onFilter?.(shown, values);
-    status.textContent = `${number(shown.length)} ${resultLabel}`;
+    const label = shown.length === 1 && resultLabel === 'ilmoitusta' ? 'ilmoitus' :
+      shown.length === 1 && resultLabel === 'puoluetta' ? 'puolue' : resultLabel;
+    status.textContent = `${number(shown.length)} ${label}`;
+
     empty.hidden = shown.length > 0;
     const key = order.value;
     const ascending = direction.value === 'asc';

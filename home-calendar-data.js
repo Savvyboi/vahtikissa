@@ -52,7 +52,11 @@ export function calendarLink(value) {
 }
 
 export function calendarEventsOn(events, day) {
-  return events.filter(event => event.date <= day && day <= (event.through || event.date));
+  return events.filter(event => {
+    // A plenary notice can span a recess. Only its start is a calendar entry.
+    if (event.kind === 'plenary') return event.date === day;
+    return event.date <= day && day <= (event.through || event.date);
+  });
 }
 
 export const electionCalendar = {
