@@ -181,6 +181,7 @@ body.search-open::before, body.menu-open::before {
     display: flex;
     height: auto;
     min-height: 58px;
+    container-type: inline-size;
     flex-wrap: nowrap;
     align-items: center;
     gap: .25rem;
@@ -207,4 +208,10 @@ body.search-open::before, body.menu-open::before {
 @media (max-width: 600px) {
   /* No script has moved the preferences into the drawer yet. */
   .site-header > .theme-control, .site-header > .language-control { display: none; }
+}
+
+/* At large text sizes, keep the full controls in a single row. */
+@container (max-width: 20rem) {
+  html .site-header .brand > span:last-child, .site-header [data-menu-label] { display: none; }
+  html .site-header .view-toggle { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 }
