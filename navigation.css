@@ -187,7 +187,7 @@ body.search-open::before, body.menu-open::before {
     gap: .25rem;
     padding: 4px 8px;
   }
-  html .site-header .brand { gap: .25rem; min-height: 44px; margin-right: auto; }
+  html .site-header .brand { gap: .25rem; min-width: 44px; min-height: 44px; margin-right: auto; justify-content: center; }
   html .site-header .brand > span:last-child { display: inline; font-size: 1.15rem; }
   html .site-header .brand-mark { width: 32px; height: 32px; flex-basis: 32px; }
   html .site-header .view-toggle { flex: 0 1 auto; margin: 0; padding: .3rem; min-height: 44px; font-size: .75rem; }
@@ -212,6 +212,11 @@ body.search-open::before, body.menu-open::before {
 
 /* At large text sizes, keep the full controls in a single row. */
 @container (max-width: 20rem) {
-  html .site-header .brand > span:last-child, .site-header [data-menu-label] { display: none; }
+  .site-header [data-menu-label] { display: none; }
   html .site-header .view-toggle { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+}
+@container (max-width: 18rem) {
+  html .site-header .brand > span:last-child { display: none; }
+  html .site-header .view-toggle { max-width: none; padding-inline: .15rem; }
+  html .site-header .search-button { padding-inline: .2rem; }
 }
