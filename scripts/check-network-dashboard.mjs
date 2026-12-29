@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
@@ -65,7 +66,7 @@ try {
   await close();
   for(const lang of ['sv','en']){
     await page.setViewportSize({width:360,height:800});
-    await page.locator('.language-select').selectOption(lang);
+    await selectSetting(page,'.language-select',lang);
     await el('[data-bar]').waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   }

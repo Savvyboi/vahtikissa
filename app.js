@@ -1,4 +1,6 @@
-import { loadAIInsights, aiInsightsState, decorateAI, aiTagBadges, filterAIItems } from './ai-insights-app.js';
+let insights;
+const aiTagBadges = (...args) => insights?.aiTagBadges(...args) || '';
+const filterAIItems = (kind, items) => insights?.filterAIItems(kind,items) || items;
 import { voteBadges, voteFlags, voteFlagLabel, attendanceContext, attendanceComparison, participation, participationVotes } from './attendance.js';
 import { snapshotNote } from './data-freshness.js';
 let recordNotice;
@@ -6,12 +8,12 @@ import { readingMode, readingModeURL } from './reading-mode.js';
 import { createParliamentLoader } from './parliament-data.js';
 import { setupBackToTop } from './back-to-top.js';
 import { updatePageMetadata } from './seo.js?v=games';
-import { filterItems, percent, routeFromHash, pageSlice, choiceLabel, formatDate, escapeHTML, localizedSearchFields, memberMatchesQuery, parliamentMatterUrl, isLongSpeech, filterBallots, voteOutcome, filterVotes, filterAndSortMembers, paginationItems, searchSpeeches, voteAlternatives, brandName, decodeSpeechSearchIndex, filterAndSortLegislation, legislationMatterType, legislationStatusTone, legislationPhase, speechParagraphs, filterSpeechesBySpeaker, fetchJSONWithTimeout, euBadge, policyTopicKeys, policyTopicLabel, policyTopicOptions, committeeOptions } from './app-utils.js';
+import { filterItems, percent, routeFromHash, pageSlice, choiceLabel, formatDate, escapeHTML, localizedSearchFields, memberMatchesQuery, parliamentMatterUrl, voteSourceUrl, isLongSpeech, filterBallots, voteOutcome, filterVotes, filterAndSortMembers, paginationItems, searchSpeeches, voteAlternatives, brandName, decodeSpeechSearchIndex, filterAndSortLegislation, legislationMatterType, legislationStatusTone, legislationPhase, speechParagraphs, filterSpeechesBySpeaker, fetchJSONWithTimeout, euBadge, policyTopicKeys, policyTopicLabel, policyTopicOptions, committeeOptions } from './app-utils.js';
 import { bindExportButtons, exportButtons, safeFilename } from './data-tools.js';
 import { collectionState } from './collection-state.js';
-let applyCollection, facetOptions, mountCollectionTools, preserveFocus, collapseQuickFilters;
+let applyCollection, facetOptions, mountCollectionTools, preserveFocus, collapseQuickFilters, numberBounds;
 async function loadCollectionTools() {
-  ({ applyCollection, facetOptions, mountCollectionTools, preserveFocus, collapseQuickFilters } = await import('./collection-tools.js'));
+  ({ applyCollection, facetOptions, mountCollectionTools, preserveFocus, collapseQuickFilters, numberBounds } = await import('./collection-tools.js'));
 }
 import { foldControls } from './filter-panels.js';
 import { currentScrollPosition, preservePageScroll, pushRoute, savedScrollPosition, setupPrimaryNavigation, trackScrollHistory } from './navigation.js?v=games';
@@ -68,7 +70,7 @@ function loadViewModule(route, view) {
   if (route.page === 'about') return import('./about-project.js?v=methods');
   if (view === 'simple') return import('./simple-mode.js?v=colonnade-lines');
   if (route.page === 'legislation') return import('./legislation-labels.js');
-  if (route.page === 'members' && route.id) return import('./member-insights.js');
+  if (route.page === 'members' || route.page === 'parties') return import('./member-insights.js');
   if (route.page === 'speeches') return import('./speech-research-app.js?v=novus');
   if (route.page === 'programmes') return import('./programmes-app.js');
   if (['budget', 'elections', 'influence'].includes(route.page)) return import('./civic-apps.js');
@@ -101,16 +103,18 @@ const savedTheme = preferences.get('vahtikissa-theme');
 let themePreference = savedTheme === 'forest' ? 'art' : Object.hasOwn(themes, savedTheme) ? savedTheme : 'system';
 if (savedTheme === 'forest') preferences.set('vahtikissa-theme', themePreference);
 const state = {
-  votes: 1, speeches: 1, legislation: 1, memberVotes: 1, memberSpeeches: 1,
+  votes: 1, speeches: 1, legislation: 1, sessions: 1, memberVotes: 1, memberSpeeches: 1,
   voteFilters: { query: '', outcome: 'all', type: 'all', stage: 'all', topic: 'all', committee: 'all' },
-  memberFilters: { query: '', party: 'all', sort: 'name' }
+  memberFilters: { query: '', party: 'all', district: 'all', municipality: 'all', status: 'all', sort: 'name' }
 };
 let speechSearchTexts;
 let speechSearchPromise = null;
 let speechAnalyticsPromise = null;
-const PAGE = { votes: 50, speeches: 20, legislation: 50, memberVotes: 10, memberSpeeches: 5 };
+const PAGE = { votes: 50, speeches: 20, legislation: 50, sessions: 50, memberVotes: 10, memberSpeeches: 5 };
 const partyNames = {
-  kok:{fi:'Kansallinen Kokoomus',sv:'Samlingspartiet',en:'National Coalition Party'}, ps:{fi:'Perussuomalaiset',sv:'Sannfinländarna',en:'Finns Party'}, sd:{fi:'Suomen Sosialidemokraattinen Puolue',sv:'Finlands Socialdemokratiska Parti',en:'Social Democratic Party'}, kesk:{fi:'Suomen Keskusta',sv:'Centern i Finland',en:'Centre Party'}, vihr:{fi:'Vihreä liitto',sv:'Gröna förbundet',en:'Green League'}, vas:{fi:'Vasemmistoliitto',sv:'Vänsterförbundet',en:'Left Alliance'}, r:{fi:'Ruotsalainen kansanpuolue',sv:'Svenska folkpartiet',en:'Swedish People’s Party'}, kd:{fi:'Suomen Kristillisdemokraatit',sv:'Kristdemokraterna i Finland',en:'Christian Democrats'}, liik:{fi:'Liike Nyt',sv:'Rörelse Nu',en:'Movement Now'}, sit:{fi:'Sitoutumaton',sv:'Obunden',en:'Independent'}
+  kok:{fi:'Kansallinen Kokoomus',sv:'Samlingspartiet',en:'National Coalition Party'}, ps:{fi:'Perussuomalaiset',sv:'Sannfinländarna',en:'Finns Party'}, sd:{fi:'Suomen Sosialidemokraattinen Puolue',sv:'Finlands Socialdemokratiska Parti',en:'Social Democratic Party'}, kesk:{fi:'Suomen Keskusta',sv:'Centern i Finland',en:'Centre Party'}, vihr:{fi:'Vihreä liitto',sv:'Gröna förbundet',en:'Green League'}, vas:{fi:'Vasemmistoliitto',sv:'Vänsterförbundet',en:'Left Alliance'}, r:{fi:'Ruotsalainen kansanpuolue',sv:'Svenska folkpartiet',en:'Swedish People’s Party'}, kd:{fi:'Suomen Kristillisdemokraatit',sv:'Kristdemokraterna i Finland',en:'Christian Democrats'}, liik:{fi:'Liike Nyt',sv:'Rörelse Nu',en:'Movement Now'}, sit:{fi:'Sitoutumaton',sv:'Obunden',en:'Independent'},
+  tv:{fi:'Eduskuntaryhmä Timo Vornanen',sv:'Riksdagsgruppen Timo Vornanen',en:'Timo Vornanen parliamentary group'},
+  erk:{fi:'Erillisryhmä',sv:'Särskild grupp',en:'Separate parliamentary group'}
 };
 const copy = {
   fi:{following:'Seuratut',election2027:'Vaalit 2027','campaign-finance':'Vaalirahoitus',relationships:'Verkostot',stories:'Lait lyhyesti',overview:'Yleiskuva',sessions:'Istunnot',votes:'Äänestykset',members:'Kansanedustajat',parties:'Puolueet',programmes:'Puolueohjelmat',speeches:'Puheet',legislation:'Lakiasiat',budget:'Budjetti',elections:'Vaalit 2023',influence:'Sidonnaisuudet',search:'Hae',menu:'Valikko',loading:'Ladataan eduskunnan avointa dataa…',updated:'Päivitetty',day:'Päivä',matter:'Asia',result:'Tulos',yes:'jaa',no:'ei',abstain:'tyhjää',absent:'poissa',readMore:'Lue koko puhe',readLess:'Näytä lyhyemmin',parliament:'Eduskunta',hero:'Miten sinun edustajasi toimii?',heroLead:'Seuraa äänestyksiä, puheenvuoroja, ryhmälinjoja ja lakiasioiden etenemistä 2.4.2023 alkaen.',voteRecords:'yksittäistä kansanedustajan äänimerkintää seurannassa',participation:'Osallistuminen',partyLine:'Ryhmälinja',recordedVotes:'kirjattua ääntä',speechTurns:'puheenvuoroa',vote:'Äänestys',background:'Taustatiedot',stage:'Käsittelyvaihe',officialMatter:'Valtiopäiväasia',minutes:'Pöytäkirja',officialVote:'Virallinen äänestystieto',openOfficial:'Avaa Eduskunnan lähteessä ↗',votesByParty:'Äänet puolueittain',recentVotes:'Äänestykset',mpSpeeches:'Puheenvuorot',mpActivity:'Edustajan toiminta seuranta-ajanjaksolla.',howVoted:'Äänesti',allVotes:'Kaikki nimetyt täysistuntoäänestykset huhtikuusta 2023 alkaen.',allSpeeches:'Kansanedustajien puheenvuorot ja niihin liittyvät päiväjärjestysasiat.',searchVotes:'Hae aiheella tai asiakirjatunnuksella…',searchSpeeches:'Hae sanaa, ilmausta, puhujaa tai aihetta…',searchMembers:'Hae nimellä tai puolueella…',searchLaws:'Hae asiakirjatunnuksella tai aiheella…',all:'Kaikki',moreYes:'Enemmän JAA-ääniä',moreNo:'Enemmän EI-ääniä',tie:'Tasatulos',whatWasVoted:'Mistä äänestettiin?',voterFilter:'Näytä edustajat äänivalinnan mukaan',voteMeaning:'JAA ja EI viittaavat yllä kuvattuihin vaihtoehtoihin.',noData:'Ei tietoja.',independent:'Riippumaton avoimen datan palvelu. Ei ole Eduskunnan virallinen palvelu.',about:'Tietoa palvelusta',data:'Data'},
@@ -152,13 +156,13 @@ function voteTools(items) {
   const committees = new Map(committeeOptions(items, lang));
   return { label: t('votes'), date: vote => vote.date, search: vote => [vote.title, vote.titleSv, vote.question, vote.questionSv, vote.document, vote.documentSv],
     sorts: [{ key: 'date', label: t('day'), value: vote => vote.startsAt || vote.date }, { key: 'title', label: t('matter'), value: vote => voteText(vote, 'title') }, ...['yes','no','abstain','absent'].map(key => ({ key, label: t(key), value: vote => vote[key] }))],
-    number: { label: t('absent'), value: vote => vote.absent },
+    number: { label: t('absent'), value: vote => vote.absent, ...numberBounds(items, vote=>vote.absent) },
     facets: [facet('flags', ui('Äänestyksen piirteet','Omröstningens egenskaper','Vote characteristics'), items, voteFlags, flag => voteFlagLabel(flag, ui)), facet('year', ui('Vuosi','År','Year'), items, vote => String(vote.date).slice(0,4)), facet('topic', ui('Aihealue','Ämne','Topic'), items, policyTopicKeys, key => policyTopicLabel(key,lang)), facet('committee',ui('Valiokunta','Utskott','Committee'),items,vote=>(vote.committees||[]).map(committee=>String(committee.id||committee.code||committee.name)),key=>committees.get(key)||key), facet('outcome', t('result'), items, voteOutcome, t), facet('type',ui('Tyyppi','Typ','Type'),items,vote=>vote.isAmendment?'amendment':'other',key=>key==='amendment'?ui('Muutosehdotus','Ändringsförslag','Amendment'):ui('Muu äänestys','Övrig omröstning','Other vote'))] };
 }
 function memberTools(items) {
   return { label: t('members'), search: member => [memberName(member), titleFor(member.party)],
     sorts: [{key:'name',label:ui('Sukunimi','Efternamn','Last name'),value:member=>`${member.lastName} ${member.firstName}`}, ...[['participation',t('participation')],['loyalty',t('partyLine')],['votes',t('votes')],['speeches',t('speeches')]].map(([key,label])=>({key,label,value:key==='participation'?participation:member=>member.stats?.[key]}))],
-    number:{label:`${t('participation')} %`,value:participation}, facets:[facet('party',ui('Puolue','Parti','Party'),items,member=>member.party,titleFor)] };
+    number:{label:`${t('participation')} %`,value:participation,min:0,max:100}, facets:[facet('party',ui('Puolue','Parti','Party'),items,member=>member.party,titleFor)] };
 }
 function speechTools(items) {
   return { label: t('speeches'), date: speech => speech.date,
@@ -171,8 +175,19 @@ function addTools(before, key, state, config, change) {
   collapseQuickFilters(root,lang);
   const quick = [...holder.parentElement.children].filter(node => node.matches('[data-filter-panel]') && (node.compareDocumentPosition(holder) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
   if (quick) quick.append(holder);
-  const hasSearch=root.querySelector('.filters input:not([type="checkbox"])');
-  return mountCollectionTools(holder,key,state,hasSearch?{...config,search:undefined}:config,lang,change);
+  const search = root.querySelector('.primary-search, .filters input:not([type="checkbox"])');
+  if (search && quick) {
+    config.search = undefined;
+    config.reset = () => {
+      for (const control of [search, ...quick.querySelectorAll('.filters select')]) {
+        const input = control.matches('input,select') ? control : control.querySelector('input');
+        if (!input) continue;
+        input.value = input.tagName === 'SELECT' ? 'all' : '';
+        input.dispatchEvent(new Event(input.tagName === 'SELECT' ? 'change' : 'input', { bubbles:true }));
+      }
+    };
+  }
+  return mountCollectionTools(holder,key,state,config,lang,change);
 }
 
 function updateFooterTimestamp(){if(!data?.metadata?.generatedAt)return;$('.footer-updated').textContent=ui('Eduskunnan data synkronoitu viimeksi','Riksdagens data senast synkroniserad','Parliamentary snapshot last updated')+' '+fmtDate(data.metadata.generatedAt)}
@@ -189,7 +204,7 @@ const englishGuides = {
   influence:'Explore declared interests (Sidonnaisuudet), gifts (Lahjat) and lobbying (Lobbaus). These records are separate datasets.'
 };
 function updateRouteContext(route,{announce=true}={}){
-  const heading=root.querySelector('h1')?.textContent?.trim();
+  const heading=(root.querySelector('[data-story-title]') || root.querySelector('h1'))?.textContent?.trim();
   const label=route.page==='overview'?t('overview'):heading||t(route.page);
   updatePageMetadata({lang,route,heading});root.setAttribute('aria-busy','false');
   const reportable = ['members', 'votes', 'legislation', 'stories', 'relationships', 'meps', 'valiokunnat'];
@@ -242,7 +257,7 @@ function applyChrome(){
   updatePageMetadata({lang,route:routeFromHash(location.hash)});
   $('.skip').textContent=ui('Siirry sisältöön','Hoppa till innehållet','Skip to content');
   document.querySelectorAll('.brand').forEach(x=>x.setAttribute('aria-label',ui('Vahtikissan etusivu','Vaktkatts startsida','Vahtikissa home')));document.querySelectorAll('.brand > span:last-child').forEach(x=>x.textContent=brand);
-  $('[data-search-label]').textContent=t('search');$('.search-button').setAttribute('aria-label',ui('Avaa haku','Öppna sökning','Open search'));
+  $('[data-search-label]').textContent=t('search');$('.search-button').setAttribute('aria-label',t('search'));
   $('.search-button kbd').textContent=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K';
   $('.site-footer-note').textContent=t('independent');$('.footer-data').textContent=t('data');
   if ($('.install-app')) {
@@ -315,12 +330,20 @@ function resultTrack(v){const total=v.total||v.yes+v.no+v.abstain+v.absent||1;re
 function resultBar(v){return resultTrack(v)+`<div class="vote-numbers"><span><b>${v.yes}</b> ${t('yes')}</span><span><b>${v.no}</b> ${t('no')}</span><span>${v.abstain} ${t('abstain')}</span><span>${v.absent} ${t('absent')}</span></div>`}
 function header(kicker,title,lead=''){return `<div class="page-head"><div><div class="eyebrow">${e(kicker)}</div><h1>${e(title)}</h1>${lead?`<p class="lead">${e(lead)}</p>`:''}</div><div class="updated">${t('updated')} ${fmtDate(data.metadata.generatedAt)}</div></div>`}
 function voteText(v,key){return lang==='sv'&&(v[`${key}Sv`])||v[key]||''}
-function voteRows(items,mpId=null){return items.map(v=>{const ballot=mpId?data.ballots.find(b=>b.voteId===v.id&&b.mpId===mpId):null;return `<tr><td class="date"><time datetime="${e(v.date)}">${fmtDate(v.date)}</time></td><td><a class="row-link" href="${href('votes',v.id)}">${e(voteText(v,'title')||voteText(v,'question')||t('vote'))}</a> <span class="sub">${e(voteText(v,'document')||`${t('vote')} ${v.number}`)}${v.isAmendment?' · '+ui('Muutosehdotus','Ändringsförslag','Amendment'):''}</span> <span class="sub vote-reference">${t('vote')} ${e(v.id)}</span>${voteText(v,'question')?`<p class="vote-question">${e(voteText(v,'question'))}</p>`:''}${voteBadges(v,ui)}${topicTags(v)}${aiTagBadges('votes',v,lang)}${committeeTags(v)}${v.resultUrl?`<a class="source-inline" href="${e(v.resultUrl)}" target="_blank" rel="noreferrer">${t('officialVote')} ↗</a>`:''}${ballot?`<span class="mp-choice"><strong>${t('howVoted')}:</strong> ${e(choice(ballot.choice))}</span>`:''}</td><td>${resultBar(v)}</td></tr>`}).join('')}
+function voteRows(items,mpId=null){return items.map(v=>{const ballot=mpId?data.ballots.find(b=>b.voteId===v.id&&b.mpId===mpId):null;return `<tr><td class="date"><time datetime="${e(v.date)}">${fmtDate(v.date)}</time></td><td><a class="row-link" href="${href('votes',v.id)}">${e(voteText(v,'title')||voteText(v,'question')||t('vote'))}</a> <span class="sub">${v.document ? `<a href="${href('legislation',v.document)}">${e(voteText(v,'document'))}</a>` : e(`${t('vote')} ${v.number}`)}${v.isAmendment?' · '+ui('Muutosehdotus','Ändringsförslag','Amendment'):''}</span> <span class="sub vote-reference">${t('vote')} ${e(v.id)}</span>${voteText(v,'question')?`<p class="vote-question">${e(voteText(v,'question'))}</p>`:''}${voteBadges(v,ui)}${topicTags(v)}${aiTagBadges('votes',v,lang)}${committeeTags(v)}<a class="source-inline" href="${e(voteSourceUrl(v))}" target="_blank" rel="noreferrer">Eduskunta ↗</a>${v.resultUrl?` · <a class="source-inline" href="${e(v.resultUrl)}" target="_blank" rel="noreferrer">JSON ↗</a>`:''}${ballot?`<span class="mp-choice"><strong>${t('howVoted')}:</strong> ${e(choice(ballot.choice))}</span>`:''}</td><td>${resultBar(v)}</td></tr>`}).join('')}
 function memberName(m){return `${m.firstName||''} ${m.lastName||''}`.trim()||`${ui('Edustaja','Ledamot','MP')} ${m.id||m.mpId}`}
 function table(head,body){const labeled=body.replace(/<tr>([\s\S]*?)<\/tr>/g,(_,cells)=>{let index=0;return `<tr>${cells.replace(/<td([^>]*)>/g,(match,attrs)=>`<td${attrs} data-label="${e(head[index++]||'')}">`)}</tr>`});return `<div class="table-wrap"><table aria-label="${e(head.join(' · '))}"><thead><tr>${head.map(h=>`<th scope="col">${e(h)}</th>`).join('')}</tr></thead><tbody>${labeled}</tbody></table></div>`}
 function pagination(key,total){const pages=Math.max(1,Math.ceil(total/PAGE[key])),current=Math.min(state[key],pages);if(pages<=1)return '';return `<nav class="pagination" data-pagination="${key}" aria-label="${e(t(key==='memberVotes'?'votes':key==='memberSpeeches'?'speeches':key))}: ${ui('Sivutus','Sidindelning','Pagination')}"><button type="button" data-page="${current-1}" ${current===1?'disabled':''} aria-label="${ui('Edellinen sivu','Föregående sida','Previous page')}">←</button>${paginationItems(current,pages).map(item=>item==='ellipsis'?'<span aria-hidden="true">…</span>':`<button type="button" data-page="${item}" aria-label="${ui('Sivu','Sida','Page')} ${item}" ${item===current?'aria-current="page"':''}>${item}</button>`).join('')}<button type="button" data-page="${current+1}" ${current===pages?'disabled':''} aria-label="${ui('Seuraava sivu','Nästa sida','Next page')}">→</button></nav>`}
 function bindPagination(key,redraw){root.querySelectorAll(`[data-pagination="${key}"] button[data-page]`).forEach(button=>button.onclick=()=>{preserveFocus(root,()=>{state[key]=Number(button.dataset.page);redraw()})})}
-function memberRows(items){return items.map(m=>`<tr><td><div class="member-identity"><div><a class="row-link" href="${href('members',m.id)}">${e(memberName(m))}</a><span class="sub"><span class="party-label" data-party="${e(m.party)}">${e(titleFor(m.party))}</span></span></div></div></td><td>${attendanceContext(m,ui)}${participationMetric(participation(m))}<span class="sub">${participationVotes(m)??0} ${t('recordedVotes')}</span></td><td>${m.stats?.loyalty??0}%</td><td>${m.stats?.speeches??0}</td></tr>`).join('')}
+const districtName = member => member.district?.[lang] || member.district?.fi || '';
+function memberStatus(status) {
+  return {
+    Nykyinen: ui('Nykyinen edustaja','Nuvarande ledamot','Current MP'),
+    Entinen: ui('Entinen edustaja','Tidigare ledamot','Former MP'),
+    Keskeytynyt: ui('Edustajantoimi keskeytynyt','Uppdraget avbrutet','Mandate suspended')
+  }[status] || '';
+}
+function memberRows(items){return items.map(m=>`<tr><td><div class="member-identity"><div><a class="row-link" href="${href('members',m.id)}">${e(memberName(m))}</a><span class="sub"><span class="party-label" data-party="${e(m.party)}">${e(titleFor(m.party))}</span></span>${m.status && m.status !== 'Nykyinen' ? `<span class="pill member-status">${e(memberStatus(m.status))}</span>` : ''}<span class="sub">${e([districtName(m),m.municipality].filter(Boolean).join(' · '))}</span></div></div></td><td>${attendanceContext(m,ui)}${participationMetric(participation(m))}<span class="sub">${participationVotes(m)??0} ${t('recordedVotes')}</span></td><td>${m.stats?.loyalty??0}%</td><td>${m.stats?.speeches??0}</td></tr>`).join('')}
 function programmeEntry(party=''){return `<aside class="programme-entry" aria-label="${ui('Puolueohjelmat · vaalit 2023','Partiprogram · valet 2023','Party platforms · 2023 election')}"><h2><a href="#/programmes${party?'?party='+encodeURIComponent(party):''}">${ui('Mitä puolueet lupaavat?','Vad lovar partierna?','What do the parties promise?')} →</a></h2><p>${ui('Vuoden 2023 eduskuntavaalien ohjelmakokoelma. Mukana on myös vanhempia asiakirjoja: tarkista ohjelman vuosi, kieli ja lähde.','Programsamlingen för riksdagsvalet 2023. Även äldre dokument ingår: kontrollera år, språk och källa.','The 2023 parliamentary election collection includes older documents. Check each document’s year, language and source.')}</p></aside>`}
 function overview(stories) {
   const counts=data.metadata.counts;
@@ -334,9 +357,10 @@ function overview(stories) {
 }
 function voteList(){
   const controls=state.voteFilters, extra=toolState('votes','date','desc'), config=voteTools(data.votes);
+  config.facets = config.facets.filter(facet => ['year','flags'].includes(facet.key));
   const stages=[...new Map(data.votes.filter(v=>v.stage).map(v=>[v.stage,(lang==='sv'&&v.stageSv)||v.stage])).entries()].sort((a,b)=>a[1].localeCompare(b[1],lang));
   const committees=committeeOptions(data.votes,lang);
-  root.innerHTML=`<div class="page">${header(t('parliament'),t('votes'),t('allVotes'))}<div class="filters vote-filters"><input data-vote-query aria-label="${e(t('searchVotes'))}" placeholder="${e(t('searchVotes'))}" value="${e(controls.query)}"><label class="filter-control"><span>${ui('Aihealue','Ämne','Topic')}</span><select data-vote-topic>${topicOptionsHTML(controls.topic)}</select></label><label class="filter-control"><span>${ui('Valiokunta','Utskott','Committee')}</span><select data-vote-committee><option value="all">${ui('Kaikki valiokunnat','Alla utskott','All committees')}</option>${committees.map(([value,label])=>`<option value="${e(value)}" ${controls.committee===value?'selected':''}>${e(label)}</option>`).join('')}</select></label><label class="filter-control"><span>${ui('Tulos','Resultat','Result')}</span><select data-vote-outcome><option value="all">${ui('Kaikki tulokset','Alla resultat','All results')}</option><option value="moreYes">${e(t('moreYes'))}</option><option value="moreNo">${e(t('moreNo'))}</option><option value="tie">${e(t('tie'))}</option></select></label><label class="filter-control"><span>${ui('Tyyppi','Typ','Type')}</span><select data-vote-type><option value="all">${ui('Kaikki tyypit','Alla typer','All types')}</option><option value="amendment">${ui('Muutosehdotukset','Ändringsförslag','Amendments')}</option><option value="other">${ui('Muut äänestykset','Övriga omröstningar','Other votes')}</option></select></label><label class="filter-control"><span>${ui('Käsittelyvaihe','Behandlingsskede','Stage')}</span><select data-vote-stage><option value="all">${ui('Kaikki vaiheet','Alla skeden','All stages')}</option>${stages.map(([value,label])=>`<option value="${e(value)}">${e(label)}</option>`).join('')}</select></label></div><div class="data-actions"><p class="filter-summary" data-vote-count aria-live="polite"></p>${exportButtons('votes',lang)}</div><div data-list></div><div data-more></div></div>`;
+  root.innerHTML=`<div class="page">${header(t('parliament'),t('votes'),t('allVotes'))}<div class="filters vote-filters"><input type="search" data-vote-query aria-label="${e(t('searchVotes'))}" placeholder="${e(t('searchVotes'))}" value="${e(controls.query)}"><label class="filter-control"><span>${ui('Aihealue','Ämne','Topic')}</span><select data-vote-topic>${topicOptionsHTML(controls.topic)}</select></label><label class="filter-control"><span>${ui('Valiokunta','Utskott','Committee')}</span><select data-vote-committee><option value="all">${ui('Kaikki valiokunnat','Alla utskott','All committees')}</option>${committees.map(([value,label])=>`<option value="${e(value)}" ${controls.committee===value?'selected':''}>${e(label)}</option>`).join('')}</select></label><label class="filter-control"><span>${ui('Tulos','Resultat','Result')}</span><select data-vote-outcome><option value="all">${ui('Kaikki tulokset','Alla resultat','All results')}</option><option value="moreYes">${e(t('moreYes'))}</option><option value="moreNo">${e(t('moreNo'))}</option><option value="tie">${e(t('tie'))}</option></select></label><label class="filter-control"><span>${ui('Tyyppi','Typ','Type')}</span><select data-vote-type><option value="all">${ui('Kaikki tyypit','Alla typer','All types')}</option><option value="amendment">${ui('Muutosehdotukset','Ändringsförslag','Amendments')}</option><option value="other">${ui('Muut äänestykset','Övriga omröstningar','Other votes')}</option></select></label><label class="filter-control"><span>${ui('Käsittelyvaihe','Behandlingsskede','Stage')}</span><select data-vote-stage><option value="all">${ui('Kaikki vaiheet','Alla skeden','All stages')}</option>${stages.map(([value,label])=>`<option value="${e(value)}">${e(label)}</option>`).join('')}</select></label></div><div class="data-actions"><p class="filter-summary" data-vote-count aria-live="polite"></p>${exportButtons('votes',lang)}</div><div data-list></div><div data-more></div></div>`;
   const query=$('[data-vote-query]'),topic=$('[data-vote-topic]'),committee=$('[data-vote-committee]'),outcome=$('[data-vote-outcome]'),type=$('[data-vote-type]'),stage=$('[data-vote-stage]');
   outcome.value=controls.outcome;type.value=controls.type;stage.value=controls.stage;topic.value=controls.topic;committee.value=controls.committee;
   let filtered=[];
@@ -353,8 +377,14 @@ function voteList(){
 function ballotRows(ballots){return ballots.length?ballots.map(b=>`<li><span class="ballot-person"><a href="${href('members',b.mpId)}">${e(memberName(b))}</a><a class="ballot-party" href="${href('parties',b.party)}">${e(titleFor(b.party))}</a></span><span class="pill choice-${e(b.choice)}">${e(choice(b.choice))}</span></li>`).join(''):`<li class="empty">${t('noData')}</li>`}
 function voteContext(v){
   const question=voteText(v,'question'), {yes,no}=voteAlternatives(question,lang);
-  const document=voteText(v,'document'), stage=voteText(v,'stage');
-  const links=[[v.documentUrl,document||t('officialMatter')],[v.minutesUrl,t('minutes')],[v.resultUrl,t('officialVote')]]
+  const stage=voteText(v,'stage');
+  const session=data.sessions.find(item=>item.voteIds.includes(v.id));
+  const related = [
+    v.document && `<a href="${href('legislation',v.document)}">${e(voteText(v,'document'))} →</a>`,
+    session && `<a href="${href('sessions',session.id)}">${t('sessions')} · ${e(session.id)} →</a>`,
+    v.document && `<a href="#/speeches?document=${encodeURIComponent(v.document)}">${t('speeches')} →</a>`
+  ].filter(Boolean).join('');
+  const links=[[voteSourceUrl(v),'Eduskunta'],[v.minutesUrl,t('minutes')],[v.resultUrl,'JSON']]
     .filter(([url])=>url).map(([url,title])=>`<a href="${e(url)}" target="_blank" rel="noreferrer">${e(title)} ↗</a>`).join('');
   // Keep the subject of paired motions visible even when the alternatives are split.
   const subject=yes && question.includes(':') ? question.slice(0,question.indexOf(':')) : '';
@@ -363,7 +393,7 @@ function voteContext(v){
     ${subject?`<strong>${e(subject)}</strong>`:''}
     ${yes&&no?`<dl class="vote-context"><dt>${t('yes')}</dt><dd>${e(yes)}</dd><dt>${t('no')}</dt><dd>${e(no)}</dd></dl>
       <details><summary>${ui('Tarkka kysymys','Exakt fråga','Exact question')}</summary>${e(question)}<br><small>${t('voteMeaning')}</small></details>`:`<p>${e(question||voteText(v,'title'))}</p>`}
-    <div class="source-links">${stage?`<span>${e(stage)}</span>`:''}${links}</div>
+    <div class="source-links">${stage?`<span>${e(stage)}</span>`:''}${related}${links}</div>
   </div>`;
 }
 function partyResults(groups){
@@ -376,22 +406,26 @@ function partyResults(groups){
       return `<tr class="party-result"><th scope="row"><div><a href="${href('parties',party)}">${e(titleFor(party))}</a>${resultTrack(counts)}</div></th>${choices.map(key=>`<td>${counts[key]}</td>`).join('')}</tr>`;
     }).join('')}</tbody></table>`;
 }
-function voteDetail(id){const v=data.votes.find(x=>x.id===id);if(!v)return notFound();const ballots=data.ballots.filter(b=>b.voteId===id);const groups=Object.entries(groupBy(ballots,b=>b.party)).sort((a,b)=>b[1].length-a[1].length);return `<div class="page">${header(`${t('vote')} ${v.number} · ${fmtDate(v.date)}`,voteText(v,'title')||voteText(v,'question'))}<div class="detail-grid"><div>${voteBadges(v,ui)}${voteContext(v)}<h2>${t('result')}</h2><div class="result-block">${resultBar(v)}</div><section class="section party-section"><h2>${t('votesByParty')}</h2>${partyResults(groups)}</section><section class="section voter-section"><div class="section-head"><div><h2>${t('members')}</h2><p class="sub">${t('voterFilter')}</p></div></div><div class="choice-filters" role="group" aria-label="${e(t('voterFilter'))}">${['all','yes','no','abstain','absent'].map(key=>`<button type="button" data-choice="${key}" aria-pressed="${key==='all'}"><span>${e(t(key))}</span><strong>${key==='all'?ballots.length:v[key]}</strong></button>`).join('')}</div><p class="sr-status" data-voter-status aria-live="polite"></p><ul class="ballot-list voter-list" data-voter-list>${ballotRows(ballots)}</ul></section></div><aside class="aside"><h3>${t('background')}</h3><dl><dt>${t('stage')}</dt><dd>${e(voteText(v,'stage')||'—')}</dd><dt>${t('officialMatter')}</dt><dd>${v.documentUrl?`<a href="${e(v.documentUrl)}" target="_blank" rel="noreferrer">${e(voteText(v,'document'))} ↗</a>`:e(voteText(v,'document')||'—')}</dd><dt>${t('minutes')}</dt><dd>${e(voteText(v,'minutes')||'—')}</dd><dt>${t('officialVote')}</dt><dd><a href="${e(v.resultUrl)}" target="_blank" rel="noreferrer">${t('openOfficial')}</a></dd><dt>${t('result')}</dt><dd>${v.yes} ${t('yes')} · ${v.no} ${t('no')} · ${v.abstain} ${t('abstain')} · ${v.absent} ${t('absent')}</dd></dl></aside></div></div>`}
+function voteDetail(id){const v=data.votes.find(x=>x.id===id);if(!v)return notFound();const ballots=data.ballots.filter(b=>b.voteId===id);const groups=Object.entries(groupBy(ballots,b=>b.party)).sort((a,b)=>b[1].length-a[1].length);return `<div class="page">${header(`${t('vote')} ${v.number} · ${fmtDate(v.date)}`,voteText(v,'title')||voteText(v,'question'))}<div class="detail-grid"><div>${voteBadges(v,ui)}${voteContext(v)}<h2>${t('result')}</h2><div class="result-block">${resultBar(v)}</div><section class="section party-section"><h2>${t('votesByParty')}</h2>${partyResults(groups)}</section><section class="section voter-section"><div class="section-head"><div><h2>${t('members')}</h2><p class="sub">${t('voterFilter')}</p></div></div><div class="choice-filters" role="group" aria-label="${e(t('voterFilter'))}">${['all','yes','no','abstain','absent'].map(key=>`<button type="button" data-choice="${key}" aria-pressed="${key==='all'}"><span>${e(t(key))}</span><strong>${key==='all'?ballots.length:v[key]}</strong></button>`).join('')}</div><p class="sr-status" data-voter-status aria-live="polite"></p><ul class="ballot-list voter-list" data-voter-list>${ballotRows(ballots)}</ul></section></div><aside class="aside"><h3>${t('background')}</h3><dl><dt>${t('stage')}</dt><dd>${e(voteText(v,'stage')||'—')}</dd><dt>${t('officialMatter')}</dt><dd>${v.document?`<a href="${href('legislation',v.document)}">${e(voteText(v,'document'))} →</a>`:e(voteText(v,'document')||'—')}</dd><dt>${t('minutes')}</dt><dd>${e(voteText(v,'minutes')||'—')}</dd><dt>${t('officialVote')}</dt><dd><a href="${e(voteSourceUrl(v))}" target="_blank" rel="noreferrer">${t('openOfficial')}</a></dd><dt>${t('result')}</dt><dd>${v.yes} ${t('yes')} · ${v.no} ${t('no')} · ${v.abstain} ${t('abstain')} · ${v.absent} ${t('absent')}</dd></dl></aside></div></div>`}
 function bindVoteFilters(id){
   const ballots=data.ballots.filter(b=>b.voteId===id), extra=toolState(`ballots-${id}`,'name'), config={label:t('members'),search:memberName,sorts:[{key:'name',label:t('members'),value:ballot=>`${ballot.lastName} ${ballot.firstName}`},{key:'party',label:ui('Puolue','Parti','Party'),value:ballot=>titleFor(ballot.party)},{key:'choice',label:t('howVoted'),value:ballot=>choice(ballot.choice)}],facets:[facet('party',ui('Puolue','Parti','Party'),ballots,ballot=>ballot.party,titleFor),facet('choice',t('howVoted'),ballots,ballot=>ballot.choice,choice)]};let filtered=ballots, selected='all';
   root.querySelector('.voter-section .section-head')?.insertAdjacentHTML('beforeend',`<div class="data-actions">${exportButtons('ballots',lang)}</div>`);
   const redraw=()=>{filtered=applyCollection(filterBallots(ballots,selected),extra,config,lang);$('[data-voter-list]').innerHTML=ballotRows(filtered);$('[data-voter-status]').textContent=countText('members',filtered.length)};
   document.querySelectorAll('[data-choice]').forEach(button=>button.onclick=()=>{selected=button.dataset.choice;document.querySelectorAll('[data-choice]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));redraw()});
-  addTools(root.querySelector('.choice-filters'),'ballots',extra,config,redraw);redraw();
+  config.facets = config.facets.filter(facet => facet.key !== 'choice');
+  addTools(root.querySelector('.choice-filters'),'ballots',extra,config,redraw);
+  redraw();
   bindExportButtons(root,'ballots',()=>ballotExportRows(filtered),`vahtikissa-aanestys-${id}`);
 }
 function members(id,insights){
   if(id)return memberDetail(data.members.find(m=>m.id===id),insights);
   const controls=state.memberFilters,extra=toolState('members','name'),config=memberTools(data.members),parties=[...new Set(data.members.map(m=>m.party).filter(Boolean))].sort((a,b)=>titleFor(a).localeCompare(titleFor(b),lang));
   const renderList=items=>items.length?table([t('members'),t('participation'),t('partyLine'),t('speeches')],memberRows(items)):`<div class="empty">${t('noData')}</div>`;
-  root.innerHTML=`<div class="page">${header(t('parliament'),t('members'))}<p class="sub">${ui('Mukana ovat myös seuranta-ajanjakson entiset edustajat.','Även tidigare ledamöter under uppföljningsperioden ingår.','Includes MPs who served earlier in the reporting period.')}</p><div class="filters member-filters"><input data-member-query aria-label="${e(t('searchMembers'))}" placeholder="${e(t('searchMembers'))}" value="${e(controls.query)}"><label class="filter-control"><span>${ui('Puolue','Parti','Party')}</span><select data-member-party><option value="all">${ui('Kaikki puolueet','Alla partier','All parties')}</option>${parties.map(party=>`<option value="${e(party)}">${e(titleFor(party))}</option>`).join('')}</select></label></div><div class="data-actions"><p class="filter-summary" data-member-count aria-live="polite"></p>${exportButtons('members',lang)}</div><div data-list></div></div>`;
+  root.innerHTML=`<div class="page">${header(t('parliament'),t('members'))}<p class="sub">${ui('Mukana ovat myös seuranta-ajanjakson entiset edustajat.','Även tidigare ledamöter under uppföljningsperioden ingår.','Includes MPs who served earlier in the reporting period.')}</p><div class="filters member-filters"><input type="search" data-member-query aria-label="${e(t('searchMembers'))}" placeholder="${e(t('searchMembers'))}" value="${e(controls.query)}"><label class="filter-control"><span>${ui('Puolue','Parti','Party')}</span><select data-member-party><option value="all">${ui('Kaikki puolueet','Alla partier','All parties')}</option>${parties.map(party=>`<option value="${e(party)}">${e(titleFor(party))}</option>`).join('')}</select></label></div><div class="data-actions"><p class="filter-summary" data-member-count aria-live="polite"></p>${exportButtons('members',lang)}</div><div data-list></div></div>`;
   const query=$('[data-member-query]'),party=$('[data-member-party]');party.value=controls.party;
-  let filtered=[];const redraw=()=>{filtered=compare(applyCollection(filterAndSortMembers(data.members,controls,partyNames),extra,config,lang));$('[data-member-count]').textContent=countText('members',filtered.length);$('[data-list]').innerHTML=renderList(filtered)};
+  config.facets = [];
+  const matches = insights.mountMemberFilters($('.member-filters'), data.members, controls, {lang,ui,t,memberStatus,districtName,facetOptions,onChange:()=>redraw()});
+  let filtered=[];const redraw=()=>{filtered=compare(applyCollection(filterAndSortMembers(data.members,controls,partyNames).filter(matches),extra,config,lang));$('[data-member-count]').textContent=countText('members',filtered.length);$('[data-list]').innerHTML=renderList(filtered)};
   const compare=attendanceComparison(root.querySelector('.data-actions'),extra,ui,redraw);
   query.oninput=event=>{controls.query=event.target.value;redraw()};party.onchange=event=>{controls.party=event.target.value;redraw()};addTools(root.querySelector('.data-actions'),'members',extra,config,redraw);redraw();
   bindExportButtons(root,'members',()=>filtered.map(member=>({id:member.id,name:memberName(member),party:titleFor(member.party),participationPercent:participation(member),...member.attendance,votes:member.stats?.votes,partyLinePercent:member.stats?.loyalty,speeches:member.stats?.speeches})),'vahtikissa-kansanedustajat');
@@ -464,7 +498,54 @@ function memberDetail(m,{mountMemberInsights,memberSectionNavigation,bindMemberS
   bindExportButtons(root,'member-speeches',()=>speechExportRows(filteredSpeeches),`vahtikissa-${safeFilename(memberName(m))}-puheet`);
   redrawVotes();redrawSpeeches();
 }
-function speechList(items){return items.length?items.map(s=>{const documents=lang==='sv'&&s.documentsSv?.length?s.documentsSv:s.documents,text=speechTexts?.[s.id]??s.text,long=isLongSpeech(text),officialDocument=documents?.[0]?.label,partyKey=/^[a-z]+$/.test(s.party)?s.party:'other',articleId=speechElementId(s.id),textId=`${articleId}-text`,paragraphs=text?speechParagraphs(text):[],failed=speechTextErrors.has(s.textChunk),loaded=!Number.isInteger(s.textChunk)||loadedSpeechChunks.has(s.textChunk);return `<article class="speech speech-party-${partyKey}" id="${e(articleId)}" tabindex="-1"><div class="speech-meta"><time class="date" datetime="${e(s.date)}">${fmtDate(s.date)}</time><a class="speech-speaker" href="${href('members',s.mpId)}">${e(memberName(s))}</a><span class="speech-party">${e(titleFor(s.party))}</span></div><h3>${e((lang==='sv'&&s.agendaSv)||s.agenda||t('speeches'))}</h3>${speechVideoLink(s,lang)}${text?`<blockquote id="${e(textId)}" class="speech-text${long?' collapsed':''}">${paragraphs.map(paragraph=>`<p>${e(paragraph)}</p>`).join('')}</blockquote>`:failed?`<div class="speech-load-error" role="alert"><p>${ui('Puhetekstiä ei saatu ladattua. Yritä uudelleen.','Taltexten kunde inte laddas. Försök igen.','The transcript could not be loaded. Please try again.')}</p><button type="button" data-speech-retry="${e(s.textChunk)}" data-speech-id="${e(s.id)}">${ui('Yritä uudelleen','Försök igen','Try again')}</button></div>`:loaded?`<p class="sub">${ui('Puhetekstiä ei ole tässä aineistossa.','Taltexten saknas i materialet.','The transcript is not available in this dataset.')}</p>`:`<p class="sub" role="status">${t('loading')}</p>`}${long?`<button class="speech-toggle" type="button" aria-expanded="false" aria-controls="${e(textId)}">${t('readMore')}</button>`:''}${documents?.length?`<p class="source-links">${documents.map(d=>officialDocument?`<a href="${e(parliamentMatterUrl(d.label))}" target="_blank" rel="noreferrer">${e(d.label||d.name)} ↗</a>`:`<span>${e(d.label||d.name)}</span>`).join(' · ')}</p>`:''}</article>`}).join(''):`<div class="empty">${t('noData')}</div>`}
+function speechSpeaker(speech) {
+  const name = e(memberName(speech));
+  return speech.mpId && data.members.some(member => member.id === speech.mpId)
+    ? `<a class="speech-speaker" href="${href('members',speech.mpId)}">${name}</a>`
+    : `<span class="speech-speaker">${name}</span>`;
+}
+function speechList(items, detail = false) {
+  if (!items.length) return `<div class="empty">${t('noData')}</div>`;
+  return items.map(s => {
+    const documents = lang === 'sv' && s.documentsSv?.length ? s.documentsSv : s.documents;
+    const text = speechTexts[s.id] ?? s.text;
+    const long = !detail && isLongSpeech(text);
+    const partyKey = /^[a-z]+$/.test(s.party) ? s.party : 'other';
+    const articleId = speechElementId(s.id), textId = articleId + '-text';
+    const chunk = s.textChunk;
+    const heading = detail ? 'h2' : 'h3';
+    const agenda = (lang === 'sv' && s.agendaSv) || s.agenda || t('speeches');
+    let transcript;
+    if (text) {
+      const body = speechParagraphs(text).map(p => `<p>${e(p)}</p>`).join('');
+      transcript = `<blockquote id="${e(textId)}" class="speech-text${long?' collapsed':''}">${body}</blockquote>`;
+    } else if (speechTextErrors.has(chunk)) {
+      transcript = `<div class="speech-load-error" role="alert">
+        <p>${ui('Puhetekstiä ei saatu ladattua. Yritä uudelleen.','Taltexten kunde inte laddas. Försök igen.','The transcript could not be loaded. Please try again.')}</p>
+        <button type="button" data-speech-retry="${e(chunk)}" data-speech-id="${e(s.id)}">${ui('Yritä uudelleen','Försök igen','Try again')}</button>
+      </div>`;
+    } else if (chunk == null || loadedSpeechChunks.has(chunk)) {
+      transcript = `<p class="sub">${ui('Puhetekstiä ei ole tässä aineistossa.','Taltexten saknas i materialet.','The transcript is not available in this dataset.')}</p>`;
+    } else {
+      transcript = `<button type="button" data-speech-load data-speech-id="${e(s.id)}">${ui('Lue puhe','Läs talet','Read transcript')}</button>`;
+    }
+    const links = documents?.map((doc, index) => {
+      const id = s.documents?.[index]?.label, name = e(doc.label || doc.name);
+      return id ? `<a href="${href('legislation',id)}">${name} →</a>` : `<span>${name}</span>`;
+    }).join(' · ');
+    return `<article class="speech speech-party-${partyKey}" id="${e(articleId)}" tabindex="-1">
+      <div class="speech-meta">
+        <time class="date" datetime="${e(s.date)}">${fmtDate(s.date)}</time>
+        ${speechSpeaker(s)}<span class="speech-party">${e(titleFor(s.party))}</span>
+      </div>
+      <${heading}>${e(agenda)}</${heading}>
+      ${detail ? '' : `<a class="speech-permalink" href="${href('speeches',s.id)}">${ui('Linkki puheeseen','Länk till anförandet','Speech permalink')} →</a>`}
+      ${speechVideoLink(s,lang)}${transcript}
+      ${long ? `<button class="speech-toggle" type="button" aria-expanded="false" aria-controls="${e(textId)}">${t('readMore')}</button>` : ''}
+      ${links ? `<p class="source-links">${links}</p>` : ''}
+    </article>`;
+  }).join('');
+}
 function bindSpeechToggles(repaint){
   root.querySelectorAll('.speech-toggle').forEach(button=>button.onclick=()=>{const text=document.getElementById(button.getAttribute('aria-controls')),expanded=button.getAttribute('aria-expanded')==='true';if(!text)return;text.classList.toggle('collapsed',expanded);button.setAttribute('aria-expanded',String(!expanded));button.textContent=expanded?t('readMore'):t('readLess')});
   root.querySelectorAll('[data-speech-retry]').forEach(button=>button.onclick=async()=>{
@@ -481,41 +562,62 @@ function bindSpeechToggles(repaint){
     }
   });
 }
-function speeches(targetId,{scrollToTarget,mountResearchControls,filterResearchSpeeches,matchRanges}){
-  const params=new URLSearchParams(targetId?'':location.hash.split('?')[1]||'');
+function speeches(targetId,{speechDetail,mountResearchControls,filterResearchSpeeches,matchRanges}){
+  if (targetId) {
+    const speech = data.speeches.find(item => item.id === targetId);
+    if (!speech) { root.innerHTML = notFound(); return; }
+    speechDetail(root, speech, {header, memberName, t, href});
+    const list = $('[data-list]');
+    const paint = () => {
+      if (!list.isConnected) return;
+      list.innerHTML = speechList([speech], true);
+      bindSpeechToggles(paint);
+    };
+    const section = $('[data-speech-analytics]');
+    const analysis = loadSpeechAnalytics().then(analytics => {
+      if (section.isConnected) section.innerHTML = speechAnalyticsView(analytics);
+    }).catch(() => { section.remove(); }).finally(() => { section.setAttribute('aria-busy','false'); });
+    return Promise.all([loadSpeechTexts([speech]).then(paint, paint), analysis]);
+  }
+
+  const params=new URLSearchParams(location.hash.split('?')[1]||'');
   const researchSettings={lang,mode:['contains','word','phrase'].includes(params.get('match'))?params.get('match'):'contains',scope:params.get('scope')==='text'?'text':'all',exclude:params.get('exclude')||''};
   let indexedTexts;
   const parties=[...new Set(data.speeches.map(s=>s.party).filter(Boolean))].sort((a,b)=>titleFor(a).localeCompare(titleFor(b),lang));
   const speakers=[...new Map(data.speeches.map(s=>[String(s.mpId),s])).values()].sort((a,b)=>memberName(a).localeCompare(memberName(b),lang));
-  let filtered=data.speeches,queryMatches=data.speeches,version=0,searchVersion=0,timer,targetPending=Boolean(targetId);
-  const controls={party:params.get('party')||'all',mpId:params.get('mp')||'all',topic:params.get('topic')||'all'},extra=targetId||params.has('q')?collectionState('date','desc'):toolState('speeches','date','desc'),config=speechTools(data.speeches);
+  let filtered=data.speeches,queryMatches=data.speeches,version=0,searchVersion=0,timer;
+  const documentId = params.get('document');
+  const controls={party:params.get('party')||'all',mpId:params.get('mp')||'all',topic:params.get('topic')||'all'},extra=params.has('q')?collectionState('date','desc'):toolState('speeches','date','desc'),config=speechTools(data.speeches);
   for(const key of ['from','to'])if(/^\d{4}-\d{2}-\d{2}$/.test(params.get(key)||''))extra[key]=params.get(key);
-  root.innerHTML=`<div class="page">${header(t('parliament'),t('speeches'),t('allSpeeches'))}<div class="filters speech-filters"><div class="speech-search-field"><input data-filter aria-label="${e(t('searchSpeeches'))}" placeholder="${e(t('searchSpeeches'))}"><span class="filter-note" data-search-status role="status" aria-live="polite"></span></div><label class="filter-control"><span>${ui('Aihealue','Ämne','Topic')}</span><select data-speech-topic>${topicOptionsHTML(controls.topic)}</select></label><label class="filter-control"><span>${ui('Puolue','Parti','Party')}</span><select data-speech-party><option value="all">${ui('Kaikki puolueet','Alla partier','All parties')}</option>${parties.map(party=>`<option value="${e(party)}">${e(titleFor(party))}</option>`).join('')}</select></label><label class="filter-control"><span>${ui('Kansanedustaja','Ledamot','MP')}</span><select data-speech-member><option value="all">${ui('Kaikki kansanedustajat','Alla ledamöter','All MPs')}</option></select></label></div><section class="speech-analytics" data-speech-analytics aria-busy="true"><p>${t('loading')}</p></section><div class="data-actions"><p class="filter-summary" data-speech-count aria-live="polite"></p>${exportButtons('speeches',lang)}</div><section aria-labelledby="speech-list-heading"><h2 class="sr-only" id="speech-list-heading">${ui('Puheiden hakutulokset','Sökresultat för anföranden','Speech search results')}</h2><div data-list></div><div data-more></div></section></div>`;
+  root.innerHTML=`<div class="page">${header(t('parliament'),t('speeches'),t('allSpeeches'))}<div class="filters speech-filters"><div class="speech-search-field"><input type="search" data-filter aria-label="${e(t('searchSpeeches'))}" placeholder="${e(t('searchSpeeches'))}"><span class="filter-note" data-search-status role="status" aria-live="polite"></span></div><label class="filter-control"><span>${ui('Aihealue','Ämne','Topic')}</span><select data-speech-topic>${topicOptionsHTML(controls.topic)}</select></label><label class="filter-control"><span>${ui('Puolue','Parti','Party')}</span><select data-speech-party><option value="all">${ui('Kaikki puolueet','Alla partier','All parties')}</option>${parties.map(party=>`<option value="${e(party)}">${e(titleFor(party))}</option>`).join('')}</select></label><label class="filter-control"><span>${ui('Kansanedustaja','Ledamot','MP')}</span><select data-speech-member><option value="all">${ui('Kaikki kansanedustajat','Alla ledamöter','All MPs')}</option></select></label></div><section class="speech-analytics" data-speech-analytics aria-busy="true"><p>${t('loading')}</p></section><div class="data-actions"><p class="filter-summary" data-speech-count aria-live="polite"></p>${exportButtons('speeches',lang)}</div><section aria-labelledby="speech-list-heading"><h2 class="sr-only" id="speech-list-heading">${ui('Puheiden hakutulokset','Sökresultat för anföranden','Speech search results')}</h2><div data-list></div><div data-more></div></section></div>`;
   const input=$('[data-filter]'),topicSelect=$('[data-speech-topic]'),partySelect=$('[data-speech-party]'),memberSelect=$('[data-speech-member]'),searchStatus=$('[data-search-status]'),analyticsRoot=$('[data-speech-analytics]');
   input.value=params.get('q')||'';partySelect.value=controls.party;topicSelect.value=controls.topic;
+  config.facets = config.facets.filter(facet => ['year','type'].includes(facet.key));
+  if (documentId) $('.speech-filters').insertAdjacentHTML('beforebegin',
+    '<a href="'+href('legislation',documentId)+'">'+e(documentId)+'</a> · <a href="#/speeches">'+t('speeches')+' →</a>');
   const researchUI=mountResearchControls(root,researchSettings,()=>runSearch());
-  const shareParams=()=>{const values=new URLSearchParams({q:input.value.trim(),match:researchSettings.mode,scope:researchSettings.scope,exclude:researchSettings.exclude,mp:controls.mpId,party:controls.party,topic:controls.topic});for(const key of ['from','to'])if(extra[key])values.set(key,extra[key]);values.set('filters',JSON.stringify({facets:extra.facets,min:extra.min,max:extra.max,sort:extra.sort,direction:extra.direction}));return values;};
+  const shareParams=()=>{const values=new URLSearchParams({q:input.value.trim(),match:researchSettings.mode,scope:researchSettings.scope,exclude:researchSettings.exclude,mp:controls.mpId,party:controls.party,topic:controls.topic});if(documentId)values.set('document',documentId);for(const key of ['from','to'])if(extra[key])values.set(key,extra[key]);values.set('filters',JSON.stringify({facets:extra.facets,min:extra.min,max:extra.max,sort:extra.sort,direction:extra.direction}));return values;};
   if(params.has('filters')){try{const saved=JSON.parse(params.get('filters'));if(saved&&typeof saved==='object'){extra.facets=Object.fromEntries(config.facets.map(facet=>[facet.key,{include:Array.isArray(saved.facets?.[facet.key]?.include)?saved.facets[facet.key].include.map(String):[],exclude:Array.isArray(saved.facets?.[facet.key]?.exclude)?saved.facets[facet.key].exclude.map(String):[]} ]));extra.min=typeof saved.min==='string'?saved.min:'';extra.max=typeof saved.max==='string'?saved.max:'';if(config.sorts.some(sort=>sort.key===saved.sort))extra.sort=saved.sort;extra.direction=saved.direction==='asc'?'asc':'desc';}}catch{}}
   const updateMemberOptions=()=>{const available=speakers.filter(s=>controls.party==='all'||s.party===controls.party);if(!available.some(s=>String(s.mpId)===controls.mpId))controls.mpId='all';memberSelect.innerHTML=`<option value="all">${ui('Kaikki kansanedustajat','Alla ledamöter','All MPs')}</option>${available.map(s=>`<option value="${e(s.mpId)}">${e(memberName(s))}</option>`).join('')}`;memberSelect.value=controls.mpId};
   const redraw=()=>{
     const current=++version,shown=pageSlice(filtered,state.speeches,PAGE.speeches),list=$('[data-list]');
     const paint=()=>{
       if(current!==version||!input.isConnected)return;
-      preservePageScroll(root,()=>preserveFocus(list,()=>{list.innerHTML=speechList(shown);researchUI.annotate(shown,indexedTexts,input.value);bindSpeechToggles(paint)}));
+      preservePageScroll(root,()=>preserveFocus(list,()=>{list.innerHTML=speechList(shown);researchUI.annotate(shown,indexedTexts && speechTexts,input.value);bindSpeechToggles(paint)}));
     };
     $('[data-speech-count]').textContent=countText('speeches',filtered.length);
     paint();$('[data-more]').innerHTML=pagination('speeches',filtered.length);bindPagination('speeches',redraw);
     loadSpeechTexts(shown).then(paint,paint);
   };
   const updateAnalytics=()=>{analyticsRoot.setAttribute('aria-busy','true');loadSpeechAnalytics().then(analytics=>{if(analyticsRoot.isConnected){preservePageScroll(root,()=>{analyticsRoot.innerHTML=speechAnalyticsView(analytics,controls.topic);});analyticsRoot.setAttribute('aria-busy','false')}}).catch(()=>{if(analyticsRoot.isConnected){analyticsRoot.innerHTML=`<p class="empty">${ui('Analytiikkaa ei voitu ladata.','Analysen kunde inte laddas.','Could not load the analysis.')}</p>`;analyticsRoot.setAttribute('aria-busy','false')}})};
-  const applyFilters=()=>{filtered=applyCollection(filterSpeechesBySpeaker(queryMatches,controls),extra,config,lang);const pages=Math.max(1,Math.ceil(filtered.length/PAGE.speeches));if(targetPending){targetPending=false;const targetIndex=filtered.findIndex(speech=>speech.id===targetId);if(targetIndex>=0)state.speeches=Math.floor(targetIndex/PAGE.speeches)+1}if(state.speeches>pages)state.speeches=1;redraw();const corpus=applyCollection(filterSpeechesBySpeaker(filterResearchSpeeches(data.speeches,indexedTexts||{}, {...researchSettings,query:''}),controls),extra,config,lang);researchUI.update({corpus,filtered,texts:indexedTexts,query:input.value.trim(),params:shareParams(),generatedAt:data.metadata.generatedAt});};
+  const applyFilters=()=>{filtered=applyCollection(filterSpeechesBySpeaker(queryMatches,controls),extra,config,lang).filter(s=>!documentId||s.documents?.some(doc=>doc.label===documentId));const pages=Math.max(1,Math.ceil(filtered.length/PAGE.speeches));if(state.speeches>pages)state.speeches=1;redraw();const corpus=applyCollection(filterSpeechesBySpeaker(filterResearchSpeeches(data.speeches,indexedTexts||{}, {...researchSettings,query:''}),controls),extra,config,lang).filter(s=>!documentId||s.documents?.some(doc=>doc.label===documentId));researchUI.update({corpus,filtered,texts:indexedTexts,query:input.value.trim(),params:shareParams(),generatedAt:data.metadata.generatedAt});};
   partySelect.onchange=event=>{controls.party=event.target.value;state.speeches=1;updateMemberOptions();applyFilters()};
   memberSelect.onchange=event=>{controls.mpId=event.target.value;state.speeches=1;applyFilters()};
   topicSelect.onchange=event=>{controls.topic=event.target.value;state.speeches=1;applyFilters();updateAnalytics()};
   function runSearch(){clearTimeout(timer);const request=++searchVersion;timer=setTimeout(async()=>{if(!input.isConnected||request!==searchVersion)return;const query=input.value.trim();state.speeches=1;if(query||researchSettings.exclude){searchStatus.textContent=ui('Ladataan puheiden hakuindeksi…','Sökindexet laddas…','Loading the speech search index…');input.setAttribute('aria-busy','true');try{await loadSpeechSearchIndex();if(!input.isConnected||request!==searchVersion)return;indexedTexts=Object.fromEntries(data.speeches.map((speech,index)=>[speech.id,speechSearchTexts[index]]));queryMatches=filterResearchSpeeches(data.speeches,indexedTexts,{...researchSettings,query});searchStatus.textContent=''}catch{if(input.isConnected&&request===searchVersion)searchStatus.textContent=ui('Hakua ei voitu ladata.','Sökningen kunde inte laddas.','Search could not be loaded. Please try again.')}finally{if(input.isConnected&&request===searchVersion)input.setAttribute('aria-busy','false')}}else{queryMatches=data.speeches;searchStatus.textContent=''}if(!input.isConnected||request!==searchVersion)return;applyFilters()},250)}
   input.oninput=runSearch;
   addTools(root.querySelector('.speech-analytics'),'speeches',extra,config,()=>{state.speeches=1;applyFilters()});
-  bindExportButtons(root,'speeches',async()=>{const items=[...filtered],rows=speechExportRows(items),query=input.value.trim(),settings={...researchSettings},filters=String(shareParams());await loadSpeechTexts(items);return rows.map((row,index)=>({...row,text:speechTexts[items[index].id]||'',occurrences:matchRanges(speechTexts[items[index].id],query,settings.mode).length,query,matchMode:settings.mode,searchScope:settings.scope,exclude:settings.exclude,filters,generatedAt:data.metadata.generatedAt}));},'vahtikissa-puheenvuorot');updateMemberOptions();applyFilters();updateAnalytics();if(input.value||researchSettings.exclude)runSearch();if(targetId&&scrollToTarget)setTimeout(()=>document.getElementById(speechElementId(targetId))?.scrollIntoView({block:'start'}),0)
+  bindExportButtons(root,'speeches',async()=>{const items=[...filtered],rows=speechExportRows(items),query=input.value.trim(),settings={...researchSettings},filters=String(shareParams());await loadSpeechTexts(items);return rows.map((row,index)=>({...row,text:speechTexts[items[index].id]||'',occurrences:matchRanges(speechTexts[items[index].id],query,settings.mode).length,query,matchMode:settings.mode,searchScope:settings.scope,exclude:settings.exclude,filters,generatedAt:data.metadata.generatedAt}));},'vahtikissa-puheenvuorot');updateMemberOptions();applyFilters();updateAnalytics();if(input.value||researchSettings.exclude)runSearch()
 }
 function legislation(id, { matterTypeNames, statuses, legislationSteps, legislationStepNotes }) {
   const matterTypeName = item => {
@@ -540,11 +642,11 @@ function legislation(id, { matterTypeNames, statuses, legislationSteps, legislat
   const controls={query:'',status:'all',type:'all',topic:'all',committee:'all',sort:'date-desc'},extra=toolState('legislation','date','desc'),config={
     ...voteTools(data.legislation),label:t('legislation'),date:item=>item.latestDate||item.firstDate,
     sorts:[{key:'date',label:t('updated'),value:item=>item.latestDate||item.firstDate},{key:'title',label:t('matter'),value:item=>(lang==='sv'&&item.titleSv)||item.title},{key:'votes',label:t('votes'),value:item=>item.voteIds.length},{key:'amendments',label:ui('Muutosehdotukset','Ändringsförslag','Amendments'),value:item=>item.amendmentCount}],
-    number:{label:t('votes'),value:item=>item.voteIds.length},facets:[...voteTools(data.legislation).facets.filter(item=>['topic','committee'].includes(item.key)),facet('status',ui('Tila','Status','Status'),data.legislation,legislationStatusTone,legislationToneLabel),facet('type',ui('Asiatyyppi','Ärendetyp','Type of matter'),data.legislation,legislationMatterType,key=>matterTypeNames[key]?.[lang]||key)]};
+    number:{label:t('votes'),value:item=>item.voteIds.length,...numberBounds(data.legislation,item=>item.voteIds.length)},facets:[...voteTools(data.legislation).facets.filter(item=>['topic','committee'].includes(item.key)),facet('status',ui('Tila','Status','Status'),data.legislation,legislationStatusTone,legislationToneLabel),facet('type',ui('Asiatyyppi','Ärendetyp','Type of matter'),data.legislation,legislationMatterType,key=>matterTypeNames[key]?.[lang]||key)]};
   let filtered=[];
   const renderRows=items=>items.map(item=>{const document=lang==='sv'&&item.documentSv||item.document,title=lang==='sv'&&item.titleSv||item.title,stages=lang==='sv'&&item.stagesSv?.length?item.stagesSv:item.stages,decision=lang==='sv'&&item.decisionSv||item.decision,tone=legislationStatusTone(item),phase=legislationPhase(item),status=decision||stages.at(-1)||legislationToneLabel(tone),updated=item.latestDate||item.firstDate;return `<tr><td><div class="matter-labels"><span class="matter-type">${e(matterTypeName(item))}</span>${euBadge(item)}<a class="row-link" href="${href('legislation',item.id)}">${e(document)}</a></div><span class="sub">${e(title)}</span>${item.url?`<a class="source-inline" href="${e(item.url)}" target="_blank" rel="noreferrer">${t('officialMatter')} ↗</a>`:''}</td><td><span class="status-pill status-${tone}">${e(status)}</span><span class="process-mini" title="${e(`${legislationSteps[lang][phase]} · ${phase+1}/7`)}"><span style="width:${percent(phase+1,7)}%"></span></span><span class="sub">${e(legislationSteps[lang][phase])} · ${phase+1}/7</span></td><td class="date"><time datetime="${e(updated)}">${fmtDate(updated)}</time></td><td>${item.voteIds.length}</td><td>${item.amendmentCount}</td></tr>`}).join('');
   const redraw=()=>{filtered=applyCollection(filterAndSortLegislation(filterAIItems('legislation',data.legislation),controls),extra,config,lang);state.legislation=Math.max(1,Math.min(state.legislation,Math.ceil(filtered.length/PAGE.legislation)||1));const shown=pageSlice(filtered,state.legislation,PAGE.legislation);$('[data-legislation-list]').innerHTML=filtered.length?table([t('matter'),ui('Tila ja vaihe','Status och skede','Status and stage'),t('updated'),t('votes'),ui('Muutokset','Ändringar','Amendments')],renderRows(shown)):`<div class="empty">${t('noData')}</div>`;root.querySelectorAll('[data-legislation-list] tbody tr').forEach((row,index)=>row.querySelector('td:first-child .sub')?.insertAdjacentHTML('afterend',`${topicTags(shown[index])}${aiTagBadges('legislation',shown[index],lang)}${committeeTags(shown[index])}`));$('[data-legislation-count]').textContent=countText('legislation',filtered.length);$('[data-legislation-more]').innerHTML=pagination('legislation',filtered.length);bindPagination('legislation',redraw)};
-  root.innerHTML=`<div class="page legislation-page">${header(t('parliament'),t('legislation'),ui('Näe, mitä ehdotuksia käsitellään, missä vaiheessa ne ovat ja miten eduskunta on päättänyt.','Se vilka förslag som behandlas, var i processen de befinner sig och hur riksdagen har beslutat.','See which proposals are under consideration, how far they have progressed and what Parliament has decided.'))}<div class="legislation-stats"><div class="status-ongoing"><strong>${counts.ongoing||0}</strong><span>${legislationToneLabel('ongoing')}</span></div><div class="status-approved"><strong>${(counts.approved||0)+(counts.changed||0)}</strong><span>${legislationToneLabel('approved')}</span></div><div class="status-rejected"><strong>${counts.rejected||0}</strong><span>${legislationToneLabel('rejected')}</span></div><div><strong>${data.legislation.length}</strong><span>${ui('Kaikki asiat','Alla ärenden','All matters')}</span></div></div><details class="process-guide"><summary>${ui('Miten lakiehdotus etenee?','Hur blir ett lagförslag lag?','How does a bill become law?')}</summary><ol>${legislationSteps[lang].map((step,index)=>`<li><span>${index+1}</span><div><strong>${e(step)}</strong><p>${e(legislationStepNotes[lang][index])}</p></div></li>`).join('')}</ol></details><div class="filters legislation-controls"><input data-legislation-filter aria-label="${e(t('searchLaws'))}" placeholder="${e(t('searchLaws'))}"><label class="filter-control"><span>${ui('Tila','Status','Status')}</span><select data-legislation-status><option value="all">${ui('Kaikki tilat','Alla statusar','All statuses')}</option>${['ongoing','approved','changed','rejected','withdrawn','expired','closed'].map(tone=>`<option value="__${tone}__">${e(legislationToneLabel(tone))}</option>`).join('')}</select></label><label class="filter-control"><span>${ui('Asiatyyppi','Ärendetyp','Type of matter')}</span><select data-legislation-type><option value="all">${ui('Kaikki tyypit','Alla typer','All types')}</option>${types.map(type=>`<option value="${e(type)}">${e(matterTypeNames[type]?.[lang]||matterTypeNames[type]?.fi||type)} (${e(type)})</option>`).join('')}</select></label></div><p class="filter-summary" data-legislation-count aria-live="polite"></p><div data-legislation-list></div><div data-legislation-more></div></div>`;
+  root.innerHTML=`<div class="page legislation-page">${header(t('parliament'),t('legislation'),ui('Näe, mitä ehdotuksia käsitellään, missä vaiheessa ne ovat ja miten eduskunta on päättänyt.','Se vilka förslag som behandlas, var i processen de befinner sig och hur riksdagen har beslutat.','See which proposals are under consideration, how far they have progressed and what Parliament has decided.'))}<div class="legislation-stats"><div class="status-ongoing"><strong>${counts.ongoing||0}</strong><span>${legislationToneLabel('ongoing')}</span></div><div class="status-approved"><strong>${(counts.approved||0)+(counts.changed||0)}</strong><span>${legislationToneLabel('approved')}</span></div><div class="status-rejected"><strong>${counts.rejected||0}</strong><span>${legislationToneLabel('rejected')}</span></div><div><strong>${data.legislation.length}</strong><span>${ui('Kaikki asiat','Alla ärenden','All matters')}</span></div></div><details class="process-guide"><summary>${ui('Miten lakiehdotus etenee?','Hur blir ett lagförslag lag?','How does a bill become law?')}</summary><ol>${legislationSteps[lang].map((step,index)=>`<li><span>${index+1}</span><div><strong>${e(step)}</strong><p>${e(legislationStepNotes[lang][index])}</p></div></li>`).join('')}</ol></details><div class="filters legislation-controls"><input type="search" data-legislation-filter aria-label="${e(t('searchLaws'))}" placeholder="${e(t('searchLaws'))}"><label class="filter-control"><span>${ui('Tila','Status','Status')}</span><select data-legislation-status><option value="all">${ui('Kaikki tilat','Alla statusar','All statuses')}</option>${['ongoing','approved','changed','rejected','withdrawn','expired','closed'].map(tone=>`<option value="__${tone}__">${e(legislationToneLabel(tone))}</option>`).join('')}</select></label><label class="filter-control"><span>${ui('Asiatyyppi','Ärendetyp','Type of matter')}</span><select data-legislation-type><option value="all">${ui('Kaikki tyypit','Alla typer','All types')}</option>${types.map(type=>`<option value="${e(type)}">${e(matterTypeNames[type]?.[lang]||matterTypeNames[type]?.fi||type)} (${e(type)})</option>`).join('')}</select></label></div><p class="filter-summary" data-legislation-count aria-live="polite"></p><div data-legislation-list></div><div data-legislation-more></div></div>`;
   $('.legislation-controls').insertAdjacentHTML('beforeend',`<label class="filter-control"><span>${ui('Aihealue','Ämne','Topic')}</span><select data-legislation-topic>${topicOptionsHTML(controls.topic)}</select></label><label class="filter-control"><span>${ui('Valiokunta','Utskott','Committee')}</span><select data-legislation-committee><option value="all">${ui('Kaikki valiokunnat','Alla utskott','All committees')}</option>${committees.map(([value,label])=>`<option value="${e(value)}">${e(label)}</option>`).join('')}</select></label>`);
   $('[data-legislation-count]').insertAdjacentHTML('afterend',`<div class="data-actions">${exportButtons('legislation',lang)}</div>`);
   $('[data-legislation-filter]').oninput=event=>{controls.query=event.target.value;state.legislation=1;redraw()};
@@ -557,13 +659,20 @@ function legislation(id, { matterTypeNames, statuses, legislationSteps, legislat
 }
 
 
-function parties(id){if(id){const p=data.parties.find(x=>x.code===id);if(!p)return notFound();const ms=data.members.filter(m=>m.party===id);return `<div class="page">${header(ui('Eduskuntaryhmä','Riksdagsgrupp','Parliamentary group'),titleFor(id))}${programmeEntry(id)}<div class="detail-grid"><div>${table([t('members'),t('participation'),t('partyLine'),t('speeches')],memberRows(ms))}</div><aside class="aside"><h2>${ui('Ryhmäluvut','Gruppstatistik','Group statistics')}</h2><dl><dt>${t('participation')}</dt><dd>${p.stats.participation}%</dd><dt>${t('votes')}</dt><dd>${p.stats.votes.toLocaleString(lang)}</dd><dt>${t('speeches')}</dt><dd>${p.stats.speeches.toLocaleString(lang)}</dd></dl></aside></div></div>`}return `<div class="page parties-page">${header(t('parliament'),t('parties'))}${programmeEntry()}<div class="cards">${data.parties.map(p=>`<a class="card" href="${href('parties',p.code)}"><span class="pill">${e(p.code.toUpperCase())}</span><h3>${e(titleFor(p.code))}</h3><div class="big">${p.stats.participation}%</div></a>`).join('')}</div></div>`}
+function parties(id, {groupOverview}) {
+  if (!id) return `<div class="page parties-page">${header(t('parliament'),t('parties'))}${programmeEntry()}<div class="cards"></div></div>`;
+  const group = data.parties.find(p => p.code === id);
+  if (!group) return notFound();
+  const members = data.members.filter(m => m.party === id);
+  const rows = table([t('members'),t('participation'),t('partyLine'),t('speeches')],memberRows(members));
+  return groupOverview(group,rows,{header,titleFor,programmeEntry,lang,ui,t});
+}
 function sessions(id){
   if(id){
     const session=data.sessions.find(item=>item.id===id);if(!session)return notFound();
     const ids=new Set(session.voteIds),votes=data.votes.filter(vote=>ids.has(vote.id));
     const rows=data.speeches.map(speech=>'<tr><td>'+fmtDate(speech.date)+'</td><td><a href="'+href('members',speech.mpId)+'">'+e(memberName(speech))+'</a><span class="sub">'+e(titleFor(speech.party))+'</span></td><td><a href="'+href('speeches',speech.id)+'">'+e(lang==='sv'&&speech.agendaSv||speech.agenda||t('speeches'))+'</a>'+speechVideoLink(speech,lang,{exactOnly:true})+'</td></tr>').join('');
-    return '<div class="page">'+header(t('sessions'),lang==='sv'&&session.titleSv||session.title,fmtDate(session.date))+speechVideoLink(session,lang)+'<section class="section"><h2>'+t('votes')+'</h2>'+(votes.length?table([t('day'),t('matter'),t('result')],voteRows(votes)):'<p>'+ui('Istunnossa ei ole kirjattuja nimettyjä äänestyksiä.','Inga namnupprop är registrerade i detta plenum.','No recorded roll-call votes in this session.')+'</p>')+'</section><section class="section session-speeches"><h2>'+t('speeches')+' ('+data.speeches.length+')</h2>'+(rows?table([t('day'),t('members'),t('matter')],rows):'<p>'+t('noData')+'</p>')+'</section></div>';
+    return '<div class="page">'+header(t('sessions'),lang==='sv'&&session.titleSv||session.title,fmtDate(session.date))+speechVideoLink(session,lang)+(data.speeches.length ? '<button type="button" class="session-jump" data-session-jump>'+t('speeches')+' ('+data.speeches.length+') ↓</button>' : '')+'<section class="section"><h2>'+t('votes')+'</h2>'+(votes.length?table([t('day'),t('matter'),t('result')],voteRows(votes)):'<p>'+ui('Istunnossa ei ole kirjattuja nimettyjä äänestyksiä.','Inga namnupprop är registrerade i detta plenum.','No recorded roll-call votes in this session.')+'</p>')+'</section><section class="section session-speeches"><h2>'+t('speeches')+' ('+data.speeches.length+')</h2>'+(rows?table([t('day'),t('members'),t('matter')],rows):'<p>'+t('noData')+'</p>')+'</section></div>';
   }
   return '<div class="page">'+header(t('parliament'),t('sessions'),ui('Istunnot, joissa on julkaistuja äänestyksiä tai puheenvuoroja.','Plenum med publicerade omröstningar eller anföranden.','Sessions with published votes or speeches.'))+'<div class="cards"></div></div>';
 }
@@ -572,9 +681,12 @@ function groupBy(items,key){return items.reduce((out,item)=>((out[key(item)]||=[
 function decorateLegislationDetail(item){
   const votes=data.votes.filter(vote=>item.voteIds.includes(vote.id));
   root.querySelector('.page-head')?.insertAdjacentHTML('afterend',`<div class="matter-taxonomy">${topicTags(item)}${committeeTags(item)}</div>`);
+  const links = [`<a href="#/speeches?document=${encodeURIComponent(item.id)}">${t('speeches')} →</a>`];
+  if (/talousarvioksi vuodelle \d{4}/iu.test(item.title)) links.push(`<a href="#/budget">${t('budget')} →</a>`);
+  root.querySelector('.page-head')?.insertAdjacentHTML('afterend',`<div class="source-links">${links.join(' · ')}</div>`);
   const details=root.querySelector('.legislation-detail .aside dl');
   if(details&&(item.committees||[]).length)details.insertAdjacentHTML('afterbegin',`<dt>${ui('Valiokunnat','Utskott','Committees')}</dt><dd>${(item.committees||[]).map(committee=>e(lang==='sv'?committee.nameSv||committee.name:committee.name||committee.nameSv)).join('<br>')}</dd>`);
-  decorateTableCollection('matter-votes',votes,voteTools(votes),items=>table([t('day'),t('vote'),t('result')],voteRows(items)),voteExportRows,`vahtikissa-${safeFilename(item.document)}-aanestykset`);
+  if (votes.length) decorateTableCollection('matter-votes',votes,voteTools(votes),items=>table([t('day'),t('vote'),t('result')],voteRows(items)),voteExportRows,`vahtikissa-${safeFilename(item.document)}-aanestykset`);
 }
 function decorateTableCollection(key,items,config,rows,exportRows,filename,limit=null){
   const target=root.querySelector('.table-wrap')||root.querySelector('.legislation-detail-grid section .empty');if(!target)return;
@@ -610,7 +722,7 @@ function decorateOverviewVotes(current){
         const filtered=applyCollection(votes,state,config,lang);
         shown=filtered.slice(0,8);
         status.textContent=`${shown.length} / ${filtered.length} ${ui('tulosta','resultat','results')}`;
-        list.innerHTML=shown.length?table([t('day'),t('matter'),t('result')],voteRows(shown)):`<div class="empty">${t('noData')}</div>`;
+        list.innerHTML=homeVoteCards(shown,lang,8,false);
       };
       holder.replaceChildren();
       mountCollectionTools(holder,key,state,config,lang,redraw);
@@ -627,10 +739,38 @@ function decorateOverviewVotes(current){
 function decorateCards(page){
   const target=root.querySelector('.cards');if(!target)return;
   const items=data[page],sessionsPage=page==='sessions';
-  const config=sessionsPage?{label:t('sessions'),search:item=>[item.title,item.titleSv,item.id],date:item=>item.date,sorts:[{key:'date',label:t('day'),value:item=>item.date},{key:'votes',label:t('votes'),value:item=>item.voteIds.length},{key:'name',label:t('sessions'),value:item=>(lang==='sv'&&item.titleSv)||item.title}],number:{label:t('votes'),value:item=>item.voteIds.length},facets:[facet('year',ui('Vuosi','År','Year'),items,item=>item.year)]}:{label:t('parties'),search:item=>titleFor(item.code),sorts:[{key:'name',label:t('parties'),value:item=>titleFor(item.code)},...[['participation',t('participation')],['votes',t('votes')],['speeches',t('speeches')]].map(([key,label])=>({key,label,value:item=>item.stats[key]}))],facets:[facet('party',t('parties'),items,item=>item.code,titleFor)]};
+  const config=sessionsPage?{label:t('sessions'),search:item=>[item.title,item.titleSv,item.id],date:item=>item.date,sorts:[{key:'date',label:t('day'),value:item=>item.date},{key:'votes',label:t('votes'),value:item=>item.voteIds.length},{key:'name',label:t('sessions'),value:item=>(lang==='sv'&&item.titleSv)||item.title}],number:{label:t('votes'),value:item=>item.voteIds.length,...numberBounds(items,item=>item.voteIds.length)},facets:[facet('year',ui('Vuosi','År','Year'),items,item=>item.year)]}:{label:t('parties'),search:item=>titleFor(item.code),sorts:[{key:'name',label:t('parties'),value:item=>titleFor(item.code)},...[['participation',t('participation')],['votes',t('votes')],['speeches',t('speeches')]].map(([key,label])=>({key,label,value:item=>item.stats[key]}))],facets:[facet('party',t('parties'),items,item=>item.code,titleFor)]};
   const extra=toolState(page,config.sorts[0].key,sessionsPage?'desc':'asc'),holder=document.createElement('div'),status=document.createElement('p');status.setAttribute('role','status');status.className='filter-summary';target.before(holder,status);
-  const redraw=()=>{const filtered=applyCollection(items,extra,config,lang);status.textContent=`${filtered.length} ${t(page).toLocaleLowerCase(lang)}`;target.innerHTML=filtered.map(item=>sessionsPage?`<a class="card" href="${href(page,item.id)}"><time class="date" datetime="${e(item.date)}">${fmtDate(item.date)}</time><h2>${e((lang==='sv'&&item.titleSv)||item.title)}</h2><div class="big">${item.voteIds.length}</div><p>${t('votes')} · ${item.speechCount||0} ${t('speechTurns')}</p></a>`:`<a class="card" href="${href(page,item.code)}"><span class="pill">${e(item.code.toUpperCase())}</span><h2>${e(titleFor(item.code))}</h2><div class="big">${item.stats.participation}%</div><p>${t('participation')}</p></a>`).join('')||`<div class="empty">${t('noData')}</div>`};
-  mountCollectionTools(holder,page,extra,config,lang,redraw);redraw();
+  const more = document.createElement('div');
+  target.after(more);
+  const redraw = () => {
+    const filtered = applyCollection(items,extra,config,lang);
+    status.textContent = sessionsPage
+      ? countText('sessions',filtered.length)
+      : countText('parties',filtered.length);
+    const shown = sessionsPage ? pageSlice(filtered,state.sessions,PAGE.sessions) : filtered;
+    target.innerHTML = shown.map(item => {
+      if (sessionsPage) {
+        const votes = item.voteIds.length, speeches = item.speechCount || 0;
+        return `<a class="card" href="${href(page,item.id)}">
+          <time class="date" datetime="${e(item.date)}">${fmtDate(item.date)}</time>
+          <h2>${e((lang==='sv'&&item.titleSv)||item.title)}</h2>
+          <p>${countText('votes',votes)} · ${countText('speeches',speeches)}</p>
+        </a>`;
+      }
+      const active = data.members.filter(m => m.party === item.code && m.status === 'Nykyinen').length;
+      return `<a class="card" href="${href(page,item.code)}">
+        <span class="pill">${e(item.code.toUpperCase())}</span><h2>${e(titleFor(item.code))}</h2>
+        <div class="big">${item.stats.votes ? item.stats.participation + ' %' : '—'}</div>
+        <p>${t('participation')} · ${countText('members',active)}</p>
+      </a>`;
+    }).join('') || `<div class="empty">${t('noData')}</div>`;
+    if (sessionsPage) {
+      more.innerHTML = pagination('sessions',filtered.length);
+      bindPagination('sessions',redraw);
+    }
+  };
+  mountCollectionTools(holder,page,extra,config,lang,()=>{state.sessions=1;redraw()});redraw();
 }
 function loadOverviewCalendar(anchor, snapshot, current) {
   if (!anchor) return;
@@ -667,6 +807,7 @@ function render(position){
   const canonical = location.hash.replace(/^#\/?tools\/promise-indices?\/?(?=\?|$)/u, '#/tools/promise-index');
   if (canonical !== location.hash) history.replaceState(history.state, '', canonical);
   const r=routeFromHash(location.hash);
+  if (!position && root.dataset.route !== location.hash && !location.hash.startsWith('#/budget/')) position={x:0,y:0};
   primaryNavigation.select(navigationPage(r));
   readingView=readingMode(location.search,readingView);
   const sequence=++routeRenderSequence,routeKey=location.hash,renderLanguage=lang,view=readingView;
@@ -679,7 +820,8 @@ function render(position){
   if(!parliamentLoader.routeReady(dataRoute,view))loadingView();
   const [routeData,viewModule,,followingControls,homeStories,lawModule]=await Promise.all([
     parliamentLoader.loadRoute(dataRoute,view),loadViewModule(r,view),
-    ['votes','legislation','programmes','following'].includes(r.page)?loadAIInsights():null,
+    ['votes','legislation','programmes','following'].includes(r.page)
+      ? import('./ai-insights-app.js').then(module => { insights=module; return module.loadAIInsights(); }) : null,
     r.page==='members'&&r.id?import('./following-controls.js'):null,
     r.page==='overview'?import('./bill-stories/home.js'):null,
     r.page==='legislation'?import('./lawmaking-app.js'):null,
@@ -770,7 +912,10 @@ function render(position){
     return;
   }
   if(r.page==='stories'){
+    const bills = await parliamentLoader.loadRoute({ page:'legislation' }, 'full');
+    if (!current()) return;
     await viewModule.renderBillStories(root,{
+      billIds: bills.legislation.map(matter=>matter.id),
       lang,route:r,current,
       navigate:hash=>{if(pushRoute(hash))render({x:0,y:0})},
       focusFrame:previousView!==undefined&&previousView!==routeKey
@@ -785,8 +930,8 @@ function render(position){
     return;
   }
   if(r.page==='following'){
-    const ai = aiInsightsState();
-    const pending = viewModule.renderFollowing(root,{data,lang,view,parliamentLoader,aiIndex:ai.loadFailed?null:ai.index,current,refresh:async()=>{parliamentLoader.clear();await loadAIInsights({refresh:true});return render(currentScrollPosition())}});
+    const ai = insights.aiInsightsState();
+    const pending = viewModule.renderFollowing(root,{data,lang,view,parliamentLoader,aiIndex:ai.loadFailed?null:ai.index,current,refresh:async()=>{parliamentLoader.clear();await insights.loadAIInsights({refresh:true});return render(currentScrollPosition())}});
     focusNewRoute();
     await pending;
     if(current())updateRouteContext(r);
@@ -817,13 +962,13 @@ function render(position){
       homeStories.mountHomeStoryTray(root,lang);
     }
     focusNewRoute();
-    const finish=()=>{if(current()){decorateAI(root,{route:r,data,lang,rerender:render});followingControls?.decorateMemberFollowing(root,{route:r,data,lang});decorateRelationshipsEntry(r);mountFinance();mountVoteReference();updateRouteContext(r)}};
+    const finish=()=>{if(current()){insights?.decorateAI(root,{route:r,data,lang,rerender:render});followingControls?.decorateMemberFollowing(root,{route:r,data,lang});decorateRelationshipsEntry(r);mountFinance();mountVoteReference();updateRouteContext(r)}};
     if(pending?.then)return await pending.finally(finish);
     finish();return;
   }
   let html,pending=null;
-  if(r.page==='overview')html=overview(homeStories);else if(r.page==='votes')html=r.id?voteDetail(r.id):null;else if(r.page==='members')html=members(r.id,viewModule);else if(r.page==='parties')html=parties(r.id);else if(r.page==='speeches')html=null;else if(r.page==='legislation')html=legislation(r.id,viewModule);else if(r.page==='sessions')html=sessions(r.id);else if(r.page==='programmes')html=null;else if(r.page==='budget')html=null;else if(r.page==='elections')html=null;else if(r.page==='influence')html=null;else if(r.page==='about')html=viewModule.renderAbout({ui,header,t,e});else html=notFound();
-  if(r.page==='votes'&&!r.id)voteList();else if(r.page==='speeches')speeches(r.id,{...viewModule,scrollToTarget:position===undefined&&previousView!==routeKey});else if(r.page==='programmes')pending=viewModule.renderProgrammes(root,lang,e);else if(r.page==='budget')pending=viewModule.renderBudget(root,lang,r.id,e);else if(r.page==='elections')pending=viewModule.renderElections(root,lang,e,data.members);else if(r.page==='influence')pending=viewModule.renderInfluence(root,lang,e,data.members,r.id);else if(typeof html==='string')root.innerHTML=html;
+  if(r.page==='overview')html=overview(homeStories);else if(r.page==='votes')html=r.id?voteDetail(r.id):null;else if(r.page==='members')html=members(r.id,viewModule);else if(r.page==='parties')html=parties(r.id,viewModule);else if(r.page==='speeches')html=null;else if(r.page==='legislation')html=legislation(r.id,viewModule);else if(r.page==='sessions')html=sessions(r.id);else if(r.page==='programmes')html=null;else if(r.page==='budget')html=null;else if(r.page==='elections')html=null;else if(r.page==='influence')html=null;else if(r.page==='about')html=viewModule.renderAbout({ui,header,t,e});else html=notFound();
+  if(r.page==='votes'&&!r.id)voteList();else if(r.page==='speeches')pending=speeches(r.id,viewModule);else if(r.page==='programmes')pending=viewModule.renderProgrammes(root,lang,e);else if(r.page==='budget')pending=viewModule.renderBudget(root,lang,r.id,e);else if(r.page==='elections')pending=viewModule.renderElections(root,lang,e,data.members);else if(r.page==='influence')pending=viewModule.renderInfluence(root,lang,e,data.members,r.id);else if(typeof html==='string')root.innerHTML=html;
   if(r.page==='about')viewModule.mountAboutProject(root.querySelector('[data-about-project]'),ui);
   homeStories?.mountHomeStoryTray(root,lang);
   if(r.page==='votes'&&r.id&&data.votes.some(vote=>vote.id===r.id))bindVoteFilters(r.id);
@@ -834,12 +979,20 @@ function render(position){
     loadOverviewCalendar(root.querySelector('[data-home-data]'), data.calendar, current);
     decorateOverviewVotes(current);
   }
+  if(r.page==='sessions' && r.id && $('[data-session-jump]')) {
+    $('[data-session-jump]').onclick = () => {
+      const section = $('.session-speeches');
+      section.tabIndex = -1;
+      section.focus({preventScroll:true});
+      section.scrollIntoView({block:'start'});
+    };
+  }
   if(r.page==='sessions'&&r.id&&data.sessions.find(item=>item.id===r.id)?.voteIds.length){const session=data.sessions.find(item=>item.id===r.id),ids=new Set(session?.voteIds||[]);decorateTableCollection('session-votes',data.votes.filter(vote=>ids.has(vote.id)),voteTools(data.votes.filter(vote=>ids.has(vote.id))),items=>table([t('day'),t('matter'),t('result')],voteRows(items)),voteExportRows,`vahtikissa-istunto-${r.id}`)}
   if(r.page==='parties'&&r.id){const items=data.members.filter(member=>member.party===r.id);decorateTableCollection('party-members',items,memberTools(items),items=>table([t('members'),t('participation'),t('partyLine'),t('speeches')],memberRows(items)),items=>items.map(member=>({id:member.id,name:memberName(member),party:titleFor(member.party),...member.stats,participation:participation(member),...member.attendance})),`vahtikissa-${r.id}-kansanedustajat`)}
   if(['sessions','parties'].includes(r.page)&&!r.id)decorateCards(r.page);
   focusNewRoute();
-  if(pending)return await pending.finally(()=>{if(current()){decorateAI(root,{route:r,data,lang,rerender:render});updateRouteContext(r)}});
-  decorateAI(root,{route:r,data,lang,rerender:render});
+  if(pending)return await pending.finally(()=>{if(current()){insights?.decorateAI(root,{route:r,data,lang,rerender:render});updateRouteContext(r)}});
+  insights?.decorateAI(root,{route:r,data,lang,rerender:render});
   followingControls?.decorateMemberFollowing(root,{route:r,data,lang});
   decorateRelationshipsEntry(r);
   mountFinance();
@@ -867,8 +1020,9 @@ function setupSearch(onOpen=()=>{}){
   const panel=$('.search-panel'),button=$('.search-button'),input=$('#global-search'),results=$('.search-results'),status=$('.search-status');
   let timer,searchVersion=0;
   button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','site-search');panel.id='site-search';
-  const clearResults=()=>{results.replaceChildren();status.textContent=''};
+  const clearResults=()=>{results.replaceChildren();status.textContent=ui('Hae edustajia, äänestyksiä, puheita ja organisaatioita.','Sök ledamöter, omröstningar, anföranden och organisationer.','Search MPs, votes, speeches and organisations.')};
   const close=()=>{
+    document.body.classList.remove('search-open');
     clearTimeout(timer);searchVersion++;
     const restore=panel.contains(document.activeElement);
     panel.hidden=true;button.setAttribute('aria-expanded','false');
@@ -887,7 +1041,7 @@ function setupSearch(onOpen=()=>{}){
     if(!current())return;
     const members=searchData.members.filter(member=>memberMatchesQuery(member,query,partyNames)).slice(0,5);
     const votes=filterItems(searchData.votes,query,localizedSearchFields(['title','question','document'])).slice(0,5);
-    const rows=[...members.map(item=>({href:href('members',item.id),title:memberName(item),type:t('members')})),...votes.map(item=>({href:href('votes',item.id),title:voteText(item,'title')||voteText(item,'question'),type:t('votes')}))];
+    const rows=[...members.map(item=>({href:href('members',item.id),title:memberName(item),type:[t('members'),titleFor(item.party)].join(' · ')})),...votes.map(item=>({href:href('votes',item.id),title:voteText(item,'title')||voteText(item,'question'),type:[t('votes'),fmtDate(item.date),item.id, t('yes')+' '+item.yes, t('no')+' '+item.no].join(' · '),detail:voteText(item,'question')}))];
     if (query.length >= 3 && ['joulurahat', 'joululahjarahat', 'julklappspengar', 'christmas allocations'].some(term => term.startsWith(query.toLowerCase()))) {
       rows.unshift({ href: '#/budget/joulurahat', title: ui('Eduskunnan joulurahat', 'Riksdagens julklappspengar', 'Parliament’s Christmas allocations'), type: t('budget') });
     }
@@ -897,7 +1051,7 @@ function setupSearch(onOpen=()=>{}){
     const showRows=(items,note='')=>{
       status.textContent=ui('Näytetään '+items.length+' tulosta',items.length+' resultat visas',items.length+' results shown')+(note?' · '+note:'');
       preserveFocus(results,()=>{
-        results.innerHTML=items.length?`<ul>${items.map(row=>`<li><a href="${row.href}"><strong>${e(row.title)}</strong><span>${e(row.type)}</span></a></li>`).join('')}</ul>`:note?'':`<p class="empty">${t('noData')}</p>`;
+        results.innerHTML=items.length?`<ul>${items.map(row=>`<li><a href="${row.href}"><strong>${e(row.title)}</strong><span>${e(row.type)}</span>${row.detail ? `<span>${e(row.detail)}</span>` : ''}</a></li>`).join('')}</ul>`:note?'':`<p class="empty">${t('noData')}</p>`;
       });
     };
     // MP and vote matches are already local; speech loading must not hold them back.
@@ -918,13 +1072,13 @@ function setupSearch(onOpen=()=>{}){
       const allSpeeches=await parliamentLoader.loadSpeeches();
       if(!current())return;
       const speeches=searchSpeeches(allSpeeches,query,speechSearchTexts).slice(0,10);
-      showRows([...rows,...speeches.map(item=>({href:href('speeches',item.id),title:(lang==='sv'&&item.agendaSv)||item.agenda,type:t('speeches')}))]);
+      showRows([...rows,...speeches.map(item=>({href:href('speeches',item.id),title:(lang==='sv'&&item.agendaSv)||item.agenda,type:[t('speeches'),fmtDate(item.date),memberName(item),item.id].join(' · ')}))]);
     }catch{
       if(!current())return;
       showRows(rows,ui('Puheiden haku ei ole käytettävissä. Yritä uudelleen.','Sökning i anföranden är inte tillgänglig. Försök igen.','Speech search is unavailable. Please try again.'));
     }
   };
-  const open=()=>{clearTimeout(timer);onOpen();panel.hidden=false;button.setAttribute('aria-expanded','true');input.focus({preventScroll:true});renderResults()};
+  const open=()=>{clearTimeout(timer);onOpen();panel.hidden=false;document.body.classList.add('search-open');button.setAttribute('aria-expanded','true');input.focus({preventScroll:true});renderResults()};
   input.oninput=()=>{clearTimeout(timer);searchVersion++;clearResults();timer=setTimeout(renderResults,250)};
   button.onclick=()=>panel.hidden?open():close();$('.search-close').onclick=close;
   panel.onclick=event=>event.stopPropagation();

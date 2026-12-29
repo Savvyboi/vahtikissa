@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import { openFilterPanels } from './browser-filter-checks.mjs';
 import assert from 'node:assert/strict';
 import { followPrimaryNavigation, openPrimaryNavigationFor } from './browser-navigation-checks.mjs';
@@ -47,7 +48,7 @@ export async function checkUI(page, navigate, data) {
       await exclude.check();assert.equal(await include.isChecked(),false);assert.equal(await exclude.isChecked(),true);
       await exclude.uncheck();fields+=2;
     }
-    for(const clear of await page.locator('main [data-tool-clear]').all())await clear.click();
+    for(const clear of await page.locator('main [data-tool-clear]:visible').all())await clear.click();
     const hrefs=await page.locator('a[href]').evaluateAll(elements=>elements.map(e=>e.getAttribute('href')));
     for(const link of hrefs){
       assert.ok(link && !/^javascript:/i.test(link));links++;
@@ -79,14 +80,14 @@ export async function checkUI(page, navigate, data) {
   await page.locator('.search-results a').first().click();
   assert.equal(await page.locator('.search-panel').isVisible(),false);
   for(const theme of ['light','dark','contrast']){
-    await page.locator('.theme-select').selectOption(theme);
+    await selectSetting(page,'.theme-select',theme);
     assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
     assert.ok((await page.locator('.theme-control').boundingBox()).width<=40);
   }
   await page.reload();await page.locator('main[aria-busy="false"] h1').waitFor();
   assert.equal(await page.locator('html').getAttribute('data-theme'),'contrast');
   assert.equal(await page.locator('html').getAttribute('lang'),'en');
-  await page.locator('.theme-select').selectOption('light');await page.locator('.language-select').selectOption('fi');
+  await selectSetting(page,'.theme-select','light');await selectSetting(page,'.language-select','fi');
   console.log(`${fields} filter interactions; ${links} rendered links; ${data.members.length} member links; all primary menu routes at 10 phone/tablet/desktop sizes in Finnish, Swedish and English passed.`);
 }
 
@@ -98,7 +99,7 @@ export async function checkPrimaryNavigation(page) {
     {width:844,height:390},{width:1024,height:768},{width:1180,height:820},
     {width:1280,height:800},{width:1400,height:900},{width:1440,height:1000},{width:1920,height:1080}];
   for(const language of ['fi','sv','en']) {
-    await page.locator('.language-select').selectOption(language);
+    await selectSetting(page,'.language-select',language);
     assert.equal(await page.locator('html').getAttribute('lang'),language);
     for(const viewport of viewports) {
       await page.setViewportSize(viewport);
@@ -110,7 +111,7 @@ export async function checkPrimaryNavigation(page) {
         const header = await page.locator('.site-header').evaluate(node => [...node.children].map(control => ({
           top: control.offsetTop, width: control.offsetWidth, height: control.offsetHeight
         })));
-        assert.equal(new Set(header.map(control => control.top)).size, 2, language + ' header uses two rows');
+        assert.ok(await page.locator('.site-header').evaluate(node => node.offsetHeight <= 68), language + ' header fits in one row');
         assert.ok(header.every(control => control.width >= 44 && control.height >= 44), language + ' mobile header touch targets');
       }
       if(mobile){

@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import { openFilterPanels } from './browser-filter-checks.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -83,7 +84,7 @@ export async function checkSimpleMode(browser,url){
     await page.locator('.view-toggle').click();await ready('members');
 
     for(const language of ['fi','sv','en']){
-      await page.locator('.language-select').selectOption(language);
+      await selectSetting(page,'.language-select',language);
       for(const viewport of [{width:320,height:568},{width:844,height:390},{width:1024,height:768},{width:1440,height:1000},{width:1920,height:1080}]){
         await page.setViewportSize(viewport);
         const menu=page.locator('.menu-button');
@@ -101,19 +102,19 @@ export async function checkSimpleMode(browser,url){
       }
     }
     await page.setViewportSize({width:1440,height:1000});
-    await page.locator('.language-select').selectOption('fi');
+    await selectSetting(page,'.language-select','fi');
     const routes=['overview','votes','members','speeches','legislation','stories','sessions','parties','budget','influence','elections','programmes','about','tools',
       detail,'members/'+parliament.members[0].id,'speeches/'+encodeURIComponent(parliament.speeches[0].id),
       'legislation/'+encodeURIComponent(parliament.legislation.find(item=>item.voteIds.length)?.id)];
     for(const language of ['fi','sv','en']){
-      await page.locator('.language-select').selectOption(language);
+      await selectSetting(page,'.language-select',language);
       for(const route of routes){await navigate(route);await audit(language+' / simple / desktop / '+route)}
     }
     for(const theme of ['dark','art-dark','contrast']){
-      await page.locator('.theme-select').selectOption(theme);
+      await selectSetting(page,'.theme-select',theme);
       for(const route of ['overview','votes','budget','influence',detail]){await navigate(route);await audit(theme+' / simple / '+route)}
     }
-    await page.locator('.theme-select').selectOption('light');await page.locator('.language-select').selectOption('fi');
+    await selectSetting(page,'.theme-select','light');await selectSetting(page,'.language-select','fi');
     await page.setViewportSize({width:320,height:740});
     for(const route of ['overview','votes','members','speeches','legislation','stories','budget','influence','elections','programmes']){
       await navigate(route);await audit('320px / simple / '+route);

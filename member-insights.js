@@ -6,6 +6,24 @@ import { exportButtons, bindExportButtons } from './data-tools.js';
 import { speechSearchLink } from './speech-research.js';
 
 let cloudPromise, profilePromise, contactsPromise;
+export function groupOverview({code, stats}, rows, {header,titleFor,programmeEntry,lang,ui,t}) {
+  return `<div class="page">
+    ${header(ui('Eduskuntaryhmä','Riksdagsgrupp','Parliamentary group'),titleFor(code))}
+    ${programmeEntry(code)}
+    <p>${ui('Edustajien luvut kattavat koko seuranta-ajan. Ryhmäluvut kattavat vain tämän ryhmän toiminnan.',
+      'Ledamöternas siffror gäller hela perioden. Gruppens siffror gäller bara denna grupp.',
+      'MP totals cover the full period. Group totals cover activity in this group only.')}</p>
+    <div class="detail-grid">
+      <div>${rows}</div>
+      <aside class="aside"><h2>${ui('Ryhmäluvut','Gruppstatistik','Group totals')}</h2><dl>
+        <dt>${t('participation')}</dt><dd>${stats.votes ? stats.participation + ' %' : '—'}</dd>
+        <dt>${ui('Äänestysmerkinnät','Röstnoteringar','Voting records')}</dt><dd>${stats.votes.toLocaleString(lang)}</dd>
+        <dt>${t('speeches')}</dt><dd>${stats.speeches.toLocaleString(lang)}</dd>
+      </dl></aside>
+    </div>
+  </div>`;
+}
+
 const loadClouds = () => cloudPromise ||= fetchJSONWithTimeout('./data/speech-wordclouds.json').catch(error=>{cloudPromise=null;throw error;});
 const loadProfiles = () => profilePromise ||= fetchJSONWithTimeout('./data/member-profiles.json').catch(error=>{profilePromise=null;throw error;});
 
@@ -152,4 +170,24 @@ export function mountMemberInsights(container, member, lang, { wordcloud = true 
     }catch{failure(profileRoot,profiles);}
   }
   if (wordcloud) clouds();profiles();
+}
+
+export function mountMemberFilters(toolbar, members, controls, {lang,ui,t,memberStatus,districtName,facetOptions,onChange}) {
+  if (new URLSearchParams(location.hash.split('?')[1]).get('status') === 'active') controls.status='Nykyinen';
+  const fields = [
+    ['district',ui('Vaalipiiri','Valkrets','Constituency'),districtName],
+    ['municipality',ui('Kunta','Kommun','Municipality'),m=>m.municipality],
+    ['status',ui('Edustajantoimi','Uppdrag','Mandate'),m=>m.status,memberStatus]
+  ];
+  for (const [key,label,value,display] of fields) {
+    const options = facetOptions(members,value,display,lang);
+    if (!options.length) continue;
+    toolbar.insertAdjacentHTML('beforeend', `<label class="filter-control"><span>${label}</span>
+      <select name="member-${key}" data-member-${key}><option value="all">${t('all')}</option>
+      ${options.map(option=>`<option value="${e(option.key)}">${e(option.label)}</option>`).join('')}</select></label>`);
+    const field = toolbar.querySelector(`[data-member-${key}]`);
+    field.value = controls[key];
+    field.onchange = () => { controls[key] = field.value; onChange(); };
+  }
+  return member => fields.every(([key,,value])=>controls[key]==='all' || value(member)===controls[key]);
 }

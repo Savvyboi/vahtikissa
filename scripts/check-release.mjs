@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -43,19 +44,19 @@ try {
   await page.emulateMedia({colorScheme:'light'});
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='art');
   await audit('Light Novus system default');
-  await themeSelect.selectOption('light');
+  await selectSetting(page,'.theme-select','light');
   await page.emulateMedia({colorScheme:'dark'});
   await page.reload();
   await ready();
   assert.equal(await activeTheme(),'light','An explicit choice survives both a device change and reload');
-  await themeSelect.selectOption('system');
+  await selectSetting(page,'.theme-select','system');
   assert.equal(await activeTheme(),'art-dark','Selecting Automatic restores device matching');
   await page.reload();
   await ready();
   assert.equal(await themeSelect.inputValue(),'system','Selecting Automatic survives reload');
   await audit('Dark Novus system default');
   for (const [theme, scheme] of [['brutalist', 'light'], ['brutalist-dark', 'dark']]) {
-    await themeSelect.selectOption(theme);
+    await selectSetting(page,'.theme-select',theme);
     await audit('Brutalism homepage / ' + scheme);
     assert.equal(await page.locator('html').evaluate(node => getComputedStyle(node).colorScheme), scheme);
     await page.setViewportSize({width:320,height:740});
@@ -128,7 +129,8 @@ try {
   for(const view of ['full','simple']) {
     await visit('members',view);
     const search=page.locator(view==='full'?'[data-member-query]':'[data-easy-filter="query"]');
-    const panel=search.locator('xpath=ancestor::details[@data-filter-panel]'),summary=panel.locator(':scope > summary');
+    const panel=page.locator('details[data-filter-panel]').first(),summary=panel.locator(':scope > summary');
+    if (view === 'full') assert.ok(await search.isVisible());
     await summary.focus();await page.keyboard.press('Space');
     assert.equal(await panel.evaluate(p=>p.open),true,'Space opens the disclosure');
     await search.fill('zzzz-no-matching-member');
@@ -162,11 +164,11 @@ try {
       await audit(label);
     };
     for(const theme of ['art','art-dark','brutalist','brutalist-dark','light','dark','contrast']) {
-      await page.locator('.theme-select').selectOption(theme);
+      await selectSetting(page,'.theme-select',theme);
       await auditMembers(`${view} / collapsed / ${theme}`);
       await summary.click();await auditMembers(`${view} / expanded / ${theme}`);await summary.click();
     }
-    await page.locator('.theme-select').selectOption('light');
+    await selectSetting(page,'.theme-select','light');
     await page.setViewportSize({width:320,height:740});await auditMembers(`${view} / 320px / collapsed`);
     await page.screenshot({path:fileURLToPath(new URL(`../.hermes-tmp.release/${view}-members-mobile.png`,import.meta.url)),fullPage:false});
     await summary.click();await auditMembers(`${view} / 320px / expanded`);
@@ -175,7 +177,7 @@ try {
   // Views which rebuild their markup must retain both disclosure state and focus.
   for(const [route,selector,view] of [['budget','[data-budget-search]','full'],['programmes','[data-programme-query]','full'],['influence','[data-influence-common="query"]','full'],['budget','[data-easy-filter="query"]','simple'],['influence','[data-influence-common="query"]','simple']]) {
     await visit(route,view);
-    const input=page.locator(selector).first(),panel=input.locator('xpath=ancestor::details[@data-filter-panel]');
+    const input=page.locator(selector).first(),panel=page.locator('details[data-filter-panel]').first();
     if(route!=='influence')await panel.locator(':scope > summary').click();
     await input.fill('zzzz');
     if(route!=='influence')assert.equal(await panel.evaluate(p=>p.open),true,route+' remains open');
@@ -197,7 +199,7 @@ try {
     blockedPage.on('pageerror',error=>errors.push(error.message));
     await blockedPage.goto(`${url}/?view=full#/votes`);await blockedPage.locator('main[aria-busy="false"] h1').waitFor();
     assert.equal(await blockedPage.locator('html').getAttribute('data-theme'),'art-dark','The Novus default works with blocked storage');
-    await blockedPage.locator('.language-select').selectOption('sv');await blockedPage.locator('.theme-select').selectOption('dark');
+    await selectSetting(blockedPage,'.language-select','sv');await selectSetting(blockedPage,'.theme-select','dark');
     await blockedPage.locator('.view-toggle').click();
     await blockedPage.waitForFunction(()=>document.querySelector('main')?.dataset.view==='simple'&&document.querySelector('main')?.getAttribute('aria-busy')==='false');
     assert.equal(await blockedPage.locator('html').getAttribute('lang'),'sv');

@@ -142,6 +142,12 @@ export async function buildParliamentData({ force = false } = {}) {
   const data = publicParliament(snapshot, policy);
   const profileData = publicProfiles(profilesData, policy);
   const chunks = parliamentChunks(data, index, calendar);
+  // List filters only need these public fields. Keep full profiles out of the initial payload.
+  const core = chunks.get('core.json');
+  core.members = core.members.map(member => {
+    const profile = profileData.members[member.id];
+    return profile ? { ...member, district: profile.district, municipality: profile.municipality, status: profile.status } : member;
+  });
   const { tags = [], links = {} } = euData;
   const euByMatter = new Map(tags.map(row => [row.he_id, row]));
   for (const matter of chunks.get('legislation.json').legislation) {

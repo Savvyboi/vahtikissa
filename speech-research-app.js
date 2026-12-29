@@ -3,6 +3,16 @@ import { concordance, matchRanges, researchSummary } from './speech-research.js'
 import { exportButtons, bindExportButtons } from './data-tools.js';
 export { filterResearchSpeeches, matchRanges } from './speech-research.js';
 
+export function speechDetail(root, speech, {header, memberName, t, href}) {
+  root.innerHTML = `<div class="page">
+    ${header(t('speeches'), memberName(speech) + ' · ' + speech.id)}
+    <p><a href="#/speeches">← ${t('speeches')}</a>
+    ${speech.session ? ` · <a href="${href('sessions', speech.session)}">${t('sessions')} · ${e(speech.session)} →</a>` : ''}</p>
+    <div data-list></div>
+    <section class="speech-analytics" data-speech-analytics aria-busy="true"></section>
+  </div>`;
+}
+
 export function mountResearchControls(root, settings, onChange) {
   const L=(fi,sv,en)=>settings.lang==='en'?en:settings.lang==='sv'?sv:fi;
   const controls=document.createElement('section');

@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -60,7 +61,7 @@ try {
     await page.evaluate(() => { location.hash = '#/programmes'; });
     await platformHeld;
     assert.ok(oldRequest, 'The Finnish platform request must be pending before changing language');
-    await page.locator('.language-select').selectOption('sv');
+    await selectSetting(page,'.language-select','sv');
     await page.locator('.programmes-page h1').waitFor();
     assert.equal(await page.locator('main h1').innerText(), 'Partiprogram · valet 2023');
     const failed = page.waitForEvent('requestfailed', { predicate: request => request.url().endsWith('/data/programmes.json') });

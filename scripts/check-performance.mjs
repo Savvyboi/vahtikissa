@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -64,7 +65,7 @@ try {
       const arrow = page.locator('.back-to-top');
       assert.equal(await arrow.isVisible(), false, 'Arrow stays hidden at the top');
       for (const [lang, label] of [['fi', 'Takaisin ylös'], ['sv', 'Tillbaka till toppen'], ['en', 'Back to top']]) {
-        await page.locator('.language-select').selectOption(lang);
+        await selectSetting(page,'.language-select',lang);
         await page.locator('main[aria-busy="false"] h1').waitFor();
         await page.evaluate(() => window.scrollTo({ top: 650, behavior: 'instant' }));
         await arrow.waitFor({ state: 'visible' });
@@ -81,7 +82,7 @@ try {
         await arrow.waitFor({ state: 'hidden' });
       }
       for (const theme of ['light', 'dark', 'art', 'art-dark', 'contrast']) {
-        await page.locator('.theme-select').selectOption(theme);
+        await selectSetting(page,'.theme-select',theme);
         await page.evaluate(() => window.scrollTo({ top: 650, behavior: 'instant' }));
         await arrow.waitFor({ state: 'visible' });
         await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -94,8 +95,8 @@ try {
       await page.waitForFunction(() => scrollY === 0);
       await arrow.waitFor({ state: 'hidden' });
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.locator('.theme-select').selectOption('system');
-      await page.locator('.language-select').selectOption('fi');
+      await selectSetting(page,'.theme-select','system');
+      await selectSetting(page,'.language-select','fi');
       if (view === 'simple') {
         const topic = 'agriculture';
         const expected = [...source.votes].sort((a, b) => b.date.localeCompare(a.date))
@@ -149,7 +150,7 @@ try {
   const query = filters.locator('[data-tool="query"]');
   await query.fill(source.votes.at(-1).document);
   await filters.locator(`a[href="#/votes/${encodeURIComponent(source.votes.at(-1).id)}"]`).first().waitFor();
-  const shownVotes = await filters.locator('tbody a.row-link').evaluateAll(links =>
+  const shownVotes = await filters.locator('[data-home-vote] h3 a').evaluateAll(links =>
     links.map(link => decodeURIComponent(link.getAttribute('href').split('/').at(-1))));
   for (const format of ['json', 'csv']) {
     const downloaded = recovery.waitForEvent('download');
@@ -201,7 +202,7 @@ try {
   const artworkColor = () => artwork.evaluate(node => getComputedStyle(node).color);
   const lightBackground = await heroBackground();
   const lightArtworkColor = await artworkColor();
-  await themeSelect.selectOption('art-dark');
+  await selectSetting(homepage,'.theme-select','art-dark');
   await homepage.reload();
   await editorialHome.waitFor();
   assert.equal(await themeSelect.inputValue(), 'art-dark', 'Dark Novus persists on reload');
@@ -219,7 +220,7 @@ try {
     await hero.evaluate(node => getComputedStyle(node).backgroundColor), 'The browser controls text and surface colors');
   await homepage.emulateMedia({ forcedColors: 'none' });
   for (const [language, label] of [['sv', 'Novus (mörk)'], ['en', 'Novus (dark)'], ['fi', 'Novus (tumma)']]) {
-    await homepage.locator('.language-select').selectOption(language);
+    await selectSetting(homepage,'.language-select',language);
     assert.equal(await themeSelect.locator('option:checked').textContent(), label);
   }
   for (const legacyLayout of ['editorial', 'decisions', 'briefing']) {

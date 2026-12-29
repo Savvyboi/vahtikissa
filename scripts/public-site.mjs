@@ -11,12 +11,12 @@ import { updateWatchdog, watchdogPages } from '../etl/pipelines/watchdog.mjs';
 import { buildOrganizationPages } from '../etl/pipelines/organizations.mjs';
 import { publicInfluence, publicInsights, publicParliament, publicProfiles, readPolicy, reviewFields, reviewKey } from '../etl/lib/editorial.mjs';
 import { overviews } from '../vote-match-overviews.js';
-import { summarizeExperts } from '../etl/pipelines/experts.mjs';
+import { summarizeExperts, registryNames, matchRegistryName } from '../etl/pipelines/experts.mjs';
 import { credits, catalogue, attribution as creditFor } from './attribution.mjs';
 import { readElectionIdentities, verifiedAnswers, writeReviewQueue, linkCandidates } from '../etl/lib/election-identities.mjs';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
-const filesAtRoot = ['LICENSE','THIRD_PARTY_NOTICES.md','manifest.webmanifest','robots.txt','index.html','offline.html'];
+const filesAtRoot = ['404.html','LICENSE','THIRD_PARTY_NOTICES.md','manifest.webmanifest','robots.txt','index.html','offline.html'];
 // Keep the public bulk Parliament download alongside the smaller route-specific files.
 const dataFiles = ['parliament', 'joulurahat', 'budget', 'elections-2023', 'election-polls', 'election-district-map',
   'influence', 'programmes', 'member-profiles', 'member-contacts', 'speech-analytics', 'speech-videos',
@@ -132,6 +132,14 @@ export async function buildSearchPages(root, files, now = new Date(), finance, p
   ]) {
     const data = file === 'parliament' ? published : file === 'member-profiles'
       ? publicProfiles(await read(file), policy) : await read(file);
+    if (file === 'elections-2023') {
+      const roster = data.candidates.map(candidate => ({ ...candidate, year: 2023,
+        key: candidate.id.slice(0, 2) + candidate.id.slice(-4) }));
+      const linked = linkCandidates(roster, published.members, identities.candidates);
+      data.candidates = data.candidates.map((candidate,index) => ({
+        ...candidate, ...(linked[index].mpId && { mpId: linked[index].mpId })
+      }));
+    }
     if (file === 'member-profiles' && data.metadata.last_fetched_at) {
       for (const profile of Object.values(data.members)) {
         if (!profile.last_fetched_at) {
@@ -169,15 +177,17 @@ export async function buildSearchPages(root, files, now = new Date(), finance, p
   const index = await read('lawmaking/committee_experts');
   const years = {};
   const register = new Set(influence.lobbying.map(row => row.companyId));
+  const names = registryNames(influence.lobbying);
   for (const year of new Set(Object.values(index.byMatter).flatMap(matter => matter.years))) {
     const path = 'lawmaking/experts-' + year;
     const data = await read(path);
-    // Older snapshots linked organisations by name. Publish only supported IDs.
+    // Recheck both kinds of evidence against the current published register.
     for (const row of data.rows) {
       if (row.identity !== 'business-id' || !register.has(row.y_tunnus)) {
         delete row.y_tunnus;
         row.is_registered_lobbyist = false;
       }
+      matchRegistryName(row, names);
     }
     years[year] = data.rows;
     pages.set('data/' + path + '.json', JSON.stringify({ ...data, attribution }));
@@ -256,7 +266,8 @@ export async function financeBody(root, now = new Date()) {
     const table = await readElectionIdentities();
     const parliament = publicParliament(JSON.parse(await readFile(resolve(root, 'data/parliament.json'), 'utf8')), await readPolicy());
     snapshot.candidates = linkCandidates(snapshot.candidates, parliament.members, table.candidates);
-    snapshot.contributions = snapshot.contributions?.filter(row => table.donations[row.verification]?.key === row.candidateKey) ?? null;
+    const approved = snapshot.contributions?.filter(row => table.donations[row.verification]?.key === row.candidateKey);
+    snapshot.contributions = approved?.length ? approved : null;
     if (snapshot.candidateCoverage) {
       const profiles = JSON.parse(await readFile(resolve(root, 'data/member-profiles.json'), 'utf8'));
       snapshot.candidateCoverage.matched = snapshot.candidates.filter(row => profiles.members[row.mpId]?.status === 'Nykyinen').length;

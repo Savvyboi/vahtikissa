@@ -1,7 +1,9 @@
 import { escapeHTML as e, fetchJSONWithTimeout, formatDate } from './app-utils.js';
 
+import { organisationKey } from './campaign-finance-data.js';
+
 const pages = {
-  perustuslaki: ['Perustuslakivaliokunnan lausunnot', 'pevl_monitor'],
+  perustuslaki: ['Perustuslakivalio\u00adkunnan lausunnot', 'pevl_monitor'],
   'valiokunnat/asiantuntijat': ['Valiokuntien asiantuntijat', 'committee_experts'],
   kansalaisaloitteet: ['Kansalaisaloitteet', 'citizens_initiatives'],
   'eu-asiat': ['EU-asiat', 'eu_matters']
@@ -97,30 +99,32 @@ function constitutional(host, data, params) {
 }
 const registered = '<span class="law-pill">Avoimuusrekisterin Y-tunnus</span>';
 const registryLink = id => id ? `<a href="#/organisaatio/${encodeURIComponent(id)}">${registered} ${e(id)}</a>` : '';
-const method = 'Luvut koskevat julkaistuja kirjallisia lausuntoja. Rekisteriosuma edellyttää samaa Y-tunnusta lausunnossa ja avoimuusrekisterin aineistossa. Ilman tunnusta lausunnot näkyvät erillisinä. Luokat perustuvat lausuntojen otsikoihin.';
+const nameMatchLink = id => id ? `<a href="#/organisaatio/${encodeURIComponent(id)}">Nimiosuma · ${e(id)}</a>` : '';
+const method = 'Luvut koskevat julkaistuja kirjallisia lausuntoja. Y-tunnusosuma edellyttää samaa tunnusta lausunnossa ja rekisterissä. Nimiosuma perustuu yhtenäistettyyn nimeen, joka viittaa yhteen rekisterin Y-tunnukseen. Nimiosuma ei vahvista henkilöllisyyttä tai organisaatiota. Luokat perustuvat lausuntojen otsikoihin.';
+const statementCount = n => num(n) + (n === 1 ? ' lausunto' : ' lausuntoa');
 function experts(host,data,params) {
   const panels = data.byCommittee;
   host.innerHTML = note(method + ' Rekisteri ' + date(data.registerDate) + '. Rajattu pois ' + num(data.excluded.noPdf) + ' ilman PDF-liitettä ja ' + num(data.excluded.noCommittee) + ' ilman valiokuntatunnusta.') +
     '<p><a href="#/valiokunnat">Valiokuntien jäsenet ja sidonnaisuudet →</a></p><div></div>';
   collection(host.lastChild, filters(select('committee','Valiokunta',options(Object.keys(panels))) +
-    select('category','Tahon tyyppi',Object.fromEntries(Object.entries(groups).filter(([key])=>key!=='individual')))+select('register','Avoimuusrekisteri',{yes:'Rekisteriosuma'}),'Hae organisaatiota'), f=>{
+    select('category','Tahon tyyppi',Object.fromEntries(Object.entries(groups).filter(([key])=>key!=='individual')))+select('register','Avoimuusrekisteri',{yes:'Kaikki osumat',id:'Y-tunnusosuma',name:'Nimiosuma'}),'Hae organisaatiota'), f=>{
     const names = new Map();
-    let total = 0, hits = 0;
+    let total = 0, hits = 0, nameMatches = 0;
     for (const [id,panel] of Object.entries(panels)) {
       if (f.committee && f.committee!==id) continue;
-      total += panel.total; hits += panel.registered;
+      total += panel.total; hits += panel.registered; nameMatches += panel.nameMatches || 0;
       for (const row of panel.organizations) {
-        const name = row.id || row.example;
+        const name = row.id || organisationKey(row.name);
         if (!names.has(name)) names.set(name,{ ...row, count:0 });
         names.get(name).count += row.count;
       }
     }
-    const rows = [...names.values()].filter(r=>(!f.category||f.category===r.category)&&(!f.register||r.id)&&matches(f.query,r.name,r.id))
+    const rows = [...names.values()].filter(r=>(!f.category||f.category===r.category)&&(!f.register || (f.register === 'id' ? r.id : f.register === 'name' ? r.registryNameId : r.id || r.registryNameId)) && matches(f.query,r.name,r.id,r.registryNameId))
       .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'fi'));
-    return { rows, summary:stats([[f.committee||'Kaikki valiokunnat',num(total)+' lausuntoa'],['Rekisteriosumia',num(hits)],['Osuus lausunnoista',share(hits,total)]]) +
+    return { rows, summary:stats([[f.committee||'Kaikki valiokunnat',statementCount(total)],['Y-tunnusosumia',num(hits)],['Nimiosumia',num(nameMatches)],['Osuus lausunnoista',share(hits + nameMatches,total)]]) +
       note('Osuus lasketaan kaikista valittujen valiokuntien lausunnoista. Muut rajaukset koskevat organisaatiolistaa.') };
-  }, r=>`<article class="law-card"><h2>${e(r.name)}</h2><p>${groups[r.category]} ${registryLink(r.id)}</p>
-    <strong>${num(r.count)} lausuntoa</strong> · Esimerkki ${pdf(r.example)}</article>`,params);
+  }, r=>`<article class="law-card"><h2>${e(r.name)}</h2><p>${groups[r.category]} ${registryLink(r.id)}${nameMatchLink(r.registryNameId)}</p>
+    <strong>${statementCount(r.count)}</strong> · Esimerkki ${pdf(r.example)}</article>`,params);
 }
 async function expertDetail(host,id) {
   const index = await load('committee_experts');
@@ -132,23 +136,24 @@ async function expertDetail(host,id) {
   collection(host.lastChild,filters(select('committee','Valiokunta',options(all.map(r=>r.committee_code)))+select('category','Tahon tyyppi',groups),'Hae henkilöä tai tahoa'),f=>{
     const rows = all.filter(r=>(!f.committee||f.committee===r.committee_code)&&(!f.category||f.category===r.category)&&matches(f.query,r.label,r.y_tunnus));
     const hits = rows.filter(r=>r.is_registered_lobbyist).length;
+    const nameMatches = rows.filter(r=>r.registryNameId).length;
     const counts = Object.entries(groups).map(([k,name])=>[name,rows.filter(r=>r.category===k).length]).filter(([,n])=>n);
     let topRows = rows.length===all.length ? bill.top_invited_orgs?.map(r=>[r.name,r.count]) : null;
     if (!topRows) {
       const names = new Map(), labels = [];
       for (const r of rows) {
         if (!r.organization) continue;
-        const key = r.y_tunnus || r.statement_url;
+        const key = r.y_tunnus || organisationKey(r.organization);
         if (!names.has(key)) names.set(key,r.organization);
         labels.push(names.get(key));
       }
       topRows = ranked(labels);
     }
     const top = topRows.length ? '<div class="law-rank">'+rankList('Eniten lausuntoja',topRows)+'</div>' : '';
-    return { rows, summary: note('Rekisteriosumia '+hits+' / '+rows.length+' · '+share(hits,rows.length))+
+    return { rows, summary: note('Y-tunnusosumia '+hits+' · Nimiosumia '+nameMatches+' · '+share(hits + nameMatches,rows.length))+
       `<div class="law-bar" aria-hidden="true">${counts.map(([,n])=>`<span style="flex:${n}"></span>`).join('')}</div>
       <ul class="law-key">${counts.map(([name,n])=>`<li>${name} ${n}</li>`).join('')}</ul>` + top };
-  },r=>`<article class="law-card"><strong>${e(r.label)}</strong> ${registryLink(r.y_tunnus)}
+  },r=>`<article class="law-card"><strong>${e(r.label)}</strong> ${registryLink(r.y_tunnus)}${nameMatchLink(r.registryNameId)}
     <p>${e(r.subcommittee||r.committee_code)} · ${date(r.date)} · ${groups[r.category]} · ${pdf(r.statement_url)}</p></article>`);
 }
 const ministryLabel = row => row.ministry || 'Ministeriö ei tiedossa';

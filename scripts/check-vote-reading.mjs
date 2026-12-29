@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
@@ -57,7 +58,7 @@ try{
  assert.equal(await detail.locator('.voter-section .section-head [data-export-key="ballots"]').count(),2);
  for(const width of [390,320]){
   await detail.setViewportSize({width,height:844});
-  await detail.locator('.language-select').selectOption('sv');
+  await selectSetting(detail,'.language-select','sv');
   await detail.locator('.vote-context').getByText('Joona Räsänens förslag').waitFor();
   await detail.evaluate(()=>document.fonts.ready);
   assert.equal(await detail.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
@@ -78,7 +79,7 @@ try{
   const panels=await page.locator('[data-filter-panel]').count();console.log(route+': '+panels+' filter panel(s)');
   assert.ok(panels<=1,route+' must combine its search and sort controls');
   if(['votes','members','legislation','budget'].includes(route)){
-   const p=page.locator('[data-filter-panel]');assert.equal(await p.locator('[data-tool="sort"]').count(),1);assert.ok(await p.locator('input').count()>0);
+   const p=page.locator('[data-filter-panel]');assert.equal(await p.locator('[data-tool="sort"]').count(),1);assert.ok(await page.locator('main input').count()>0);
   }
  }
  await page.setViewportSize({width:320,height:844});await page.goto(base+'/?view=full#/elections');await page.locator('[data-election-tab="candidates"]').click();await page.locator('[data-filter-panel]>summary').click();await page.locator('[data-advanced]>summary').click();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Opened candidate controls fit 320px');

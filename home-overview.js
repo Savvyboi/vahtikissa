@@ -1,4 +1,4 @@
-import { choiceLabel, escapeHTML as e, formatDate } from './app-utils.js';
+import { choiceLabel, escapeHTML as e, formatDate, voteSourceUrl } from './app-utils.js';
 import { electionHref } from './election-navigation.js';
 
 export function shortParliamentTitle(value, lang) {
@@ -49,6 +49,8 @@ const finalQuestion = vote => /^(?:lakiehdotu(?:ksen|sten) hyväksyminen\s+jaa?\
   .test((vote.question || vote.questionSv || '').trim());
 
 const countLabels = {
+  sessions: [['istunto','plenum','session'], ['istuntoa','plenum','sessions']],
+  parties: [['puolue','parti','party'], ['puoluetta','partier','parties']],
   votes: [['äänestys','omröstning','vote'], ['äänestystä','omröstningar','votes']],
   members: [['kansanedustaja','ledamot','MP'], ['kansanedustajaa','ledamöter','MPs']],
   speeches: [['puheenvuoro','anförande','speech'], ['puheenvuoroa','anföranden','speeches']],
@@ -61,7 +63,7 @@ export function countLabel(key, count, lang) {
 }
 
 export function homeStats(counts, lang) {
-  const stats = Object.keys(countLabels).map(key =>
+  const stats = Object.keys(countLabels).filter(key => key !== "sessions" && key !== "parties").map(key =>
     `<div class="stat"><strong>${counts[key].toLocaleString(lang)}</strong> <span>${countLabel(key, counts[key], lang)}</span></div>`);
   return `<div class="stat-strip">${stats.join(' ')}
   </div><p class="sub">${local(lang,
@@ -143,8 +145,8 @@ function voteResult(vote, lang) {
   </div>`).join('')}</dl>`;
 }
 
-export function homeVoteCards(votes, lang, visible = 3) {
-  const groups = groupHomeVotes(votes);
+export function homeVoteCards(votes, lang, visible = 3, groupRelated = true) {
+  const groups = groupRelated ? groupHomeVotes(votes) : votes.map(vote => [vote]);
   if (!groups.length) return `<p class="empty">${translated(lang, 'noVotes')}</p>`;
   const locale = local(lang, 'fi-FI', 'sv-FI', 'en-GB');
   const value = (vote, key) => (lang === 'sv' ? vote[key + 'Sv'] : '') || vote[key] || '';
@@ -162,7 +164,7 @@ export function homeVoteCards(votes, lang, visible = 3) {
         ${arrow}</a></h3>
       ${question ? `<p class="home-vote-question" lang="${recordLanguage(vote, 'question')}">${e(question)}</p>` : ''}
       ${voteResult(vote, lang)}
-      ${vote.resultUrl ? `<p class="home-vote-source"><a href="${e(vote.resultUrl)}" target="_blank" rel="noreferrer">${local(lang, 'Virallinen äänestystieto', 'Officiellt omröstningsresultat', 'Official voting record')} ${outward}</a></p>` : ''}
+      ${vote.resultUrl ? `<p class="home-vote-source"><a href="${e(voteSourceUrl(vote))}" target="_blank" rel="noreferrer">Eduskunta ${outward}</a> · <a href="${e(vote.resultUrl)}" target="_blank" rel="noreferrer">JSON ${outward}</a></p>` : ''}
       ${others.length ? `<details class="home-related-votes">
         <summary>${local(lang, 'Muut tämän asian äänestykset katsauksessa', 'Övriga omröstningar om ärendet i översikten', 'Other votes on this bill in the preview')} (${others.length})</summary>
         <ul>${others.map(item => `<li><a href="${voteHref(item.id)}" lang="${recordLanguage(item, 'question')}">${e(value(item, 'question') || item.id)}</a></li>`).join('')}</ul>

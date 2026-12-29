@@ -14,6 +14,10 @@
 .law-diff .ld-line-number { text-align: right; opacity: .7; font-variant-numeric: tabular-nums; user-select: none; }
 .law-diff .ld-delete, .law-diff .ld-legend span:first-child { background: #fce0e0; color: #762323; }
 .law-diff .ld-insert, .law-diff .ld-legend span:last-child { background: #d7f4df; color: #174e2d; }
+html:is([data-theme="dark"],[data-theme="dusk"],[data-theme$="-dark"]) .law-diff :is(.ld-delete,.ld-legend span:first-child) { background:#47272d; color:#ffc5c5; }
+html:is([data-theme="dark"],[data-theme="dusk"],[data-theme$="-dark"]) .law-diff :is(.ld-insert,.ld-legend span:last-child) { background:#153d32; color:#b6f3ce; }
+html[data-theme="contrast"] .law-diff :is(.ld-delete,.ld-insert,.ld-legend span) { background:var(--paper); color:var(--ink); }
+.law-diff .ld-unified del + ins { margin-inline-start:.5em; }
 .law-diff del { text-decoration: line-through; }
 .law-diff ins { text-decoration: underline; }
 .law-diff .ld-sign { display: inline-block; font-weight: 700; padding-inline: .12em; text-decoration: none; }

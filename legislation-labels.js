@@ -7,7 +7,7 @@ export const matterTypeNames = {
   E: { fi: 'EU-selvitys', sv: 'EU-utredning', en: 'EU report' },
   VNT: { fi: 'Valtioneuvoston tiedonanto', sv: 'Statsrådets meddelande', en: 'Government statement' },
   VNS: { fi: 'Valtioneuvoston selonteko', sv: 'Statsrådets redogörelse', en: 'Government report' },
-  VK: { fi: 'Valtioneuvoston kirjelmä', sv: 'Statsrådets skrivelse', en: 'Government communication' }
+  VK: { fi: 'Välikysymys', sv: 'Interpellation', en: 'Interpellation' }
 };
 
 export const statuses = {

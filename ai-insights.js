@@ -32,10 +32,23 @@ export function voteSourcesPublishedByVote(brief) {
 export function emptyInsights() {
   return { version: AI_SCHEMA_VERSION, generatedAt: null, model: null, programmes: {}, records: { votes: {}, legislation: {} } };
 }
+const finnishTagLabels = {
+  'Energiomavaraisuus ja huoltovarmuus': 'Energiaomavaraisuus ja huoltovarmuus',
+  'Kansallinen resilienssi ja hybrid- ja kyberuhkat': 'Kansallinen resilienssi ja hybridi- ja kyberuhkat',
+  'Kadun jengirikollisuus ja ampuma-aseirikokset': 'Katujengirikollisuus ja ampuma-aserikokset'
+};
+export function displayTagLabel(tag) {
+  const { label, id } = tag;
+  if (id === 'security-defence-and-nato-membership') {
+    return { fi: 'Turvallisuus- ja puolustuspolitiikka sekä Nato-jäsenyys', sv: 'Säkerhets- och försvarspolitik samt Natomedlemskap', en: 'Security and defence policy and NATO membership' };
+  }
+  const corrected = finnishTagLabels[label?.fi];
+  return corrected ? { ...label, fi: corrected } : label;
+}
 export function insightTags(index) {
   const tags = new Map();
   for (const programme of Object.values(index.programmes || {})) for (const tag of programme.tags || []) {
-    if (!tags.has(tag.id)) tags.set(tag.id, { ...tag, references: [] });
+    if (!tags.has(tag.id)) tags.set(tag.id, { ...tag, label: displayTagLabel(tag), references: [] });
     tags.get(tag.id).references.push({ programmeId: programme.id, party: programme.party, title: programme.title, year: programme.year, url: programme.url, quote: tag.quote, promise: tag.promise });
   }
   return [...tags.values()].sort((a, b) => a.id.localeCompare(b.id));

@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import { openFilterPanels } from './browser-filter-checks.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -84,11 +85,11 @@ export async function checkResearch(page,navigate,data,audit) {
   assert.equal(await page.locator('#member-vocabulary').evaluate(el=>el===document.activeElement),true);
   await audit('fi / MP insights / 320px');
   await page.setViewportSize({width:1440,height:1000});
-  await page.locator('.language-select').selectOption('sv');
+  await selectSetting(page,'.language-select','sv');
   await page.locator('[data-member-profile][aria-busy="false"]').waitFor();
   assert.match(await page.locator('.member-profile').innerText(),/Utbildning/);
   await audit('sv / MP insights / desktop');
-  await page.locator('.language-select').selectOption('fi');
+  await selectSetting(page,'.language-select','fi');
   await navigate('budget');
   const budget=JSON.parse(await readFile(new URL('../data/budget.json',import.meta.url),'utf8')),latest=budget.years.at(-1);
   assert.equal(await page.locator('.budget-map-key li').count(),latest.expense.length);

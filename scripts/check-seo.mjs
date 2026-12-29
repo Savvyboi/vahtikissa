@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
@@ -150,7 +151,7 @@ try {
     await navigate('votes');
     await metadata('#/votes');
     for (const language of ['sv', 'en', 'fi']) {
-      await page.locator('.language-select').selectOption(language);
+      await selectSetting(page,'.language-select',language);
       await page.waitForFunction(language => document.documentElement.lang === language, language);
       await metadata('#/votes');
     }
@@ -171,13 +172,13 @@ try {
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), SITE_URL + 'aanestykset/2025-130-9.html');
     }
     for (const [lang, path] of [['sv', '/sv/om.html'], ['en', '/en/about.html'], ['fi', '/tietoa.html']]) {
-      await page.locator('.language-select').selectOption(lang);
+      await selectSetting(page,'.language-select',lang);
       assert.equal(await page.locator('.footer-records').getAttribute('href'), path);
     }
     for (const [theme, scheme] of [['brutalist', 'light'], ['brutalist-dark', 'dark']]) {
       await page.goto(url + '/#/overview');
       await ready('#/overview');
-      await page.locator('.theme-select').selectOption(theme);
+      await selectSetting(page,'.theme-select',theme);
       await page.locator('.footer-records').click();
       await page.waitForURL(new URL('/tietoa.html', url).href);
       for (const path of ['/tietoa.html', '/aanestykset/2025-130-9.html', '/budjetti.html', '/en/bills.html']) {

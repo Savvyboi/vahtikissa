@@ -76,8 +76,13 @@ try {
     await find(pdf).first().waitFor();
     assert.match(await find('.law-stats').innerText(), /TaV/);
     const labels = await find('.law-card .law-pill').count();
-    await choose('register','yes');
+    await choose('register','id');
     assert.equal(await find('.law-card').count(), labels);
+    await choose('register','name');
+    const matches = await find('.law-card').count();
+    assert.ok(matches > 0);
+    assert.equal(await find('.law-card a[href^="#/organisaatio/"]').count(), matches);
+    assert.equal(await find('.law-card .law-pill').count(), 0);
     await audit();
     await open('kansalaisaloitteet');
     await choose('layout','table');

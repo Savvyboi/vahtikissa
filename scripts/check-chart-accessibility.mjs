@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import { openFilterPanels } from './browser-filter-checks.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -83,7 +84,7 @@ try {
   }, parties);
   const minimums = {};
   for (const theme of await page.locator('.theme-select option').evaluateAll(options => options.map(option => option.value))) {
-    await page.locator('.theme-select').selectOption(theme);
+    await selectSetting(page,'.theme-select',theme);
     const { results, controls } = await page.locator('#party-contrast-probes .speech-party').evaluateAll(badges => {
       const luminance = color => {
         const rgb = color.match(/[\d.]+/g).slice(0, 3).map(value => Number(value) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);

@@ -22,8 +22,14 @@ export const helsinkiDate = (date = new Date()) => finnishDate.format(date);
 export const cleanText = value => String(value ?? '').normalize('NFC').trim().replace(/\s+/gu, ' ');
 export const normalized = value => cleanText(value).toLocaleLowerCase('fi');
 
+// Keep Finnish letters distinct and ignore only punctuation and legal forms.
+export function organisationKey(value) {
+  return normalized(value).replace(/[.,]/gu, ' ').replace(/\s+/gu, ' ').trim()
+    .replace(/(?:\s+(?:ry|rf|sr|oyj?|abp?))+$/u, '').trim();
+}
+
 export function memberCampaign(candidates, member) {
-  return member?.id ? candidates.find(row => row.mpId === String(member.id)) || null : null;
+  return member?.id ? candidates.find(row => String(row.mpId) === String(member.id)) || null : null;
 }
 
 export function businessId(value) {
@@ -42,7 +48,8 @@ export function campaignRows(snapshot, today = helsinkiDate()) {
 
 export function campaignContributions(snapshot, today = helsinkiDate()) {
   if (today >= expires2023) return [];
-  return snapshot?.contributions || snapshot?.donations || null;
+  const rows = snapshot?.contributions?.length ? snapshot.contributions : snapshot?.donations;
+  return rows?.length ? rows : snapshot?.candidates?.length ? null : [];
 }
 
 function sumReported(sources, keys) {

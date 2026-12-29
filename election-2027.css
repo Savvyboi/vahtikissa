@@ -440,3 +440,9 @@ html[data-theme="contrast"] .e27-page .e27-button.e27-primary:hover { color: var
   .e27-share-controls { grid-template-columns: minmax(0, 1fr); }
   .e27-share-controls button { justify-self: start; }
 }
+
+.e27-input-row > .e27-party { hyphens: auto; }
+@media (max-width: 639px) {
+  .e27-board .e27-input-list:not([hidden]) { grid-template-columns: minmax(0,1fr); }
+  .e27-board input[type="range"] { min-height: 36px; }
+}

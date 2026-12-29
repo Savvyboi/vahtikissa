@@ -650,3 +650,16 @@ html[data-theme] main[data-route^="#/votes/"] .page .page-head h1{font-size:clam
 }
 .member-analysis[open] > summary { margin-bottom: 1rem; }
 .le-influence-link { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; }
+
+.primary-search { display: block; width: 100%; max-width: 46rem; margin-block: .5rem; }
+.primary-search input { width: 100%; }
+.primary-search:is(input) { min-height: 44px; padding: .65rem .8rem; }
+.programme-reset, .session-jump, .data-actions button, .committee-tag { min-height: 44px; }
+.session-speeches, .speech[id], .member-section { scroll-margin-top: calc(var(--site-header-height, 70px) + 1rem); }
+.detail-grid > .aside { align-self: start; }
+.result-block .result { width: 100%; min-height: 1.25rem; }
+.member-status { margin-block: .3rem; }
+.speech-permalink { display: inline-block; margin-bottom: .6rem; }
+.home-vote-title, .home-vote-question, .home-vote h3, .home-vote a { overflow-wrap: anywhere; }
+
+.programmes-page .source-links > a { display: inline-flex; min-height: 44px; align-items: center; }

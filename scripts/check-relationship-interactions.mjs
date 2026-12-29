@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
@@ -174,7 +175,7 @@ async function checkTouchMap(page) {
 
 async function checkTrend(page, touch) {
   await page.goto(url + trendRoute);
-  await page.locator('.language-select').selectOption('en');
+  await selectSetting(page,'.language-select','en');
   const trend = page.locator('details:has([data-keyword-timeline])');
   await trend.locator('summary')[touch ? 'tap' : 'click']();
   const picker = trend.locator('[data-keyword-month]');

@@ -117,6 +117,11 @@ export function memberMatchesQuery(member, query, partyNames = {}) {
     .some(value => String(value || '').replace(/\s+/g, ' ').toLocaleLowerCase('fi').includes(q));
 }
 
+export function voteSourceUrl(vote) {
+  return vote.documentUrl || parliamentMatterUrl(vote.document) ||
+    'https://www.eduskunta.fi/fi/asiat-ja-aanestykset/aanestaminen-eduskunnassa';
+}
+
 export function parliamentMatterUrl(document) {
   return document ? `https://www.eduskunta.fi/asiat-ja-aanestykset/valtiopaivaasiat/${encodeURIComponent(document)}` : '';
 }

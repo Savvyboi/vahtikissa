@@ -50,6 +50,15 @@ export function facetOptions(items, value, label = value => value, lang = 'fi') 
     .sort((a, b) => String(a.label).localeCompare(String(b.label), lang, { numeric: true }));
 }
 
+export function numberBounds(items, value) {
+  let max = 0;
+  for (const item of items) {
+    const number = Number(value(item));
+    if (Number.isFinite(number)) max = Math.max(max, number);
+  }
+  return { min: 0, ...(max > 0 && { max }) };
+}
+
 export function activeFilterCount(state) {
   return Object.values(state.facets).reduce((count, facet) => count + (facet.include?.length || 0) + (facet.exclude?.length || 0), 0)
     + ['query', 'from', 'to', 'min', 'max'].filter(key => state[key] !== '').length;
@@ -66,13 +75,17 @@ export function mountCollectionTools(parent, key, state, config, lang, onChange)
   const advanced = lang === 'en' ? 'Include, exclude and refine' : lang === 'sv' ? 'Inkludera, uteslut och avgränsa' : 'Sisällytä, sulje pois ja rajaa';
   // Embedded controls use the host's disclosure instead of repeating it.
   const disclosure = `<details class="collection-advanced" data-advanced ${state.open.__advanced ? 'open' : ''}><summary>${advanced}</summary>`;
+  const number = config.number;
+  const bounds = number ? `min="${number.min ?? 0}" ${number.max == null ? '' : `max="${number.max}"`} step="${number.step ?? 1}"` : '';
+  const numericControl = key => control(`${number.label}: ${c[key]}`,
+    `<input type="number" ${bounds} data-tool="${key}" value="${e(state[key])}">`);
   panel.innerHTML = `${!config.embedded && config.advancedOrder ? disclosure : ''}<div class="collection-order">
     ${config.search ? control(c.search, `<input type="search" data-tool="query" value="${e(state.query)}">`) : ''}
     ${control(c.sort, `<select data-tool="sort">${config.sorts.map(sort => `<option value="${e(sort.key)}" ${state.sort === sort.key ? 'selected' : ''}>${e(sort.label)}</option>`).join('')}</select>`)}
     ${control(c.direction, `<select data-tool="direction"><option value="asc" ${state.direction === 'asc' ? 'selected' : ''}>${c.asc}</option><option value="desc" ${state.direction === 'desc' ? 'selected' : ''}>${c.desc}</option></select>`)}
   </div>${config.embedded || config.advancedOrder ? '' : disclosure}<div class="collection-order">
     ${config.date ? control(`${config.dateLabel ? config.dateLabel + ': ' : ''}${c.from}`, `<input type="date" data-tool="from" value="${e(state.from)}">`) + control(`${config.dateLabel ? config.dateLabel + ': ' : ''}${c.to}`, `<input type="date" data-tool="to" value="${e(state.to)}">`) : ''}
-    ${config.number ? control(`${config.number.label}: ${c.min}`, `<input type="number" step="any" data-tool="min" value="${e(state.min)}">`) + control(`${config.number.label}: ${c.max}`, `<input type="number" step="any" data-tool="max" value="${e(state.max)}">`) : ''}
+    ${number ? (number.externalMin ? '' : numericControl('min')) + numericControl('max') : ''}
   </div>
   ${(config.facets || []).length ? `<p class="filter-help" id="${key}-help">${c.help}</p><div class="collection-facets">${config.facets.map(facet => {
     const selection = state.facets[facet.key] || {};
@@ -82,10 +95,19 @@ export function mountCollectionTools(parent, key, state, config, lang, onChange)
   }).join('')}</div>` : ''}
   ${config.embedded ? '' : '</details>'}<div class="collection-actions"><p data-active-count role="status" aria-live="polite"></p><button type="button" data-tool-clear>${c.clear}</button></div>`;
   parent.append(panel);
+  const externalPanel = panel.closest('[data-filter-panel]');
+  const clear = panel.querySelector('[data-tool-clear]');
+  const status = panel.querySelector('[data-active-count]');
+  if (externalPanel || config.clearAll || !config.visible && !parent.closest('[data-budget-refine]')) {
+    status.hidden = true;
+    clear.textContent = lang === 'en' ? 'Clear filters' : lang === 'sv' ? 'Rensa filter' : 'Tyhjennä rajaukset';
+  }
+  if (config.clearAll) panel.querySelector('.collection-actions').hidden = true;
   const advancedDetails = panel.querySelector('[data-advanced]');
   advancedDetails?.addEventListener('toggle', () => { state.open.__advanced = advancedDetails.open; });
   const updateCount = () => {
-    panel.querySelector('[data-active-count]').textContent = `${activeFilterCount(state)} ${c.active}`;
+    const count = activeFilterCount(state);
+    status.textContent = `${count} ${lang === 'fi' && count === 1 ? 'aktiivinen rajaus' : c.active}`;
     panel.querySelectorAll('[data-facet]').forEach(details => {
       const facet = state.facets[details.dataset.facet] || {};
       details.querySelector('[data-facet-count]').textContent = (facet.include?.length || 0) + (facet.exclude?.length || 0);
@@ -93,35 +115,47 @@ export function mountCollectionTools(parent, key, state, config, lang, onChange)
   };
   panel.querySelectorAll('[data-tool]').forEach(input => {
     const change = () => { state[input.dataset.tool] = input.value; updateCount(); onChange(); };
+    input.name ||= `${key}-${input.dataset.tool}`;
     input.addEventListener(input.tagName === 'INPUT' && input.type === 'search' ? 'input' : 'change', change);
   });
   panel.querySelectorAll('[data-facet]').forEach(details => {
     const facet = details.dataset.facet;
     details.addEventListener('toggle', () => { state.open[facet] = details.open; });
+    details.querySelector('[data-option-search]').name = `${key}-${facet}-search`;
     details.querySelector('[data-option-search]').oninput = event => {
       const query = event.target.value.trim().toLocaleLowerCase(lang);
       details.querySelectorAll('[data-option-label]').forEach(row => { row.hidden = !row.dataset.optionLabel.includes(query); });
     };
-    details.querySelectorAll('[data-selection]').forEach(checkbox => checkbox.onchange = () => {
-      const selection = state.facets[facet] ||= { include: [], exclude: [] };
-      const mode = checkbox.dataset.selection, other = mode === 'include' ? 'exclude' : 'include';
-      selection[mode] = checkbox.checked ? [...new Set([...(selection[mode] || []), checkbox.value])] : (selection[mode] || []).filter(value => value !== checkbox.value);
-      if (checkbox.checked) {
-        selection[other] = (selection[other] || []).filter(value => value !== checkbox.value);
-        checkbox.closest('.facet-option').querySelector(`[data-selection="${other}"]`).checked = false;
-      }
-      updateCount(); onChange();
+    details.querySelectorAll('[data-selection]').forEach(checkbox => {
+      checkbox.name = `${key}-${facet}-${checkbox.dataset.selection}`;
+      checkbox.onchange = () => {
+        const selection = state.facets[facet] ||= { include: [], exclude: [] };
+        const mode = checkbox.dataset.selection, other = mode === 'include' ? 'exclude' : 'include';
+        selection[mode] = checkbox.checked
+          ? [...new Set([...(selection[mode] || []), checkbox.value])]
+          : (selection[mode] || []).filter(value => value !== checkbox.value);
+        if (checkbox.checked) {
+          selection[other] = (selection[other] || []).filter(value => value !== checkbox.value);
+          checkbox.closest('.facet-option').querySelector(`[data-selection="${other}"]`).checked = false;
+        }
+        updateCount();
+        onChange();
+      };
     });
   });
-  panel.querySelector('[data-tool-clear]').onclick = () => {
+  clear.onclick = () => {
     const sort = state.sort, direction = state.direction, open = state.open;
     Object.assign(state, collectionState(sort, direction), { open });
     panel.querySelectorAll('[data-selection]').forEach(checkbox => { checkbox.checked = false; });
+    panel.querySelectorAll('[data-option-search]').forEach(input => { input.value = ''; input.dispatchEvent(new Event('input')); });
     panel.querySelectorAll('[data-tool]').forEach(input => { input.value = state[input.dataset.tool]; });
-    updateCount(); onChange();
+    config.reset?.();
+    updateCount();
+    onChange();
   };
   updateCount();
   if (!config.visible && !parent.closest('[data-budget-refine]')) foldControls(panel, lang, { key: `collection-${key}`, sort: true, state });
+  if (externalPanel) externalPanel.dispatchEvent(new Event('change'));
   return panel;
 }
 
@@ -138,9 +172,14 @@ export function preserveFocus(root, render) {
   const signature = active ? [...active.attributes].filter(attribute => attribute.name.startsWith('data-')).map(attribute => [attribute.name, attribute.value]) : [];
   const value = active?.value, position = active?.selectionStart;
   const collection = active?.closest('[data-collection]')?.dataset.collection;
-  const panelOpen = new Map([...root.querySelectorAll('[data-filter-panel]')].map(panel => [panel.dataset.filterPanel, panel.open]));
+  const panelOpen = new Map([...root.querySelectorAll('details[data-filter-panel],details[data-facet],details[data-advanced],details[data-influence-extra],details.category-exclusions')].map(panel => [
+    panel.dataset.filterPanel || panel.dataset.facet || panel.className, panel.open
+  ]));
   render();
-  root.querySelectorAll('[data-filter-panel]').forEach(panel => { if (panelOpen.has(panel.dataset.filterPanel)) panel.open = panelOpen.get(panel.dataset.filterPanel); });
+  root.querySelectorAll('details[data-filter-panel],details[data-facet],details[data-advanced],details[data-influence-extra],details.category-exclusions').forEach(panel => {
+    const key = panel.dataset.filterPanel || panel.dataset.facet || panel.className;
+    if (key && panelOpen.has(key)) panel.open = panelOpen.get(key);
+  });
   const scope = collection ? [...root.querySelectorAll('[data-collection]')].find(panel => panel.dataset.collection === collection) : root;
   const candidates = [...(scope?.querySelectorAll('input, select, button, summary, a') || [])];
   const target = (id && document.getElementById(id)) || (signature.length ? candidates.find(input => signature.every(([name, content]) => input.getAttribute(name) === content) && (input.type !== 'checkbox' || input.value === value)) : null) || (!collection ? candidates[index] : null);

@@ -1,3 +1,4 @@
+import { selectSetting } from './browser-settings.mjs';
 import assert from 'node:assert/strict';
 
 export async function checkMEPs(browser, url) {
@@ -35,13 +36,13 @@ export async function checkMEPs(browser, url) {
     await page.goto(url + '/#/meps');
     await page.locator('.ep-latest a[href*="/speeches/"]').click();
     await page.locator('details[open] blockquote[lang="fi"]').waitFor();
-    await page.locator('.language-select').selectOption('sv');
+    await selectSetting(page,'.language-select','sv');
     await page.locator('main .meps h1').filter({ hasText: 'Sidan finns inte på svenska' }).waitFor();
     await page.goto(url + '/#/meps/speeches');
     await page.locator('.ep-speech summary').first().waitFor();
     assert.equal(await page.locator('.ep-speech summary').first().innerText(), 'Läs anförandet');
     assert.equal(await page.locator('.ep-speech blockquote:not([lang="sv"])').count(), 0);
-    await page.locator('.language-select').selectOption('en');
+    await selectSetting(page,'.language-select','en');
     await page.getByText('Read speech', { exact: true }).first().waitFor();
     assert.equal(await page.locator('.ep-speech blockquote:not([lang="en"])').count(), 0);
     await page.locator('.ep-tabs a[href$="/legislation"]').click();
